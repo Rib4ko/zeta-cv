@@ -1,4 +1,6 @@
-@import "tailwindcss";
+/* Look for class names only in src. Scanning the whole project also follows links in tool folders,
+   which crashes every build after the first. */
+@import "tailwindcss" source("..");
 
 @theme {
   --color-canvas: #f2f2f7;
