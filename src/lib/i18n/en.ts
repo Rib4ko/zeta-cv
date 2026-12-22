@@ -25,6 +25,11 @@ export const en = {
     preview: "Preview",
   },
   steps: { start: "Start", details: "Details", job: "Job", design: "Design", done: "Download" },
+  hero: {
+    cta: "Make my CV",
+    sound: "Turn on sound",
+    video: "Video: how Zeta CV tailors a CV to a job offer (in French)",
+  },
   start: {
     title: "Let's make your CV",
     intro: "Fill in your details, choose a design and download a PDF.",

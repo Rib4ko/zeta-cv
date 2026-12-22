@@ -6,6 +6,7 @@ import { useT } from "@/lib/i18n/context";
 import { resolveTheme } from "@/lib/templates";
 import { cn } from "@/lib/utils";
 import { Header } from "./Header";
+import { Hero } from "./Hero";
 import { MyCvs } from "./MyCvs";
 import { PhotoCropDialog } from "./PhotoCropDialog";
 import { PreviewPane } from "./PreviewPane";
@@ -36,8 +37,14 @@ export function CvApp() {
       <div inert={covered}>
         <Header />
       </div>
+      {cv.hydrated && nav.step === "start" && !nav.panel && (
+        <div inert={covered}>
+          <Hero startId="start" />
+        </div>
+      )}
       {/* Until the last visit has been read, stay blank instead of flashing the wrong screen. */}
       <main
+        id="start"
         className={cn(
           "flex min-h-[calc(100dvh-var(--header))] flex-col",
           mode === "side" && "lg:grid lg:grid-cols-[minmax(400px,460px)_1fr]",

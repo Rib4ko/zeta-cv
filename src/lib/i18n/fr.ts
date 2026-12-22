@@ -27,6 +27,11 @@ export const fr: Messages = {
     preview: "Aperçu",
   },
   steps: { start: "Début", details: "Infos", job: "Offre", design: "Modèle", done: "PDF" },
+  hero: {
+    cta: "Créer mon CV",
+    sound: "Activer le son",
+    video: "Vidéo : comment Zeta CV adapte un CV à une offre d’emploi",
+  },
   start: {
     title: "Créons votre CV",
     intro: "Remplissez vos informations, choisissez un modèle et téléchargez un PDF.",
