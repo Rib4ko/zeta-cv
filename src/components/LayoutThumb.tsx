@@ -1,15 +1,6 @@
-"use client";
-
 import React from "react";
 import type { TemplateId } from "@/lib/schema";
-import { ACCENT_PRESETS, resolveTheme, TEMPLATE_LAYOUTS, tint } from "@/lib/templates";
-
-interface TemplatePickerProps {
-  template: TemplateId;
-  accent: string | null;
-  onTemplate: (next: TemplateId) => void;
-  onAccent: (next: string | null) => void;
-}
+import { tint } from "@/lib/templates";
 
 const LINE = "#C9CDD4";
 
@@ -24,11 +15,11 @@ function Lines({ x, y, w, n, gap = 4 }: { x: number; y: number; w: number; n: nu
 }
 
 /** Small drawing of the layout, so people choose by shape rather than by name. */
-function Thumb({ id, color }: { id: TemplateId; color: string }) {
+export function LayoutThumb({ id, color }: { id: TemplateId; color: string }) {
   const soft = tint(color, 0.2);
   const blocks = [22, 40, 58];
   return (
-    <svg viewBox="0 0 60 84" className="block w-full rounded-[4px] ring-1 ring-black/10" aria-hidden="true">
+    <svg viewBox="0 0 60 84" className="block w-full rounded-[4px] shadow-[0_0_0_1px_rgb(0_0_0/0.1)]" aria-hidden="true">
       <rect width="60" height="84" fill="#FFFFFF" />
       {id === "casablanca" ? (
         <>
@@ -100,62 +91,5 @@ function Thumb({ id, color }: { id: TemplateId; color: string }) {
         </>
       )}
     </svg>
-  );
-}
-
-export function TemplatePicker({ template, accent, onTemplate, onAccent }: TemplatePickerProps) {
-  const ids = Object.keys(TEMPLATE_LAYOUTS) as TemplateId[];
-  return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-        {ids.map((id) => {
-          const layout = TEMPLATE_LAYOUTS[id];
-          const active = id === template;
-          return (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => onTemplate(id)}
-              className={`rounded-xl border p-2 text-left transition-colors ${
-                active ? "border-[#007AFF] bg-[#EAF3FF]" : "border-[#E5E5EA] bg-[#FAFAFC] hover:bg-[#F2F2F7]"
-              }`}
-            >
-              <Thumb id={id} color={resolveTheme(id, accent).accent} />
-              <span className="mt-1.5 block text-[12px] font-semibold text-[#1C1C1E]">{layout.label}</span>
-              <span className="block text-[11px] leading-tight text-[#6E6E73]">{layout.hint}</span>
-            </button>
-          );
-        })}
-      </div>
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="me-1 text-[12px] font-medium text-[#3A3A3C]">Colour</span>
-        <button
-          type="button"
-          aria-pressed={accent === null}
-          onClick={() => onAccent(null)}
-          className={`h-8 rounded-full border px-2.5 text-[11px] font-medium ${
-            accent === null ? "border-[#007AFF] text-[#007AFF]" : "border-[#E5E5EA] text-[#6E6E73]"
-          }`}
-        >
-          Default
-        </button>
-        {ACCENT_PRESETS.map((preset) => (
-          <button
-            key={preset.value}
-            type="button"
-            title={preset.label}
-            aria-label={preset.label}
-            aria-pressed={accent === preset.value}
-            onClick={() => onAccent(preset.value)}
-            className={`grid h-8 w-8 place-items-center rounded-full border-2 ${
-              accent === preset.value ? "border-[#007AFF]" : "border-transparent"
-            }`}
-          >
-            <span className="h-5 w-5 rounded-full" style={{ background: preset.value }} />
-          </button>
-        ))}
-      </div>
-    </div>
   );
 }

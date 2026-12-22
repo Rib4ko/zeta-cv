@@ -9,6 +9,7 @@ import {
   writeAutosave,
   type AutosaveState,
 } from "@/lib/autosave";
+import { isBlankResume } from "@/lib/edit-resume";
 import { SAMPLE_RESUMES } from "@/lib/schema";
 
 const PHOTO = `data:image/jpeg;base64,${"a".repeat(2000)}`;
@@ -22,21 +23,17 @@ function makeState(): AutosaveState {
     doc,
     template: "agadir",
     accent: "#9D2449",
-    languageOverride: "fr",
+    cvId: "cv-1",
+    step: "design",
     pageMode: "multi",
     sourceText: "Mon parcours",
     jobDescription: "Offre",
-    embellishmentLevel: 4,
-    aiMode: "auto",
+    jobLanguage: "fr",
+    embellishmentLevel: 5,
     overrides: { fontScale: 1.1, density: 0.2, marginMm: 14 },
     useManualLayout: true,
     photoSource: { raw: RAW, crop: { zoom: 1.6, offsetX: 0.1, offsetY: -0.4 } },
-    candidates: [
-      { provider: "gemini", model: "m", ok: true, latencyMs: 5, document: structuredClone(doc) },
-      { provider: "groq", model: "m", ok: false, latencyMs: 5, error: "busy" },
-    ],
-    activeProvider: "gemini",
-    votedProvider: null,
+    improvement: { before: structuredClone(doc), missing: ["SAP"], lost: false },
   };
 }
 
@@ -59,31 +56,31 @@ describe("autosave", () => {
     const state = makeState();
     expect(writeAutosave(store, state)).toBe("saved");
     const back = loadAutosave(store)!;
-    expect(back.candidates[0].document?.basics.photoDataUrl).toBeUndefined();
-    back.candidates[0].document!.basics.photoDataUrl = PHOTO;
+    expect(back.improvement?.before.basics.photoDataUrl).toBeUndefined();
+    back.improvement!.before.basics.photoDataUrl = PHOTO;
     expect(back).toEqual(state);
     clearAutosave(store);
     expect(loadAutosave(store)).toBeNull();
   });
 
-  it("drops the original photo, then AI versions, then the photo when space runs out", () => {
+  it("drops the original photo, then the earlier version, then the photo when space runs out", () => {
     const state = makeState();
     const full = serializeAutosave(state).length;
 
     const a = makeStore(full - 1);
     expect(writeAutosave(a, state)).toBe("saved");
-    expect(loadAutosave(a)).toMatchObject({ photoSource: null, activeProvider: "gemini" });
+    expect(loadAutosave(a)).toMatchObject({ photoSource: null, improvement: { lost: false } });
 
     const b = makeStore(full - RAW.length - 200);
     expect(writeAutosave(b, state)).toBe("saved");
-    expect(loadAutosave(b)).toMatchObject({ candidates: [], activeProvider: null });
+    expect(loadAutosave(b)).toMatchObject({ improvement: null });
     expect(loadAutosave(b)?.doc.basics.photoDataUrl).toBe(PHOTO);
 
     const textOnly = serializeAutosave({
       ...state,
       doc: { ...state.doc, basics: { ...state.doc.basics, photoDataUrl: undefined } },
       photoSource: null,
-      candidates: [],
+      improvement: null,
     }).length;
     const c = makeStore(textOnly + 100);
     expect(writeAutosave(c, state)).toBe("saved-without-photo");
@@ -105,14 +102,42 @@ describe("autosave", () => {
       ...makeState(),
       template: "gone",
       accent: "red;}body{display:none",
-      candidates: "x",
+      improvement: "x",
     };
     expect(parseAutosave(JSON.stringify(damaged))).toMatchObject({
       template: "classic",
       accent: null,
-      candidates: [],
+      improvement: null,
       sourceText: "Mon parcours",
     });
+  });
+});
+
+describe("saves from before the guided steps", () => {
+  const old = {
+    doc: { ...structuredClone(SAMPLE_RESUMES.fr), summary: "Mon profil" },
+    template: "rabat",
+    languageOverride: "auto",
+    embellishmentLevel: 9,
+    aiMode: "compare",
+    candidates: [{ provider: "gemini" }],
+    activeProvider: "gemini",
+  };
+
+  it("still open, with the strongest change level brought down", () => {
+    expect(parseAutosave(JSON.stringify(old))).toMatchObject({
+      doc: { summary: "Mon profil" },
+      template: "rabat",
+      step: "start",
+      embellishmentLevel: 5,
+      improvement: null,
+    });
+  });
+
+  it("start empty when they only held the example person", () => {
+    const saved = parseAutosave(JSON.stringify({ ...old, doc: SAMPLE_RESUMES.ar }))!;
+    expect(isBlankResume(saved.doc)).toBe(true);
+    expect(saved.doc.language).toBe("ar");
   });
 });
 

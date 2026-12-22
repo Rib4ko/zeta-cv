@@ -44,7 +44,7 @@ describe("normalizeLlmResume", () => {
       "targetKeywordsMatched": ["Next.js"],
       "aiChanges": []
     }\n\`\`\``;
-    const res = normalizeLlmResume(dirty, "en");
+    const { document: res } = normalizeLlmResume(dirty, "en");
     expect(res.basics.name).toBe("Amina K.");
     expect(res.experience[0].bullets[0]).toBe("Shipped Next.js platform");
     expect(res.experience[0].bullets[1]).toBe("Cut cost by 30%");

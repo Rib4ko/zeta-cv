@@ -129,6 +129,7 @@ export const LLM_RESUME_JSON_SCHEMA = {
       "languages",
       "certifications",
       "targetKeywordsMatched",
+      "missingKeywords",
       "aiChanges",
     ],
     properties: {
@@ -209,6 +210,7 @@ export const LLM_RESUME_JSON_SCHEMA = {
       languages: { type: "array", items: { type: "string" } },
       certifications: { type: "array", items: { type: "string" } },
       targetKeywordsMatched: { type: "array", items: { type: "string" } },
+      missingKeywords: { type: "array", items: { type: "string" } },
       aiChanges: {
         type: "array",
         items: {

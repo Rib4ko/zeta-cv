@@ -1,5 +1,20 @@
 @import "tailwindcss";
 
+@theme {
+  --color-canvas: #f2f2f7;
+  --color-surface: #ffffff;
+  --color-fill: #e9e9ee;
+  --color-line: #dcdce1;
+  --color-ink: #1c1c1e;
+  --color-ink-2: #5f5f64;
+  --color-tint: #0066cc;
+  --color-tint-press: #0055ad;
+  --color-tint-soft: #e8f1fb;
+  --color-warn: #8a4b00;
+  --color-warn-soft: #fff4e0;
+  --color-danger: #c4231a;
+}
+
 @font-face {
   font-family: "Inter";
   src: url("/fonts/Inter-Regular.ttf") format("truetype");
@@ -29,23 +44,109 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Noto Sans Arabic";
+  src: url("/fonts/NotoSansArabic-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans Arabic";
+  src: url("/fonts/NotoSansArabic-Bold.ttf") format("truetype");
+  font-weight: 600 700;
+  font-display: swap;
+}
+
 :root {
-  --bg-canvas: #f2f2f7;
-  --surface: #ffffff;
-  --hairline: #e5e5ea;
-  --ink-primary: #1c1c1e;
-  --ink-secondary: #6e6e73;
-  --accent: #007aff;
-  --accent-soft: #eaf3ff;
+  /* Height of the app header, which sticky parts sit under. Phones have a second row. */
+  --header: 101px;
+}
+@media (min-width: 1024px) {
+  :root {
+    --header: 60px;
+  }
 }
 
 html,
 body {
-  background: var(--bg-canvas);
-  color: var(--ink-primary);
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  /* Apple devices use their own system font. Everyone else gets Inter. */
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Noto Sans Arabic", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* In a layer, so fields that draw their own ring can turn this one off. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-tint);
+    outline-offset: 2px;
+  }
+  /* Headings take focus when a screen changes, so screen readers announce it. */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+}
+
+@keyframes zeta-enter {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 20px));
+  }
+}
+.zeta-enter {
+  animation: zeta-enter 260ms cubic-bezier(0.25, 0.8, 0.3, 1);
+}
+.zeta-enter-back,
+[dir="rtl"] .zeta-enter {
+  --from: -20px;
+}
+[dir="rtl"] .zeta-enter-back {
+  --from: 20px;
+}
+
+dialog.zeta-dialog {
+  margin: auto;
+}
+dialog.zeta-dialog::backdrop {
+  background: rgb(0 0 0 / 0.32);
+}
+@keyframes zeta-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+dialog.zeta-dialog[open],
+.zeta-toast {
+  animation: zeta-rise 240ms cubic-bezier(0.25, 0.8, 0.3, 1);
+}
+@media (max-width: 639px) {
+  dialog.zeta-dialog {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: none;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    /* Not a tiny duration: that would switch transitions on for everything, and the one-page fit
+       would measure sizes that had not changed yet. */
+    transition: none !important;
+  }
+  /* A spinner that stands still looks broken, so it only slows down. */
+  .animate-spin {
+    animation-duration: 2.4s !important;
+  }
 }
 
 /* Calm iOS range slider */
@@ -53,17 +154,15 @@ input[type="range"].ios-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 4px;
-  border-radius: 9999px;
-  background: #e5e5ea;
-  outline: none;
+  height: 44px;
+  background: linear-gradient(#c9c9cf, #c9c9cf) center / 100% 4px no-repeat;
 }
 
 input[type="range"].ios-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
   border-radius: 9999px;
   background: #ffffff;
   border: 0.5px solid rgba(0, 0, 0, 0.08);
@@ -72,8 +171,8 @@ input[type="range"].ios-slider::-webkit-slider-thumb {
 }
 
 input[type="range"].ios-slider::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
   border-radius: 9999px;
   background: #ffffff;
   border: 0.5px solid rgba(0, 0, 0, 0.08);
@@ -107,6 +206,10 @@ input[type="range"].ios-slider::-moz-range-thumb {
   font-weight: 400;
   opacity: 0.6;
 }
+/* The finished CV looks exactly like its PDF. */
+.zeta-final .zeta-ghost {
+  display: none !important;
+}
 /* Take no room while measuring. `display: none` would throw the cursor out of the field in use. */
 .zeta-measure .zeta-ghost {
   position: absolute !important;
@@ -126,6 +229,7 @@ input[type="range"].ios-slider::-moz-range-thumb {
     display: block !important;
     position: static !important;
     width: auto !important;
+    height: auto !important;
     overflow: visible !important;
     padding: 0 !important;
   }
@@ -133,6 +237,7 @@ input[type="range"].ios-slider::-moz-range-thumb {
     display: block !important;
     position: static !important;
     width: auto !important;
+    height: auto !important;
     min-height: 0 !important;
     transform: none !important;
   }

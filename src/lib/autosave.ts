@@ -6,41 +6,34 @@ import {
   TemplateIdSchema,
   type ResumeDocument,
 } from "./schema";
+import { toChangeLevel } from "./change-level";
+import { blankResume } from "./edit-resume";
 import { ACCENT_PATTERN } from "./templates";
 
 export const AUTOSAVE_KEY = "zeta_cv_autosave_v1";
 
-const ProviderSchema = z.enum(["gemini", "groq"]);
+export function newCvId(): string {
+  return `cv-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
 
-const CandidateSchema = z.object({
-  provider: ProviderSchema,
-  model: z.string(),
-  ok: z.boolean(),
-  document: ResumeDocumentSchema.optional(),
-  latencyMs: z.number(),
-  error: z.string().optional(),
-  rateLimited: z.boolean().optional(),
-  ats: z
-    .object({
-      score: z.number(),
-      matched: z.array(z.string()),
-      missing: z.array(z.string()),
-    })
-    .optional(),
-  flaggedClaims: z.number().optional(),
-});
+export const STEPS = ["start", "details", "job", "design", "done"] as const;
+export type Step = (typeof STEPS)[number];
 
 /** Only the résumé has to be valid. Any other damaged field falls back to its default. */
 const AutosaveSchema = z.object({
   doc: ResumeDocumentSchema,
+  /** Which of "My CVs" this is, so leaving it updates that CV instead of adding a copy. */
+  cvId: z.string().min(1).catch(newCvId),
+  step: z.enum(STEPS).catch("start"),
   template: TemplateIdSchema.catch("classic"),
   accent: z.string().regex(ACCENT_PATTERN).nullable().catch(null),
-  languageOverride: z.union([z.literal("auto"), LanguageSchema]).catch("auto"),
   pageMode: z.enum(["single", "multi"]).catch("single"),
   sourceText: z.string().catch(""),
   jobDescription: z.string().catch(""),
-  embellishmentLevel: z.number().min(0).max(10).catch(2),
-  aiMode: z.enum(["compare", "auto"]).catch("compare"),
+  /** Language the improved CV is written in, once the user has chosen one. */
+  jobLanguage: LanguageSchema.nullable().catch(null),
+  /** Older saves use a 0–10 scale. */
+  embellishmentLevel: z.number().catch(2).transform(toChangeLevel),
   overrides: z
     .object({ fontScale: z.number(), density: z.number(), marginMm: z.number() })
     .catch({ fontScale: 1, density: 0.5, marginMm: 12 }),
@@ -52,9 +45,10 @@ const AutosaveSchema = z.object({
     })
     .nullable()
     .catch(null),
-  candidates: z.array(CandidateSchema).catch([]),
-  activeProvider: ProviderSchema.nullable().catch(null),
-  votedProvider: ProviderSchema.nullable().catch(null),
+  improvement: z
+    .object({ before: ResumeDocumentSchema, missing: z.array(z.string()), lost: z.boolean() })
+    .nullable()
+    .catch(null),
 });
 
 export type AutosaveState = z.infer<typeof AutosaveSchema>;
@@ -62,7 +56,7 @@ export type AutosaveResult = "saved" | "saved-without-photo" | "failed";
 
 type AutosaveStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
-function withoutPhoto(doc: ResumeDocument): ResumeDocument {
+export function withoutPhoto(doc: ResumeDocument): ResumeDocument {
   return { ...doc, basics: { ...doc.basics, photoDataUrl: undefined } };
 }
 
@@ -71,13 +65,12 @@ export function isUntouchedSample(doc: ResumeDocument): boolean {
   return JSON.stringify(withoutPhoto(doc)) === JSON.stringify(SAMPLE_RESUMES[doc.language]);
 }
 
-/** The live résumé already holds the photo, so the AI versions don't need their own copies. */
+/** The live résumé already holds the photo, so the earlier version doesn't need its own copy. */
 export function serializeAutosave(state: AutosaveState): string {
+  const { improvement } = state;
   return JSON.stringify({
     ...state,
-    candidates: state.candidates.map((c) =>
-      c.document ? { ...c, document: withoutPhoto(c.document) } : c
-    ),
+    improvement: improvement && { ...improvement, before: withoutPhoto(improvement.before) },
   });
 }
 
@@ -85,7 +78,12 @@ export function parseAutosave(raw: string | null): AutosaveState | null {
   if (!raw) return null;
   try {
     const parsed = AutosaveSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : null;
+    if (!parsed.success) return null;
+    const { doc } = parsed.data;
+    // The app used to open on an example person. That was never the user's own CV.
+    return isUntouchedSample(doc)
+      ? { ...parsed.data, doc: blankResume(doc.language, doc.basics.photoDataUrl) }
+      : parsed.data;
   } catch {
     return null;
   }
@@ -102,14 +100,14 @@ export function loadAutosave(store: AutosaveStore): AutosaveState | null {
 /** Browsers cap this storage, so when it is full, give up the least important data first. */
 export function writeAutosave(store: AutosaveStore, state: AutosaveState): AutosaveResult {
   const noOriginal = { ...state, photoSource: null };
-  const noCandidates = { ...noOriginal, candidates: [], activeProvider: null, votedProvider: null };
+  const noEarlier = { ...noOriginal, improvement: null };
   const hasPhoto = Boolean(state.doc.basics.photoDataUrl);
   const attempts: [AutosaveState, AutosaveResult][] = [
     [state, "saved"],
     [noOriginal, "saved"],
-    [noCandidates, "saved"],
+    [noEarlier, "saved"],
     [
-      { ...noCandidates, doc: withoutPhoto(state.doc) },
+      { ...noEarlier, doc: withoutPhoto(state.doc) },
       hasPhoto ? "saved-without-photo" : "saved",
     ],
   ];

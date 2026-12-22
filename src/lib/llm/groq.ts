@@ -1,6 +1,6 @@
-import { LLM_RESUME_JSON_SCHEMA, type ResumeLanguage } from "../schema";
+import { LLM_RESUME_JSON_SCHEMA } from "../schema";
 import { normalizeLlmResume } from "./normalize";
-import { buildTailorPrompt } from "./prompts";
+import { buildPrompt, type PromptArgs } from "./prompts";
 import type { ProviderResult } from "./gemini";
 
 const GROQ_FALLBACK_MODELS = [
@@ -10,13 +10,7 @@ const GROQ_FALLBACK_MODELS = [
   "llama-3.1-8b-instant",
 ];
 
-export async function callGroqTailor(args: {
-  sourceText: string;
-  jobDescription: string;
-  language: ResumeLanguage;
-  embellishmentLevel: number;
-  photoDataUrl?: string;
-}): Promise<ProviderResult> {
+export async function callGroqTailor(args: PromptArgs): Promise<ProviderResult> {
   const apiKey = process.env.GROQ_API_KEY?.trim();
   const preferredModel = process.env.GROQ_MODEL?.trim() || GROQ_FALLBACK_MODELS[0];
   const modelsToTry = Array.from(new Set([preferredModel, ...GROQ_FALLBACK_MODELS]));
@@ -26,9 +20,10 @@ export async function callGroqTailor(args: {
     return { provider: "groq", model: preferredModel, ok: false, latencyMs: 0, error: "GROQ_API_KEY is not configured." };
   }
 
-  const { system, user } = buildTailorPrompt(args);
+  const { system, user } = buildPrompt(args);
   let lastError = "Groq request failed.";
   let lastModel = preferredModel;
+  let rateLimited = false;
 
   for (const model of modelsToTry) {
     lastModel = model;
@@ -48,7 +43,7 @@ export async function callGroqTailor(args: {
           },
           body: JSON.stringify({
             model,
-            temperature: Math.min(0.9, 0.15 + args.embellishmentLevel * 0.065),
+            temperature: Math.min(0.9, 0.15 + args.level * 0.065),
             messages: [
               { role: "system", content: system },
               { role: "user", content: user },
@@ -60,6 +55,7 @@ export async function callGroqTailor(args: {
 
         if (!res.ok) {
           const errText = await res.text().catch(() => "");
+          rateLimited ||= res.status === 429;
           lastError = `Groq (${model}) ${res.status}: ${errText.slice(0, 220)}`;
           // If schema mode unsupported, retry same model with json_object
           if (res.status === 400 && mode === "json_schema") continue;
@@ -70,7 +66,7 @@ export async function callGroqTailor(args: {
             model,
             ok: false,
             latencyMs: Math.round(performance.now() - t0),
-            rateLimited: res.status === 429,
+            rateLimited,
             error: lastError,
           };
         }
@@ -84,12 +80,12 @@ export async function callGroqTailor(args: {
           continue;
         }
 
-        const doc = normalizeLlmResume(rawText, args.language, args.photoDataUrl);
+        const result = normalizeLlmResume(rawText, args.language);
         return {
           provider: "groq",
           model,
           ok: true,
-          document: doc,
+          ...result,
           latencyMs: Math.round(performance.now() - t0),
         };
       } catch (err) {
@@ -104,6 +100,7 @@ export async function callGroqTailor(args: {
     model: lastModel,
     ok: false,
     latencyMs: Math.round(performance.now() - t0),
+    rateLimited,
     error: lastError,
   };
 }

@@ -1,24 +1,19 @@
-import type { ResumeDocument, ResumeLanguage } from "../schema";
+import type { ResumeDocument } from "../schema";
 import { normalizeLlmResume } from "./normalize";
-import { buildTailorPrompt } from "./prompts";
+import { buildPrompt, type PromptArgs } from "./prompts";
 
 export interface ProviderResult {
   provider: "gemini" | "groq";
   model: string;
   ok: boolean;
   document?: ResumeDocument;
+  missingKeywords?: string[];
   latencyMs: number;
   error?: string;
   rateLimited?: boolean;
 }
 
-export async function callGeminiTailor(args: {
-  sourceText: string;
-  jobDescription: string;
-  language: ResumeLanguage;
-  embellishmentLevel: number;
-  photoDataUrl?: string;
-}): Promise<ProviderResult> {
+export async function callGeminiTailor(args: PromptArgs): Promise<ProviderResult> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
   const t0 = performance.now();
@@ -27,7 +22,7 @@ export async function callGeminiTailor(args: {
     return { provider: "gemini", model, ok: false, latencyMs: 0, error: "GEMINI_API_KEY is not configured." };
   }
 
-  const { system, user } = buildTailorPrompt(args);
+  const { system, user } = buildPrompt(args);
   const isVertexExpress = apiKey.startsWith("AQ.");
   const endpoint = isVertexExpress
     ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent`
@@ -37,7 +32,7 @@ export async function callGeminiTailor(args: {
     systemInstruction: { parts: [{ text: system }] },
     contents: [{ role: "user", parts: [{ text: user }] }],
     generationConfig: {
-      temperature: Math.min(0.9, 0.15 + args.embellishmentLevel * 0.065),
+      temperature: Math.min(0.9, 0.15 + args.level * 0.065),
       responseMimeType: "application/json",
     },
   };
@@ -74,8 +69,8 @@ export async function callGeminiTailor(args: {
       return { provider: "gemini", model, ok: false, latencyMs, error: "Gemini returned an empty response." };
     }
 
-    const doc = normalizeLlmResume(rawText, args.language, args.photoDataUrl);
-    return { provider: "gemini", model, ok: true, document: doc, latencyMs };
+    const result = normalizeLlmResume(rawText, args.language);
+    return { provider: "gemini", model, ok: true, ...result, latencyMs };
   } catch (err) {
     return {
       provider: "gemini",

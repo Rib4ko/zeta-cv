@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useLayoutEffect, useMemo, useRef } from "react";
+import React, { createContext, useContext, useLayoutEffect, useMemo, useRef } from "react";
 import type { ResumeDocument, TemplateId } from "@/lib/schema";
 import { FIELD_HINTS, renderBidiHtml, SECTION_LABELS } from "@/lib/language";
 import { A4_HEIGHT_PX, layoutVarsToCssObject, type LayoutVars } from "@/lib/autofit";
@@ -22,7 +22,9 @@ interface ResumeSheetProps {
   accent?: string | null;
   vars: LayoutVars;
   pageMode: "single" | "multi";
-  showChanges: boolean;
+  /** Phones edit in the forms, because the text is too small to type in here. */
+  readOnly?: boolean;
+  texts: { pageBreak: string; editPhoto: string };
   sheetRef: React.RefObject<HTMLElement | null>;
   onChange: (next: ResumeDocument) => void;
   onEditPhoto?: () => void;
@@ -37,6 +39,8 @@ interface ResumeSheetProps {
 const ghost = (...values: string[]) => (values.every(hasText) ? "" : "zeta-ghost");
 
 const cleanText = (value: string) => value.replace(/\s+/g, " ").trim();
+
+const ReadOnly = createContext(false);
 
 /**
  * Editable plain-text span that never injects rich HTML, stray newlines, or bullet artifacts.
@@ -60,6 +64,7 @@ function Editable({
   onEnter?: (before: string, after: string) => void;
   onBackspaceBlank?: () => void;
 }) {
+  const readOnly = useContext(ReadOnly);
   const ref = useRef<HTMLSpanElement | null>(null);
   // React rewrites the field whenever this object changes, even with the same text inside. Keep the
   // same object between renders, or an autosave would wipe what is being typed.
@@ -75,11 +80,13 @@ function Editable({
     <span
       ref={ref}
       className="zeta-field"
-      contentEditable
-      spellCheck={false}
-      role="textbox"
-      aria-multiline={multiline}
-      aria-label={hint}
+      {...(!readOnly && {
+        contentEditable: true,
+        spellCheck: false,
+        role: "textbox",
+        "aria-multiline": multiline,
+        "aria-label": hint,
+      })}
       data-hint={hint}
       data-field={field}
       dangerouslySetInnerHTML={html}
@@ -116,7 +123,6 @@ function Editable({
         if (cleaned !== value) onCommit(cleaned);
         else if (!cleaned) e.currentTarget.innerHTML = "";
       }}
-      title="Click to edit inline"
     />
   );
 }
@@ -137,7 +143,8 @@ export function ResumeSheet({
   accent,
   vars,
   pageMode,
-  showChanges,
+  readOnly = false,
+  texts,
   sheetRef,
   onChange,
   onEditPhoto,
@@ -156,24 +163,6 @@ export function ResumeSheet({
     () => getResumeCss(template, isRtl, buildPublicFontFaceCss(), accent),
     [template, isRtl, accent]
   );
-
-  const flaggedMap = useMemo(() => {
-    const map = new Map<string, { type: string; ungrounded: boolean; reason: string }>();
-    for (const c of doc.aiChanges) {
-      map.set(c.revised.slice(0, 48).toLowerCase(), {
-        type: c.changeType,
-        ungrounded: Boolean(c.ungroundedClaim),
-        reason: c.reason,
-      });
-    }
-    return map;
-  }, [doc.aiChanges]);
-
-  const findChange = (text: string) => {
-    if (!showChanges) return undefined;
-    const key = text.slice(0, 48).toLowerCase();
-    return flaggedMap.get(key);
-  };
 
   const isOpen = (section: ResumePath["section"], index?: number) =>
     selected?.section === section && (index === undefined || selected.index === index);
@@ -280,8 +269,8 @@ export function ResumeSheet({
       className={`zeta-photo ${onEditPhoto ? "cursor-pointer transition-opacity hover:opacity-85" : ""}`}
       src={doc.basics.photoDataUrl}
       alt=""
-      title={onEditPhoto ? "Click to edit crop" : undefined}
-      onClick={onEditPhoto}
+      title={onEditPhoto && !readOnly ? texts.editPhoto : undefined}
+      onClick={readOnly ? undefined : onEditPhoto}
     />
   );
 
@@ -366,9 +355,7 @@ export function ResumeSheet({
           )}
           {exp.bullets.length > 0 && (
             <ul className={`zeta-bullets ${exp.bullets.some(hasText) ? "" : "zeta-ghost"}`}>
-              {exp.bullets.map((bullet, bIdx) => {
-                const chg = findChange(bullet);
-                return (
+              {exp.bullets.map((bullet, bIdx) => (
                   <li
                     key={bIdx}
                     data-node={`experience.${expIdx}.${bIdx}`}
@@ -387,17 +374,8 @@ export function ResumeSheet({
                       onEnter={(before, after) => onSplitBullet(expIdx, bIdx, before, after)}
                       onBackspaceBlank={() => onRemoveBlankBullet(expIdx, bIdx)}
                     />
-                    {chg && (
-                      <span
-                        title={chg.reason}
-                        className={`zeta-no-print ms-1.5 inline-block h-1.5 w-1.5 rounded-full align-middle ${
-                          chg.ungrounded ? "bg-amber-500" : "bg-[#007AFF]"
-                        }`}
-                      />
-                    )}
                   </li>
-                );
-              })}
+              ))}
             </ul>
           )}
         </article>
@@ -584,7 +562,7 @@ export function ResumeSheet({
   };
 
   return (
-    <>
+    <ReadOnly.Provider value={readOnly}>
       <style dangerouslySetInnerHTML={{ __html: styleText }} />
       <main
         ref={sheetRef}
@@ -622,11 +600,11 @@ export function ResumeSheet({
         {pageMode === "multi" && (
           <div
             aria-hidden="true"
-            className="zeta-no-print pointer-events-none absolute inset-x-0 border-b border-dashed border-[#007AFF]/40"
+            className="zeta-no-print pointer-events-none absolute inset-x-0 border-b border-dashed border-tint/40"
             style={{ top: "297mm" }}
           >
-            <span className="absolute right-2 -top-4 rounded bg-[#EAF3FF] px-1.5 py-0.5 text-[9px] font-medium text-[#007AFF]">
-              Page 2 break
+            <span className="absolute end-2 -top-5 rounded bg-tint-soft px-1.5 py-0.5 text-[11px] font-medium text-tint">
+              {texts.pageBreak}
             </span>
           </div>
         )}
@@ -642,6 +620,6 @@ export function ResumeSheet({
           mainColumn
         )}
       </main>
-    </>
+    </ReadOnly.Provider>
   );
 }

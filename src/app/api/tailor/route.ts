@@ -1,116 +1,57 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { detectLanguage } from "@/lib/language";
-import { computeAtsCoverage, runClaimCheck } from "@/lib/claim-check";
-import { callGeminiTailor, type ProviderResult } from "@/lib/llm/gemini";
+import { confirmMissingWords, runClaimCheck } from "@/lib/claim-check";
+import { toChangeLevel } from "@/lib/change-level";
+import { isBlankResume } from "@/lib/edit-resume";
+import { callGeminiTailor } from "@/lib/llm/gemini";
 import { callGroqTailor } from "@/lib/llm/groq";
+import { LanguageSchema, type ResumeDocument } from "@/lib/schema";
 
 export const runtime = "nodejs";
 
-const TailorRequestSchema = z.object({
-  sourceText: z.string().min(10, "Please paste or upload your resume background first."),
-  jobDescription: z.string().default(""),
-  languageOverride: z.enum(["auto", "en", "fr", "ar"]).default("auto"),
-  embellishmentLevel: z.number().int().min(0).max(10).default(2),
-  mode: z.enum(["compare", "auto"]).default("compare"),
-  photoDataUrl: z.string().optional(),
+const RequestSchema = z.object({
+  task: z.enum(["import", "improve"]),
+  sourceText: z.string().trim().min(10).max(60_000),
+  jobDescription: z.string().max(30_000).default(""),
+  language: LanguageSchema,
+  uiLanguage: LanguageSchema,
+  level: z.number().min(0).max(10).default(2).transform(toChangeLevel),
 });
 
-function enrich(res: ProviderResult, sourceText: string, jobDescription: string, level: number) {
-  if (!res.ok || !res.document) return res;
-  const checked = runClaimCheck(res.document, sourceText, level);
-  const ats = computeAtsCoverage(checked, jobDescription);
-  return {
-    ...res,
-    document: checked,
-    ats,
-    flaggedClaims: checked.aiChanges.filter((c) => c.ungroundedClaim).length,
-  };
-}
+/** The app turns these into a message in the user's language. */
+export type TailorError = "invalid" | "busy" | "failed";
+
+export type TailorResponse =
+  | { document: ResumeDocument; missing: string[] }
+  | { error: TailorError };
+
+const fail = (error: TailorError, status: number) =>
+  NextResponse.json<TailorResponse>({ error }, { status });
 
 export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    const parsed = TailorRequestSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: parsed.error.issues[0]?.message ?? "Invalid request." },
-        { status: 400 }
-      );
-    }
+  const parsed = RequestSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return fail("invalid", 400);
+  const args = parsed.data;
 
-    const { sourceText, jobDescription, languageOverride, embellishmentLevel, mode, photoDataUrl } =
-      parsed.data;
-
-    const detectedLanguage = detectLanguage(jobDescription || sourceText);
-    const targetLanguage = languageOverride === "auto" ? detectedLanguage : languageOverride;
-    const args = { sourceText, jobDescription, language: targetLanguage, embellishmentLevel, photoDataUrl };
-
-    if (mode === "compare") {
-      const [geminiRaw, groqRaw] = await Promise.all([
-        callGeminiTailor(args),
-        callGroqTailor(args),
-      ]);
-      const candidates = [
-        enrich(geminiRaw, sourceText, jobDescription, embellishmentLevel),
-        enrich(groqRaw, sourceText, jobDescription, embellishmentLevel),
-      ];
-      const anyOk = candidates.some((c) => c.ok);
-      if (!anyOk) {
-        return NextResponse.json(
-          {
-            error: "Both Gemini and Groq failed to generate a resume.",
-            candidates,
-            detectedLanguage,
-            targetLanguage,
-          },
-          { status: 502 }
-        );
+  let busy = false;
+  for (const call of [callGeminiTailor, callGroqTailor]) {
+    const result = await call(args);
+    const { document } = result;
+    if (result.ok && document && !isBlankResume(document)) {
+      if (args.task === "import") {
+        return NextResponse.json<TailorResponse>({
+          document: { ...document, aiChanges: [], targetKeywordsMatched: [] },
+          missing: [],
+        });
       }
-      return NextResponse.json({
-        detectedLanguage,
-        targetLanguage,
-        fallbackUsed: !geminiRaw.ok && groqRaw.ok,
-        fallbackReason: !geminiRaw.ok && groqRaw.ok ? geminiRaw.error : undefined,
-        candidates,
+      const checked = runClaimCheck(document, args.sourceText);
+      return NextResponse.json<TailorResponse>({
+        document: checked,
+        missing: confirmMissingWords(result.missingKeywords ?? [], checked, args.jobDescription),
       });
     }
-
-    // Auto mode: Gemini first, automatic Groq fallback on error / rate limit
-    const geminiRaw = await callGeminiTailor(args);
-    if (geminiRaw.ok) {
-      return NextResponse.json({
-        detectedLanguage,
-        targetLanguage,
-        fallbackUsed: false,
-        candidates: [enrich(geminiRaw, sourceText, jobDescription, embellishmentLevel)],
-      });
-    }
-
-    const groqRaw = await callGroqTailor(args);
-    if (groqRaw.ok) {
-      return NextResponse.json({
-        detectedLanguage,
-        targetLanguage,
-        fallbackUsed: true,
-        fallbackReason: geminiRaw.error,
-        candidates: [enrich(groqRaw, sourceText, jobDescription, embellishmentLevel)],
-      });
-    }
-
-    return NextResponse.json(
-      {
-        error: "Both Gemini and Groq failed.",
-        candidates: [geminiRaw, groqRaw],
-        detectedLanguage,
-        targetLanguage,
-      },
-      { status: 502 }
-    );
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Unexpected server error." },
-      { status: 500 }
-    );
+    busy ||= Boolean(result.rateLimited);
+    console.error(`[tailor] ${result.provider} failed: ${result.error ?? "empty CV"}`);
   }
+  return busy ? fail("busy", 429) : fail("failed", 502);
 }

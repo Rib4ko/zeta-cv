@@ -15,3 +15,4 @@ next-env.d.ts
 .claude/skills/
 .claude/settings.local.json
 .agents/
+.taste-skill/

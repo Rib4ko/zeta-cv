@@ -1,5 +1,11 @@
-import { ZetaWorkspace } from "@/components/workspace/ZetaWorkspace";
+import { CvApp } from "@/components/CvApp";
+import { I18nProvider } from "@/lib/i18n/context";
+import { getUiLanguage } from "@/lib/i18n/server";
 
-export default function HomePage() {
-  return <ZetaWorkspace />;
+export default async function Page() {
+  return (
+    <I18nProvider initial={await getUiLanguage()}>
+      <CvApp />
+    </I18nProvider>
+  );
 }

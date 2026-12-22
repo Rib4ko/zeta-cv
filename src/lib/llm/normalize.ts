@@ -1,6 +1,12 @@
-import { ResumeDocumentSchema, type ResumeDocument, type ResumeLanguage } from "../schema";
+import { AiChangeSchema, ResumeDocumentSchema, type ResumeDocument, type ResumeLanguage } from "../schema";
 import { getDirection } from "../language";
 import { cleanPlainText } from "../utils";
+
+export interface LlmResume {
+  document: ResumeDocument;
+  /** Words from the job post that the AI did not find on the CV. */
+  missingKeywords: string[];
+}
 
 function extractJsonObject(raw: string): string {
   const trimmed = raw.trim();
@@ -19,12 +25,10 @@ function extractJsonObject(raw: string): string {
 /**
  * Strips stray markdown bullets, horizontal dividers, and weird spacing before validating with Zod.
  */
-export function normalizeLlmResume(
-  rawText: string,
-  targetLanguage: ResumeLanguage,
-  photoDataUrl?: string
-): ResumeDocument {
-  const parsed = JSON.parse(extractJsonObject(rawText)) as Partial<ResumeDocument>;
+export function normalizeLlmResume(rawText: string, targetLanguage: ResumeLanguage): LlmResume {
+  const parsed = JSON.parse(extractJsonObject(rawText)) as Partial<ResumeDocument> & {
+    missingKeywords?: string[];
+  };
 
   const cleaned: ResumeDocument = {
     language: targetLanguage,
@@ -36,7 +40,6 @@ export function normalizeLlmResume(
       phone: cleanPlainText(parsed.basics?.phone ?? ""),
       email: cleanPlainText(parsed.basics?.email ?? ""),
       links: (parsed.basics?.links ?? []).map(cleanPlainText).filter(Boolean),
-      photoDataUrl,
     },
     summary: cleanPlainText(parsed.summary ?? ""),
     experience: (parsed.experience ?? []).map((exp, i) => ({
@@ -75,10 +78,13 @@ export function normalizeLlmResume(
       target: cleanPlainText(c.target ?? ""),
       original: cleanPlainText(c.original ?? ""),
       revised: cleanPlainText(c.revised ?? ""),
-      changeType: c.changeType ?? "rewritten",
+      changeType: AiChangeSchema.shape.changeType.catch("rewritten").parse(c.changeType),
       reason: cleanPlainText(c.reason ?? ""),
     })),
   };
 
-  return ResumeDocumentSchema.parse(cleaned);
+  return {
+    document: ResumeDocumentSchema.parse(cleaned),
+    missingKeywords: (parsed.missingKeywords ?? []).map((w) => cleanPlainText(String(w))).filter(Boolean),
+  };
 }

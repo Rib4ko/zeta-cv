@@ -1,0 +1,200 @@
+"use client";
+
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { X } from "lucide-react";
+import { ResumeSheet } from "@/components/resume/ResumeSheet";
+import { EditBar } from "@/components/resume/SheetEditor";
+import { useT } from "@/lib/i18n/context";
+import { TEMPLATE_LAYOUTS } from "@/lib/templates";
+import { cn } from "@/lib/utils";
+import { panelFor } from "./useNav";
+import { useCv, type PreviewMode } from "./useWorkspace";
+
+const A4_W = (210 * 96) / 25.4;
+const A4_H = (297 * 96) / 25.4;
+
+const PANE: Record<PreviewMode, string> = {
+  side: "sticky top-(--header) h-[calc(100dvh-var(--header))] overflow-auto bg-[#e6e6eb] px-8 py-6",
+  inline: "relative flex h-[32dvh] items-center justify-center overflow-hidden bg-[#e6e6eb] py-3",
+  full: "fixed inset-0 z-50 flex flex-col bg-[#e6e6eb]",
+  hidden: "invisible fixed start-[-300vw] top-0 w-screen",
+};
+
+export function PreviewPane() {
+  const t = useT();
+  const cv = useCv();
+  const { shownDoc, previewMode: mode, template, accent, vars, pageMode, paneRef, sheetRef } = cv;
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+  const [scale, setScale] = useState(0.7);
+  const [height, setHeight] = useState(A4_H);
+  const [large, setLarge] = useState(false);
+
+  useEffect(() => {
+    const pane = paneRef.current;
+    const sheet = sheetRef.current;
+    if (!pane || !sheet) return;
+    const update = () => {
+      const style = getComputedStyle(pane);
+      const room = pane.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      if (mode === "inline") {
+        const tall = pane.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+        setScale(Math.min(room / A4_W, tall / A4_H));
+      } else {
+        setScale(large && mode === "full" ? 1 : Math.min(1, Math.max(0.3, room / A4_W)));
+      }
+      setHeight(sheet.offsetHeight);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(pane);
+    observer.observe(sheet);
+    return () => observer.disconnect();
+  }, [mode, large, paneRef, sheetRef]);
+
+  const { back, nav } = cv;
+  const close = () => back({ ...nav, preview: false });
+  const closeCurrent = useRef(close);
+  useEffect(() => {
+    closeCurrent.current = close;
+  });
+  useEffect(() => {
+    if (mode !== "full") return;
+    const opener = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeCurrent.current();
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+      setLarge(false);
+      opener?.focus?.({ preventScroll: true });
+    };
+  }, [mode]);
+
+  const editable = mode === "side";
+  const isFinal = !cv.isBlank && (nav.step === "design" || nav.step === "done");
+  const shownHeight = mode === "inline" ? A4_H : height;
+
+  // The handlers change on every render. Reading the latest ones from here lets the sheet itself
+  // stay as it is while someone types in a form.
+  const latest = useRef({ cv, mode });
+  useLayoutEffect(() => {
+    latest.current = { cv, mode };
+  });
+  const selected = editable ? (cv.selection?.path ?? null) : null;
+  const resume = useMemo(
+    () => (
+      <ResumeSheet
+        doc={shownDoc}
+        template={template}
+        accent={accent}
+        vars={vars}
+        pageMode={pageMode}
+        readOnly={!editable}
+        texts={t.preview}
+        sheetRef={sheetRef}
+        onChange={(next) => latest.current.cv.setDoc(next)}
+        onEditPhoto={() => latest.current.cv.adjustPhoto()}
+        selected={selected}
+        onSelect={(path) => {
+          const now = latest.current;
+          if (now.mode === "side") now.cv.selectPath(path);
+          else if (path && now.mode === "full") now.cv.openPanel(panelFor(path));
+        }}
+        onSplitBullet={(...args) => latest.current.cv.sheet.splitBullet(...args)}
+        onRemoveBlankBullet={(...args) => latest.current.cv.sheet.removeBlankBullet(...args)}
+      />
+    ),
+    [shownDoc, template, accent, vars, pageMode, editable, t, sheetRef, selected]
+  );
+
+  const page = (
+    <div
+      ref={frameRef}
+      style={{ width: A4_W * scale, height: shownHeight * scale }}
+      className="zeta-print-frame relative mx-auto flex shrink-0 justify-center"
+    >
+      <div
+        className="zeta-print-frame shrink-0"
+        style={{ transform: `scale(${scale})`, transformOrigin: "top center" }}
+      >
+        {resume}
+      </div>
+      {editable && cv.selection && cv.selection.path.section !== "header" && (
+        <EditBar
+          doc={shownDoc}
+          layout={TEMPLATE_LAYOUTS[template]}
+          selection={cv.selection}
+          frameRef={frameRef}
+          onDepth={(depth) => cv.selection && cv.setSelection({ ...cv.selection, depth })}
+          onMove={cv.sheet.move}
+          onAddEntry={cv.sheet.addEntry}
+          onAddBullet={cv.sheet.addBullet}
+          onRemove={cv.sheet.remove}
+        />
+      )}
+    </div>
+  );
+
+  return (
+    <div
+      {...(mode === "full"
+        ? { role: "dialog", "aria-modal": true }
+        : { role: "region", "aria-hidden": mode === "hidden" || undefined })}
+      aria-label={t.preview.label}
+      className={cn("zeta-print-pane", PANE[mode], isFinal && "zeta-final")}
+      ref={mode === "full" ? undefined : paneRef}
+    >
+      {mode === "full" && (
+        <div className="zeta-no-print flex min-h-14 items-center justify-between gap-3 bg-canvas px-4 pt-[env(safe-area-inset-top)]">
+          <button
+            type="button"
+            onClick={() => setLarge((v) => !v)}
+            className="min-h-11 rounded-[10px] px-2 text-[16px] text-tint"
+          >
+            {large ? t.preview.fit : t.preview.larger}
+          </button>
+          <button
+            ref={closeRef}
+            type="button"
+            aria-label={t.common.close}
+            onClick={close}
+            className="grid h-11 w-11 place-items-center rounded-full bg-fill"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      {(mode === "side" || mode === "full") && (
+        <p
+          className={cn(
+            "zeta-no-print text-center text-[14px] text-ink-2",
+            mode === "side" ? "mb-4" : "bg-canvas pb-2.5"
+          )}
+        >
+          {editable ? t.preview.clickToEdit : t.preview.tapToEdit}
+        </p>
+      )}
+      {/* One wrapper in every mode, so changing mode never rebuilds the sheet. */}
+      <div
+        key="scroll"
+        ref={mode === "full" ? paneRef : undefined}
+        className={mode === "full" ? "min-h-0 flex-1 overflow-auto p-3" : "zeta-print-frame"}
+      >
+        {page}
+      </div>
+      {mode === "inline" && (
+        <button
+          type="button"
+          onClick={() => cv.go({ ...nav, preview: true })}
+          aria-label={t.preview.open}
+          className="zeta-no-print absolute inset-0 -outline-offset-4"
+        />
+      )}
+    </div>
+  );
+}

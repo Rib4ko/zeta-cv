@@ -1,17 +1,17 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { RotateCcw, X, ZoomIn } from "lucide-react";
+import { Button, Dialog, SliderRow } from "@/components/ui";
+import { useT } from "@/lib/i18n/context";
 import {
   computeSquareCropRect,
-  DEFAULT_PHOTO_CROP,
   renderCroppedPhoto,
   type PhotoCrop,
 } from "@/lib/parse-input";
 
 const FRAME_SIZE = 248;
 
-interface PhotoCropModalProps {
+interface PhotoCropDialogProps {
   rawDataUrl: string;
   initialCrop: PhotoCrop;
   /** Shows which corners a layout with a round photo will hide. */
@@ -20,13 +20,14 @@ interface PhotoCropModalProps {
   onCancel: () => void;
 }
 
-export function PhotoCropModal({
+export function PhotoCropDialog({
   rawDataUrl,
   initialCrop,
   round = false,
   onSave,
   onCancel,
-}: PhotoCropModalProps) {
+}: PhotoCropDialogProps) {
+  const t = useT();
   const [crop, setCrop] = useState<PhotoCrop>(initialCrop);
   const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -38,14 +39,6 @@ export function PhotoCropModal({
     img.onload = () => setNatural({ w: img.naturalWidth, h: img.naturalHeight });
     img.src = rawDataUrl;
   }, [rawDataUrl]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCancel();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onCancel]);
 
   const rect = natural
     ? computeSquareCropRect(natural.w, natural.h, FRAME_SIZE, crop)
@@ -95,47 +88,23 @@ export function PhotoCropModal({
   };
 
   return (
-    <div
-      className="zeta-no-print fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-[2px]"
-      onClick={onCancel}
-    >
-      <div
-        className="w-full max-w-[340px] rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-[0_20px_50px_rgba(0,0,0,0.16)]"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Edit photo crop"
-      >
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h3 className="text-[15px] font-semibold text-[#1C1C1E]">Edit Photo Crop</h3>
-            <p className="text-[12px] text-[#6E6E73]">Drag to reposition, use slider to zoom.</p>
-          </div>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-lg p-1.5 text-[#8E8E93] transition-colors hover:bg-[#F2F2F7] hover:text-[#1C1C1E]"
-            aria-label="Close"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="flex justify-center">
+    <Dialog title={t.photo.adjustTitle} onClose={onCancel}>
+      <p className="mb-4 text-center text-[16px] text-ink-2">{t.photo.adjustHelp}</p>
+      <div className="flex justify-center" dir="ltr">
           <div
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
             style={{ width: FRAME_SIZE, height: FRAME_SIZE }}
-            className={`relative select-none overflow-hidden rounded-xl border border-[#E5E5EA] bg-[#F2F2F7] touch-none ${
+            className={`relative select-none overflow-hidden rounded-[14px] bg-fill touch-none ${
               isDragging ? "cursor-grabbing" : "cursor-grab"
             }`}
           >
             {rect && (
               <img
                 src={rawDataUrl}
-                alt="Crop preview"
+                alt=""
                 draggable={false}
                 style={{
                   position: "absolute",
@@ -163,54 +132,26 @@ export function PhotoCropModal({
               ))}
             </div>
           </div>
-        </div>
-
-        <div className="mt-4 flex items-center gap-2.5">
-          <ZoomIn className="h-4 w-4 shrink-0 text-[#6E6E73]" strokeWidth={1.6} />
-          <input
-            type="range"
-            min={1}
-            max={3}
-            step={0.02}
-            value={crop.zoom}
-            onChange={(e) => setCrop((prev) => ({ ...prev, zoom: Number(e.target.value) }))}
-            className="ios-slider"
-            aria-label="Zoom"
-          />
-          <span className="w-10 text-right text-[12px] font-medium text-[#3A3A3C] tabular-nums">
-            {crop.zoom.toFixed(1)}×
-          </span>
-        </div>
-
-        <div className="mt-5 flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setCrop(DEFAULT_PHOTO_CROP)}
-            className="inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-[13px] font-medium text-[#6E6E73] transition-colors hover:bg-[#F2F2F7] hover:text-[#1C1C1E]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
-            Reset
-          </button>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onCancel}
-              className="rounded-xl border border-[#E5E5EA] bg-white px-3.5 py-2 text-[13px] font-medium text-[#3A3A3C] transition-colors hover:bg-[#F2F2F7]"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleApply}
-              disabled={isSaving || !natural}
-              className="rounded-xl bg-[#007AFF] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#0066D6] disabled:opacity-60"
-            >
-              {isSaving ? "Saving…" : "Apply Crop"}
-            </button>
-          </div>
-        </div>
       </div>
-    </div>
+      <div className="mt-4 rounded-[14px] bg-surface">
+        <SliderRow
+          label={t.photo.zoom}
+          display={`${crop.zoom.toFixed(1)}×`}
+          min={1}
+          max={3}
+          step={0.02}
+          value={crop.zoom}
+          onChange={(zoom) => setCrop((prev) => ({ ...prev, zoom }))}
+        />
+      </div>
+      <div className="mt-4 flex gap-3">
+        <Button variant="gray" className="flex-1" onClick={onCancel}>
+          {t.common.cancel}
+        </Button>
+        <Button className="flex-1" busy={isSaving} disabled={!natural} onClick={handleApply}>
+          {t.photo.save}
+        </Button>
+      </div>
+    </Dialog>
   );
 }
