@@ -124,6 +124,11 @@ export function ZetaWorkspace() {
   const [previewScale, setPreviewScale] = useState(0.75);
   const [mobileTab, setMobileTab] = useState<"edit" | "preview">("edit");
 
+  // Both phone tabs share the page scroll, so start each one from its top.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [mobileTab]);
+
   const sheetRef = useRef<HTMLElement | null>(null);
   const pickerRef = useRef<HTMLDivElement | null>(null);
   const previewPaneRef = useRef<HTMLDivElement | null>(null);
@@ -1149,8 +1154,11 @@ export function ZetaWorkspace() {
         {/* Right live A4 desk canvas */}
         <div
           ref={previewPaneRef}
-          className={`zeta-print-pane soft-scroll relative flex flex-col items-center overflow-auto bg-[#F2F2F7] px-6 py-6 ${
-            mobileTab === "preview" ? "flex" : "hidden lg:flex"
+          className={`zeta-print-pane soft-scroll flex flex-col items-center overflow-auto bg-[#F2F2F7] px-6 py-6 ${
+            // Kept laid out off-screen on phones: the one-page fit has to measure the real sheet.
+            mobileTab === "preview"
+              ? "relative"
+              : "invisible fixed left-[-200vw] top-0 w-screen lg:visible lg:relative lg:left-auto lg:top-auto lg:w-auto"
           }`}
         >
           {/* Quiet preview metadata bar */}
