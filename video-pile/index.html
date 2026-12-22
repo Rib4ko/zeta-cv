@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "Inter"; font-weight: 400; src: url("assets/fonts/Inter-Regular.ttf"); }
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("assets/fonts/Inter-SemiBold.ttf"); }
+  @font-face { font-family: "Inter"; font-weight: 700; src: url("assets/fonts/Inter-Bold.ttf"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #07080c; }
+  #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: "Inter", sans-serif; color: #fff; background: #07080c; }
+  .scene { position: absolute; inset: 0; overflow: hidden; }
+  .abs { position: absolute; }
+  .big { position: absolute; left: 0; right: 0; text-align: center; font-weight: 700; letter-spacing: -.045em; line-height: 1.02; }
+  .lime { color: #c8ff4d; }
+  .veil { position: absolute; inset: 0; background: radial-gradient(ellipse 1100px 420px at 50% 50%, rgba(7,8,12,.94), rgba(7,8,12,0) 75%); }
+  .grid { position: absolute; left: -77px; top: -270px; width: 2074px; display: grid; grid-template-columns: repeat(17, 100px); gap: 22px; }
+  .t { width: 100px; height: 140px; border-radius: 6px; background:
+       linear-gradient(#777c88, #777c88) 12px 14px / 46px 8px no-repeat,
+       linear-gradient(#a7abb5, #a7abb5) 12px 30px / 70px 4px no-repeat,
+       repeating-linear-gradient(transparent 0 9px, #b9bdc5 9px 13px) 12px 48px / 76px 78px no-repeat,
+       #e4e6ea; }
+  .you { position: absolute; left: 0; top: 0; border: 6px solid #c8ff4d; border-radius: 10px; box-shadow: 0 0 60px rgba(200,255,77,.55); }
+  .laser { position: absolute; left: 0; width: 1920px; height: 6px; background: #ff3b4e; box-shadow: 0 0 40px 14px rgba(255,59,78,.55); }
+  .tag { position: absolute; font-size: 34px; font-weight: 600; padding: 12px 26px; border-radius: 40px; white-space: nowrap; }
+  .word { position: absolute; left: 0; top: 0; font-size: 46px; font-weight: 700; color: #07080c; background: #c8ff4d; padding: 10px 28px; border-radius: 14px; white-space: nowrap; }
+  .cvbox { position: absolute; width: 700px; height: 990px; left: 610px; top: 45px; perspective: 2000px; }
+  .strip { position: absolute; left: 0; width: 700px; overflow: hidden; }
+  .strip img, .cvbox > img { position: absolute; left: 0; width: 700px; height: 990px; }
+  .side { position: absolute; top: 470px; width: 560px; font-size: 76px; font-weight: 700; letter-spacing: -.035em; line-height: 1.08; }
+  .check { position: absolute; width: 52px; height: 52px; border-radius: 50%; background: #c8ff4d; }
+  .check::after { content: ""; position: absolute; left: 18px; top: 10px; width: 12px; height: 25px; border: solid #07080c; border-width: 0 6px 6px 0; transform: rotate(45deg); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="25.5" data-width="1920" data-height="1080">
+
+  <div id="p1" class="scene clip" data-start="0" data-duration="1.75" data-track-index="0">
+    <div class="big" id="one" style="top:390px;font-size:230px">1 offre<br /></div>
+    <div class="big" id="one2" style="top:660px;font-size:56px;color:#9aa0ad;letter-spacing:0">Chargé(e) de clientèle · Casablanca</div>
+  </div>
+
+  <div id="p2" class="scene clip" data-start="1.75" data-duration="8.55" data-track-index="0">
+    <div class="abs" id="pile" style="inset:0">
+      <div class="grid" id="grid"></div>
+    </div>
+    <div class="abs veil" id="veil"></div>
+    <div class="big" id="many" style="top:420px;font-size:190px">des centaines<br />de CV</div>
+    <div class="big" id="yours" style="top:790px;font-size:110px">et le <span class="lime">vôtre</span>&nbsp;?</div>
+    <div class="big" id="lost" style="top:470px;font-size:150px">perdu dans la pile</div>
+    <div class="laser" id="laser" style="top:-40px"></div>
+    <div class="tag" id="ats" style="left:80px;top:60px;background:#ff3b4e">Tri automatique (ATS)</div>
+    <div class="big" id="soft" style="top:475px;font-size:100px">un logiciel fait souvent le tri</div>
+  </div>
+
+  <div id="p3" class="scene clip" data-start="10.3" data-duration="5.15" data-track-index="0">
+    <div class="big" id="reads" style="top:90px;font-size:100px"><span class="lime">Zeta CV</span> lit l’offre</div>
+    <div class="big" id="ai" style="top:900px;font-size:52px;letter-spacing:0;color:#9aa0ad">L’IA reprend ses mots</div>
+    <div class="word" id="w0">relation client</div>
+    <div class="word" id="w1">CRM</div>
+    <div class="word" id="w2">suivi des réclamations</div>
+    <div class="word" id="w3">travail en équipe</div>
+    <div class="word" id="w4">français courant</div>
+  </div>
+
+  <div id="p4" class="scene clip" data-start="15.45" data-duration="6.25" data-track-index="0">
+    <div class="cvbox" id="cvbox">
+      <img id="cvA" src="assets/cv-agadir.png" alt="" />
+      <img id="cvB" src="assets/cv-casablanca.png" alt="" />
+    </div>
+    <div class="side" id="s-build" style="left:70px;width:500px">Reconstruit pour <span class="lime">ce poste</span></div>
+    <div class="side" id="s-soft" style="left:70px">Clair pour le <span class="lime">logiciel</span></div>
+    <div class="side" id="s-human" style="left:1370px;width:500px">Beau pour le <span class="lime">recruteur</span></div>
+    <div class="check" style="left:560px;top:380px"></div>
+    <div class="check" style="left:560px;top:520px"></div>
+    <div class="check" style="left:560px;top:660px"></div>
+    <div class="laser" id="laser2" style="left:590px;width:740px;top:-40px;background:#c8ff4d;box-shadow:0 0 40px 14px rgba(200,255,77,.45)"></div>
+  </div>
+
+  <div id="p5" class="scene clip" data-start="21.7" data-duration="3.8" data-track-index="0">
+    <div class="abs" id="pile2" style="inset:0;opacity:.3"><div class="grid" id="grid2"></div></div>
+    <div class="abs" id="hero" style="left:760px;top:250px;width:400px;height:566px;box-shadow:0 0 90px rgba(200,255,77,.5);border:8px solid #c8ff4d;border-radius:12px;overflow:hidden"><img src="assets/cv-agadir.png" alt="" style="width:100%;height:100%" /></div>
+    <div class="big" id="out" style="top:60px;font-size:150px">Sortez du <span class="lime">lot</span></div>
+    <div class="big" id="brand" style="top:880px;font-size:120px">Zeta <span class="lime">CV</span></div>
+  </div>
+
+  <audio id="vo" src="assets/voice/b1.wav" data-start="0.4" data-duration="23.6" data-volume="1" data-track-index="30"></audio>
+  <audio id="bgm" src="assets/bgm/track.mp3" data-start="0" data-duration="25.5" data-volume="0.28" data-fade-in="0.2" data-fade-out="1.0" data-track-index="10"></audio>
+  <audio id="x0" src="assets/sfx/impact-bass-1.mp3" data-start="0" data-duration="1.6" data-volume="0.5" data-track-index="11"></audio>
+  <audio id="x1" src="assets/sfx/whoosh.mp3" data-start="1.7" data-duration="0.57" data-volume="0.55" data-track-index="12"></audio>
+  <audio id="x2" src="assets/sfx/ping.mp3" data-start="3.5" data-duration="1.3" data-volume="0.35" data-track-index="13"></audio>
+  <audio id="x3" src="assets/sfx/glitch-1.mp3" data-start="6.1" data-duration="2.6" data-volume="0.3" data-track-index="14"></audio>
+  <audio id="x4" src="assets/sfx/impact-bass-1.mp3" data-start="10.3" data-duration="2.1" data-volume="0.55" data-track-index="15"></audio>
+  <audio id="x5" src="assets/sfx/pop.mp3" data-start="12.9" data-duration="0.72" data-volume="0.45" data-track-index="16"></audio>
+  <audio id="x6" src="assets/sfx/whoosh.mp3" data-start="15.4" data-duration="0.57" data-volume="0.55" data-track-index="17"></audio>
+  <audio id="x7" src="assets/sfx/whoosh-short.mp3" data-start="19.85" data-duration="0.57" data-volume="0.5" data-track-index="18"></audio>
+  <audio id="x8" src="assets/sfx/impact-bass-1.mp3" data-start="21.7" data-duration="2.1" data-volume="0.65" data-track-index="19"></audio>
+</div>
+
+<script>
+  // The pile: identical grey CVs, built the same way on every render.
+  for (const id of ["grid", "grid2"]) {
+    const g = document.getElementById(id);
+    for (let i = 0; i < 170; i++) { const d = document.createElement("div"); d.className = "t"; g.appendChild(d); }
+  }
+  const tiles = [...document.querySelectorAll("#grid .t")];
+  const mine = tiles[5 * 17 + 8];
+
+  const tl = gsap.timeline({ paused: true });
+  const out = "power3.out";
+  const slam = (sel, at) => tl.fromTo(sel, { opacity: 0, scale: 1.5, filter: "blur(18px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.28, ease: "power4.out" }, at);
+  const gone = (sel, at) => tl.to(sel, { opacity: 0, duration: 0.15 }, at);
+
+  // 1 offer
+  slam("#one", 0.05);
+  slam("#one2", 0.6);
+  // hundreds of CVs rain in, outward from the middle
+  tl.fromTo(tiles, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)", stagger: { each: 0.006, from: 93, grid: [10, 17] } }, 1.75);
+  tl.fromTo("#pile", { scale: 1.6 }, { scale: 1, duration: 1.7, ease: "power2.out" }, 1.75);
+  slam("#many", 1.9);
+  gone("#many", 3.35);
+  // yours
+  tl.to("#veil", { opacity: 0, duration: 0.2 }, 3.35);
+  tl.to(tiles.filter((t) => t !== mine), { opacity: 0.18, duration: 0.3 }, 3.45);
+  tl.to(mine, { boxShadow: "0 0 0 6px #c8ff4d, 0 0 60px 12px rgba(200,255,77,.6)", duration: 0.2 }, 3.5);
+  tl.to("#pile", { scale: 2.6, transformOrigin: "949px 610px", y: -70, duration: 0.9, ease: "power3.inOut" }, 3.45);
+  slam("#yours", 3.6);
+  gone("#yours", 4.4);
+  // lost in the pile
+  tl.to("#pile", { scale: 0.92, y: 0, duration: 0.8, ease: "power3.inOut" }, 4.4);
+  tl.to(tiles.filter((t) => t !== mine), { opacity: 0.75, duration: 0.5 }, 4.5);
+  tl.to(mine, { boxShadow: "0 0 0 0px #c8ff4d, 0 0 0px 0px rgba(200,255,77,0)", duration: 0.6 }, 4.6);
+  tl.to("#veil", { opacity: 1, duration: 0.3 }, 4.5);
+  slam("#lost", 4.6);
+  gone("#lost", 5.9);
+  // the software sorts
+  tl.fromTo("#ats", { opacity: 0, x: -300 }, { opacity: 1, x: 0, duration: 0.35, ease: out }, 6.1);
+  tl.fromTo("#laser", { y: 0 }, { y: 1160, duration: 3.6, ease: "none" }, 6.1);
+  tiles.forEach((t, i) => {
+    const y = -270 + Math.floor(i / 17) * 162 + 70;
+    if (y > 0 && y < 1100) tl.to(t, { opacity: 0.07, duration: 0.2 }, 6.1 + (y + 40) / 1160 * 3.6);
+  });
+  slam("#soft", 7.9);
+
+  // Zeta reads the offer
+  slam("#reads", 10.35);
+  const spots = [[260, 340], [1420, 300], [610, 500], [250, 690], [1240, 660]];
+  spots.forEach(([x, y], i) => {
+    tl.fromTo("#w" + i, { x, y, opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)", immediateRender: false }, 11.3 + i * 0.22);
+    tl.to("#w" + i, { x: 960 - 200, y: 500, scale: 0.2, opacity: 0, duration: 0.6, ease: "power3.in" }, 14.6 + i * 0.05);
+  });
+  gsap.set(".word", { opacity: 0 });
+  slam("#ai", 12.8);
+
+  // the CV assembles for this job
+  gsap.set("#cvB", { opacity: 0 });
+  tl.fromTo("#cvbox", { clipPath: "inset(50% 0 50% 0)", scale: 0.7 }, { clipPath: "inset(0% 0 0% 0)", scale: 1, duration: 0.9, ease: "power4.inOut" }, 15.45);
+  slam("#s-build", 15.7);
+  gone("#s-build", 18.0);
+  gsap.set([".check", "#laser2", "#s-soft", "#s-human"], { opacity: 0 });
+  slam("#s-soft", 18.2);
+  tl.to("#laser2", { opacity: 1, duration: 0.05 }, 18.2);
+  tl.fromTo("#laser2", { y: 80 }, { y: 1060, duration: 1.3, ease: "power1.inOut", immediateRender: false }, 18.2);
+  gone("#laser2", 19.55);
+  tl.fromTo(".check", { scale: 0 }, { scale: 1, opacity: 1, duration: 0.25, stagger: 0.3, ease: "back.out(2.5)", immediateRender: false }, 18.5);
+  gone("#s-soft", 19.75);
+  gone(".check", 19.75);
+  // flip to a designed layout for the human reader
+  tl.to("#cvbox", { rotationY: 90, duration: 0.2, ease: "power2.in" }, 19.75);
+  tl.set("#cvA", { opacity: 0 }, 19.95);
+  tl.set("#cvB", { opacity: 1 }, 19.95);
+  tl.fromTo("#cvbox", { rotationY: -90 }, { rotationY: 0, duration: 0.35, ease: out, immediateRender: false }, 19.95);
+  slam("#s-human", 20.0);
+
+  // out of the pile
+  tl.fromTo("#pile2", { scale: 1.5 }, { scale: 1, duration: 3.8, ease: "power2.out" }, 21.7);
+  tl.fromTo("#hero", { y: 700, scale: 0.3, rotation: -12 }, { y: 0, scale: 1, rotation: 0, duration: 0.8, ease: "back.out(1.3)" }, 21.7);
+  slam("#out", 21.8);
+  slam("#brand", 23.0);
+  tl.to("#hero", { y: -20, duration: 2.0, ease: "sine.inOut" }, 22.6);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>
