@@ -1,5 +1,6 @@
 "use client";
 
+import { flushSync } from "react-dom";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
@@ -11,6 +12,7 @@ import {
   FileText,
   ImagePlus,
   Loader2,
+  RotateCcw,
   SlidersHorizontal,
   Trash2,
   Upload,
@@ -47,6 +49,15 @@ import {
   type ProviderVote,
   type SavedDraft,
 } from "@/lib/storage";
+import {
+  clearAutosave,
+  isUntouchedSample,
+  loadAutosave,
+  serializeAutosave,
+  writeAutosave,
+  type AutosaveResult,
+  type AutosaveState,
+} from "@/lib/autosave";
 import { slugifyFilename } from "@/lib/utils";
 import { resolveTheme, TEMPLATE_LAYOUTS } from "@/lib/templates";
 import { ResumeSheet } from "@/components/resume/ResumeSheet";
@@ -76,6 +87,26 @@ const DEFAULT_OVERRIDES: LayoutOverrides = {
   density: 0.5,
   marginMm: 12,
 };
+
+const INITIAL_STATE: AutosaveState = {
+  doc: SAMPLE_RESUMES.en,
+  template: "classic",
+  accent: null,
+  languageOverride: "auto",
+  pageMode: "single",
+  sourceText: "",
+  jobDescription: "",
+  embellishmentLevel: 2,
+  aiMode: "compare",
+  overrides: DEFAULT_OVERRIDES,
+  useManualLayout: false,
+  photoSource: null,
+  candidates: [],
+  activeProvider: null,
+  votedProvider: null,
+};
+const INITIAL_JSON = serializeAutosave(INITIAL_STATE);
+const AUTOSAVE_DELAY_MS = 600;
 
 export function ZetaWorkspace() {
   const [template, setTemplate] = useState<TemplateId>("classic");
@@ -129,6 +160,13 @@ export function ZetaWorkspace() {
     window.scrollTo(0, 0);
   }, [mobileTab]);
 
+  /** False until the last session has been read, so the sample can never overwrite it. */
+  const [hydrated, setHydrated] = useState(false);
+  const [saveState, setSaveState] = useState<AutosaveResult | null>(null);
+  const snapshotRef = useRef<AutosaveState>(INITIAL_STATE);
+  const savedJsonRef = useRef(INITIAL_JSON);
+  const appliedLangRef = useRef<ResumeLanguage>("en");
+
   const sheetRef = useRef<HTMLElement | null>(null);
   const pickerRef = useRef<HTMLDivElement | null>(null);
   const previewPaneRef = useRef<HTMLDivElement | null>(null);
@@ -146,11 +184,128 @@ export function ZetaWorkspace() {
   );
   const voteStats = useMemo(() => computeVoteStats(votes), [votes]);
 
-  // Hydrate drafts & vote ledger from localStorage
+  const applyState = useCallback((s: AutosaveState) => {
+    setTemplate(s.template);
+    setAccent(s.accent);
+    setLanguageOverride(s.languageOverride);
+    setPageMode(s.pageMode);
+    setSourceText(s.sourceText);
+    setJobDescription(s.jobDescription);
+    setEmbellishmentLevel(s.embellishmentLevel);
+    setAiMode(s.aiMode);
+    setOverrides(s.overrides);
+    setUseManualLayout(s.useManualLayout);
+    setPhotoSource(s.photoSource);
+    setPhotoDataUrl(s.doc.basics.photoDataUrl);
+    setCandidates(s.candidates);
+    setActiveProvider(s.activeProvider);
+    setVotedProvider(s.votedProvider);
+    setDoc(s.doc);
+    // The restored résumé already has its language, so this is not a language switch.
+    appliedLangRef.current =
+      s.languageOverride === "auto"
+        ? detectLanguage(s.jobDescription || s.sourceText)
+        : s.languageOverride;
+  }, []);
+
+  // Restore the last session, saved drafts & vote ledger from localStorage
   useEffect(() => {
+    const saved = loadAutosave(window.localStorage);
+    if (saved) {
+      applyState(saved);
+      savedJsonRef.current = serializeAutosave(saved);
+      setSaveState("saved");
+    }
     setDrafts(loadDrafts());
     setVotes(loadVotes());
+    setHydrated(true);
+  }, [applyState]);
+
+  const snapshot = useMemo<AutosaveState>(
+    () => ({
+      doc,
+      template,
+      accent,
+      languageOverride,
+      pageMode,
+      sourceText,
+      jobDescription,
+      embellishmentLevel,
+      aiMode,
+      overrides,
+      useManualLayout,
+      photoSource,
+      candidates,
+      activeProvider,
+      votedProvider,
+    }),
+    [
+      doc,
+      template,
+      accent,
+      languageOverride,
+      pageMode,
+      sourceText,
+      jobDescription,
+      embellishmentLevel,
+      aiMode,
+      overrides,
+      useManualLayout,
+      photoSource,
+      candidates,
+      activeProvider,
+      votedProvider,
+    ]
+  );
+
+  useLayoutEffect(() => {
+    snapshotRef.current = snapshot;
+  }, [snapshot]);
+
+  const saveNow = useCallback(() => {
+    const json = serializeAutosave(snapshotRef.current);
+    // Skipping unchanged work also stops an idle second tab from overwriting newer edits.
+    if (json === savedJsonRef.current) return;
+    if (json === INITIAL_JSON) {
+      clearAutosave(window.localStorage);
+      savedJsonRef.current = json;
+      setSaveState(null);
+      return;
+    }
+    const result = writeAutosave(window.localStorage, snapshotRef.current);
+    if (result !== "failed") savedJsonRef.current = json;
+    setSaveState(result);
   }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const timer = window.setTimeout(saveNow, AUTOSAVE_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [hydrated, snapshot, saveNow]);
+
+  // Save at once when the page closes. Text typed on the résumé only counts once its field loses
+  // focus, so do that first. Phones may never report closing, only that the page was hidden.
+  useEffect(() => {
+    if (!hydrated) return;
+    const commitAndSave = () => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && active.isContentEditable) {
+        flushSync(() => active.blur());
+      }
+      saveNow();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState !== "hidden") return;
+      if (window.matchMedia("(pointer: coarse)").matches) commitAndSave();
+      else saveNow();
+    };
+    window.addEventListener("pagehide", commitAndSave);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pagehide", commitAndSave);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [hydrated, saveNow]);
 
   // Close the layout menu on Escape or a click elsewhere
   useEffect(() => {
@@ -169,22 +324,20 @@ export function ZetaWorkspace() {
     };
   }, [pickerOpen]);
 
-  // Keep sample preview language responsive before user tailors
+  // Show the sample in the chosen language until it is edited. After that, keep the user's text.
   useEffect(() => {
-    if (candidates.length === 0 && !sourceText.trim()) {
-      const sample = SAMPLE_RESUMES[effectiveLang];
-      setDoc((prev) => ({
-        ...sample,
-        basics: { ...sample.basics, photoDataUrl: prev.basics.photoDataUrl ?? photoDataUrl },
-      }));
-    } else if (doc.language !== effectiveLang) {
-      setDoc((prev) => ({
-        ...prev,
-        language: effectiveLang,
-        direction: getDirection(effectiveLang),
-      }));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (appliedLangRef.current === effectiveLang) return;
+    appliedLangRef.current = effectiveLang;
+    setDoc((prev) => {
+      if (isUntouchedSample(prev)) {
+        const sample = SAMPLE_RESUMES[effectiveLang];
+        return {
+          ...sample,
+          basics: { ...sample.basics, photoDataUrl: prev.basics.photoDataUrl },
+        };
+      }
+      return { ...prev, language: effectiveLang, direction: getDirection(effectiveLang) };
+    });
   }, [effectiveLang]);
 
   // Sync uploaded photo into live resume
@@ -286,6 +439,13 @@ export function ZetaWorkspace() {
 
   const closeCrop = useCallback(() => setCropTarget(null), []);
 
+  /** Shows an AI version with the photo the user has now, not the one sent with the request. */
+  const showDocument = (next: ResumeDocument) =>
+    setDoc((prev) => ({
+      ...next,
+      basics: { ...next.basics, photoDataUrl: prev.basics.photoDataUrl },
+    }));
+
   const handleTailor = async () => {
     if (sourceText.trim().length < 10) {
       setStatusMessage({
@@ -323,7 +483,7 @@ export function ZetaWorkspace() {
 
       const firstOk = list.find((c) => c.ok && c.document);
       if (firstOk?.document) {
-        setDoc(firstOk.document);
+        showDocument(firstOk.document);
         setActiveProvider(firstOk.provider);
         setMobileTab("preview");
       }
@@ -356,7 +516,7 @@ export function ZetaWorkspace() {
     const found = candidates.find((c) => c.provider === provider && c.ok && c.document);
     if (!found?.document) return;
     setActiveProvider(provider);
-    setDoc(found.document);
+    showDocument(found.document);
   };
 
   const handleVote = (winner: "gemini" | "groq") => {
@@ -448,6 +608,19 @@ export function ZetaWorkspace() {
     setDraftsOpen(false);
   };
 
+  const handleStartOver = () => {
+    const ok = window.confirm(
+      "Start over? This clears your text, photo and CV edits. Saved drafts are kept."
+    );
+    if (!ok) return;
+    applyState(INITIAL_STATE);
+    setCropTarget(null);
+    setStatusMessage(null);
+    clearAutosave(window.localStorage);
+    savedJsonRef.current = INITIAL_JSON;
+    setSaveState(null);
+  };
+
   const activeCandidate = candidates.find((c) => c.provider === activeProvider);
   const flaggedCount = doc.aiChanges.filter((c) => c.ungroundedClaim).length;
 
@@ -468,6 +641,32 @@ export function ZetaWorkspace() {
               <Bookmark className="h-3.5 w-3.5 text-[#6E6E73]" strokeWidth={1.6} />
               Drafts{drafts.length > 0 ? ` (${drafts.length})` : ""}
             </button>
+            {saveState && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleStartOver}
+                  disabled={isTailoring}
+                  aria-label="Start over"
+                  title="Start over"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-[12px] font-medium text-[#6E6E73] transition-colors hover:bg-[#EFEFF4] hover:text-[#1C1C1E] disabled:opacity-60"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  <span className="hidden xl:inline">Start over</span>
+                </button>
+                <span
+                  role="status"
+                  title="Your work is kept in this browser, on this device."
+                  className={`text-[12px] ${saveState === "saved" ? "text-[#6E6E73]" : "text-amber-700"}`}
+                >
+                  {saveState === "saved"
+                    ? "Saved"
+                    : saveState === "failed"
+                      ? "Not saved"
+                      : "Saved, no photo"}
+                </span>
+              </>
+            )}
           </div>
 
           {/* Center segmented controls (desktop) */}
