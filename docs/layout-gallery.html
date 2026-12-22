@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zeta CV layout picker</title>
+<meta name="claude:search" content="A gallery of twelve résumé layouts to choose from, grouped as simple, designed and creative. Each shows a full A4 sample CV in French or Arabic, can be recoloured and enlarged, and is marked Add, Maybe or Skip; the choices are copied as text. White CV pages on saffron, blue and terracotta fields. Also: CV template picker, resume template gallery.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Archivo:wdth,wght@112,800&family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600;700&family=Tajawal:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#17171c,#f4f2ee);--top:light-dark(#fff,#141416);--f1:light-dark(#f4c33a,#5c4408);--f2:light-dark(#2f43c4,#1b2570);--f3:light-dark(#b5472b,#5e2212);--line:light-dark(#d6d6d6,#3b3b40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--top);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;letter-spacing:-.025em;margin:0 0 10px;font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+p{margin:0;max-width:68ch}
+header.band{padding-bottom:22px}
+#bar{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:20px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+legend{float:left;margin-right:8px;font-weight:600;font-size:15px}
+.seg label{position:relative;display:flex}
+.seg input,.sw input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid currentColor;font-weight:600;font-size:15px;width:100%}
+.seg input:checked+span{background:var(--ink);color:var(--top);border-color:var(--ink)}
+.sw label{position:relative;width:44px;height:44px;display:grid;place-items:center}
+.sw i{width:30px;height:30px;border-radius:50%;border:2px solid var(--line)}
+.sw input:checked+i{outline:3px solid var(--ink);outline-offset:3px}
+input:focus-visible+span,input:focus-visible+i,button:focus-visible,textarea:focus-visible{outline:3px solid #ff5fa2;outline-offset:3px}
+#f1{background:var(--f1)}#f2{background:var(--f2);color:#fff}#f3{background:var(--f3);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,268px),1fr));gap:36px 28px;margin-top:26px}
+@media(min-width:1200px){#g1{grid-template-columns:repeat(3,1fr);gap:36px 60px}#g2{grid-template-columns:repeat(5,1fr);gap:36px 22px}#g2 .seg span{padding:0 4px;font-size:14px}}
+.item h3{margin:16px 0 2px;font-size:20px;letter-spacing:-.01em}
+.item p{font-size:15px;line-height:1.45}
+.item .ats{font-weight:600;margin-top:6px}
+.item fieldset{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+.item .seg input:checked+span{background:#fff;color:#17171c;border-color:#fff}
+#f1 .seg input:checked+span{background:#17171c;color:#fff;border-color:#17171c}
+.open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;font:inherit;color:inherit;text-align:start;box-shadow:0 14px 30px rgb(0 0 0/.26);border-radius:3px}
+#end{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
+textarea{width:100%;min-height:150px;font:16px/1.5 Inter,sans-serif;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:inherit;resize:vertical}
+label.t{display:block;font-weight:600;margin-bottom:6px}
+.btn{min-height:46px;padding:0 20px;border-radius:10px;border:0;background:#2f43c4;color:#fff;font:600 16px Inter,sans-serif;cursor:pointer}
+#said{margin-left:12px;font-weight:600}
+dialog{border:0;padding:0;background:none;width:min(94vw,760px);max-height:96vh;overflow:auto}
+dialog::backdrop{background:rgb(10 10 14/.82)}
+#nav{display:flex;gap:8px;justify-content:space-between;padding:8px 0;position:sticky;top:0;z-index:5}
+#nav button{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#fff;color:#17171c;font:600 15px Inter,sans-serif;cursor:pointer}
+
+/* CV page: every size inside is in em, scaled from the page width */
+.a4{container-type:inline-size;aspect-ratio:210/297;background:#fff;overflow:hidden;border-radius:3px;color:#2a2d34;--t:color-mix(in srgb,var(--c) 11%,#fff);--d:color-mix(in srgb,var(--c) 72%,#000)}
+.in{font:1.56cqw/1.45 Inter,sans-serif;height:100%;position:relative;padding:5.2em 5.4em}
+.in[dir=rtl]{font-family:Tajawal,sans-serif;font-size:1.72cqw}
+.n{font-size:2.9em;font-weight:700;line-height:1.1;color:#15171c;letter-spacing:-.02em}
+[dir=rtl] .n{letter-spacing:0}
+.j{font-size:1.25em;font-weight:500;color:var(--c);margin-top:.25em}
+.ct{display:flex;flex-wrap:wrap;gap:.3em 1.3em;margin-top:.8em;font-size:.95em}
+.ct span,.h{display:flex;align-items:center;gap:.45em}
+.in svg.i{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.s{margin-top:1.9em}
+.h{font-size:1.12em;font-weight:700;color:var(--c);margin-bottom:.65em}
+.h svg{display:none!important}.ico .h svg{display:block!important}
+.e{margin-bottom:1.05em}.e:last-child{margin-bottom:0}
+.r{display:flex;justify-content:space-between;gap:1em}.r b{color:#15171c}.r span{white-space:nowrap;color:#666b75;font-size:.92em}
+.o{color:#555a64}
+.in ul{margin:.3em 0 0;padding-inline-start:1.3em}.in li{margin:.12em 0}
+.chips{display:flex;flex-wrap:wrap;gap:.45em}.chips span{background:var(--t);color:var(--d);padding:.22em .75em;border-radius:1em;font-weight:500}
+.l{display:flex;justify-content:space-between;gap:.6em;margin-bottom:.35em}.l em{font-style:normal;opacity:.75}
+.ph{display:block;width:9em;height:9em;border-radius:50%;overflow:hidden;background:var(--t);flex:none}.ph svg{display:block;width:100%;height:100%}
+.two{display:grid;height:100%}
+
+.ifrane{font-family:"Source Serif 4",serif}.ifrane[dir=rtl]{font-family:Amiri,serif}
+.ifrane .hd{text-align:center;border-bottom:.12em solid #15171c;padding-bottom:1.4em}.ifrane .ct{justify-content:center}.ifrane .ct svg{display:none}.ifrane .j{color:#444}
+.ifrane .h{color:#15171c;justify-content:center;border-bottom:.08em solid #bbb;padding-bottom:.35em}
+
+.rabat .s{display:grid;grid-template-columns:23% 1fr;gap:2em;border-top:.09em solid #d4d6db;padding-top:1.4em;margin-top:1.4em}.rabat .h{align-self:start}.rabat .ct svg{display:none}
+
+.settat .hd{display:flex;gap:2em;align-items:center}.settat .ph{border-radius:1.2em;width:8.4em}
+.settat .h{background:var(--t);padding:.4em .8em;border-radius:.4em;color:var(--d)}
+
+.casa{padding:0}.casa .two{grid-template-columns:34% 1fr}.casa aside{background:var(--d);color:#fff;padding:4.2em 2.6em}.casa main{padding:4.6em 3.6em}
+.casa aside .h{color:#fff;border-bottom:.08em solid rgb(255 255 255/.4);padding-bottom:.4em}.casa .ph{width:13em;height:13em;margin:0 auto 1.6em;border:.4em solid rgb(255 255 255/.9)}
+.casa aside .ct{flex-direction:column}.casa aside .chips span{background:rgb(255 255 255/.17);color:#fff}
+
+.agadir{padding-top:0}.agadir .hd{margin:0 -5.4em;padding:4em 5.4em;background:var(--c);color:#fff;display:flex;gap:2.4em;align-items:center}
+.agadir .n,.agadir .j{color:#fff}.agadir .ph{width:10.5em;height:10.5em;border:.4em solid #fff}
+
+.tanger .hd{display:flex;justify-content:space-between;gap:2em;align-items:center}.tanger .ph{border:.3em solid var(--c)}
+.tanger .s{border-inline-start:.18em solid color-mix(in srgb,var(--c) 35%,#fff);padding-inline-start:2.6em;margin-top:0;padding-bottom:1.9em;margin-inline-start:1.1em;position:relative}.tanger .hd{margin-bottom:2.2em}
+.tanger .s .h svg{position:absolute;inset-inline-start:-1.05em;width:1.85em;height:1.85em;padding:.4em;background:var(--c);color:#fff;border-radius:50%}
+.tanger .e{position:relative}.tanger .e::before{content:"";position:absolute;inset-inline-start:-3.12em;top:.35em;width:.85em;height:.85em;border-radius:50%;background:#fff;border:.2em solid var(--c)}
+
+.kenitra{padding:0}.kenitra .two{grid-template-columns:1fr 33%}.kenitra aside{background:var(--t);padding:4.8em 2.4em}.kenitra main{padding:4.8em 3.4em}
+.kenitra aside .ct{flex-direction:column;margin:0}.kenitra aside .ct svg{color:var(--c)}.kenitra .ph{width:12em;height:12em;border-radius:1.4em;margin-bottom:1.8em;background:#fff}.kenitra aside .chips span{background:#fff}
+
+.chaouen{background:var(--t);padding:3em}.chaouen .hd,.chaouen .s{background:#fff;border-radius:1.4em;padding:1.7em 2em;margin:0}
+.chaouen .hd{display:flex;gap:2em;align-items:center;background:var(--c);color:#fff;margin-bottom:1.1em}.chaouen .n,.chaouen .j{color:#fff}
+.chaouen .two{grid-template-columns:1.75fr 1fr;gap:1.1em;height:auto}.chaouen .col{display:flex;flex-direction:column;gap:1.1em}
+
+.kech{font-family:Poppins,sans-serif}.kech .hd{display:grid;grid-template-columns:auto 1fr;gap:3em;align-items:end;background:var(--t);margin:-5.2em -5.4em 0;padding:4em 5.4em 0}
+.kech .ph{width:13em;height:16.5em;border-radius:7em 7em 0 0;background:var(--c)}.kech .hd>div{padding-bottom:2.4em}.kech .n{color:var(--d)}
+.kech .h::before{content:"";width:.8em;height:1.05em;border-radius:.5em .5em 0 0;background:var(--c)}
+
+.fes{padding-top:0}.fes .z{display:block;width:calc(100% + 10.8em);height:8.6em;margin:0 -5.4em}
+.fes .hd{text-align:center;padding-top:2em}.fes .ct{justify-content:center}.fes .h{justify-content:center;color:var(--d)}.fes .h::before,.fes .h::after{content:"";height:.09em;flex:1;background:color-mix(in srgb,var(--c) 45%,#fff)}
+
+.essa{font-family:Poppins,sans-serif}.essa .w{position:absolute;inset:0 0 auto;width:100%;height:24em}.essa .w2{position:absolute;inset:auto 0 0;width:100%;height:5em}
+.essa .hd{position:relative;display:flex;justify-content:space-between;align-items:center;gap:2em;color:#fff;margin:-1.6em 0 8.6em}.essa .n,.essa .j{color:#fff}.essa .ph{width:11em;height:11em;border:.4em solid #fff}
+
+.ouarz{padding:0}.ouarz .hd{background:var(--c);color:#fff;padding:3.6em 3.8em 2.6em}.ouarz .n{font:800 6em/.92 Archivo,sans-serif;font-stretch:112%;color:#fff}.ouarz[dir=rtl] .n{font-family:Tajawal,sans-serif;font-stretch:100%}
+.ouarz .j{color:#15171c;background:#fff;display:inline-block;padding:.2em .7em;margin-top:.8em;font-weight:700}
+.ouarz .two{grid-template-columns:1.9fr 1fr;height:auto}.ouarz main{padding:.8em 3.8em}.ouarz aside{background:#15171c;color:#fff;padding:.8em 2.4em 40em;margin-bottom:-40em}.ouarz aside .h{color:#fff}.ouarz aside .chips span{background:#fff;color:#15171c;border-radius:0}
+.ouarz main .h{color:#15171c;font-size:1.4em}
+.in[dir=rtl]:not(.ifrane){font-family:Tajawal,sans-serif}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Pick your résumé layouts</h1>
+<p>Mark each one Add, Maybe or Skip, then copy your choices at the bottom. Click a page to enlarge it. The people and companies are made up. The notes on online applications are my estimate until each layout is built and tested.</p>
+<div id="bar">
+<fieldset class="seg" id="lang"><legend>Show in</legend>
+<label><input type="radio" name="lang" id="lang-fr" value="fr" checked><span>Français</span></label>
+<label><input type="radio" name="lang" id="lang-ar" value="ar"><span lang="ar">العربية</span></label></fieldset>
+<fieldset class="sw" id="cols"><legend>Colour</legend></fieldset>
+</div></div></header>
+<main id="all">
+<section class="band" id="f1"><div class="wrap"><h2>Simple</h2><p>One column, little or no colour. For banks, public sector, engineering and online applications.</p><div class="grid" id="g1"></div></div></section>
+<section class="band" id="f2"><div class="wrap"><h2>Designed</h2><p>Colour, photo and icons, still businesslike. For sales, offshoring, marketing, hospitality and tech.</p><div class="grid" id="g2"></div></div></section>
+<section class="band" id="f3"><div class="wrap"><h2>Creative</h2><p>Shapes and patterns that stand out. For design, communication, events and CVs handed over in person.</p><div class="grid" id="g3"></div></div></section>
+</main>
+<section class="band"><div class="wrap" id="end">
+<div><label class="t" for="note">Anything to change or add?</label><textarea id="note" placeholder="For example: more photos, less colour, a layout like one you saw elsewhere"></textarea></div>
+<div><label class="t" for="out">Your choices</label><textarea id="out" readonly></textarea><p style="margin-top:12px"><button class="btn" id="copy">Copy my choices</button><span id="said" role="status"></span></p></div>
+</div></section>
+<dialog id="dlg" aria-label="Enlarged layout"><div id="nav"><button id="prev">Previous</button><button id="next">Next</button><button id="shut">Close</button></div><div id="big"></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const L={fr:{about:'Profil',exp:'Expérience',edu:'Formation',skills:'Compétences',lang:'Langues',more:'Activités',ct:'Contact'},
+ar:{about:'نبذة مهنية',exp:'الخبرة المهنية',edu:'التكوين',skills:'المهارات',lang:'اللغات',more:'أنشطة',ct:'معلومات الاتصال'}};
+const P={
+fr:{pro:{f:1,n:'Salma Idrissi',j:'Responsable commerciale',city:'Casablanca',mail:'salma.idrissi@example.com',
+about:'Responsable commerciale avec sept ans d’expérience dans la distribution. Je développe des portefeuilles clients et j’encadre des équipes terrain en français et en arabe.',
+exp:[['Responsable commerciale','Atlas Distribution, Casablanca','2022 – présent',['Encadrement d’une équipe de six commerciaux','Suivi des grands comptes et négociation annuelle','Mise en place du reporting hebdomadaire sur Excel']],['Commerciale terrain','Maison Zitoune, Rabat','2019 – 2022',['Prospection et fidélisation des détaillants','Organisation des animations en magasin']]],
+edu:[['Master Commerce et marketing','ENCG Settat','2019'],['Baccalauréat Sciences économiques','Lycée Al Khawarizmi','2014']],
+skills:['Négociation','CRM','Excel','Gestion d’équipe','Prospection','Reporting'],lang:[['Arabe','Langue maternelle'],['Français','C1'],['Anglais','B2']],more:['Permis B','Bénévole, collecte alimentaire de quartier']},
+stu:{n:'Yassine Amrani',j:'Étudiant, recherche un stage PFE',city:'Fès',mail:'yassine.amrani@example.com',
+about:'Étudiant en dernière année de génie informatique, à la recherche d’un stage de fin d’études de six mois à partir de février.',
+exp:[['Stagiaire développeur web','Studio Numérique Fès','Été 2026',['Création de pages en React pour un site vitrine','Correction de bogues et rédaction de tests']],['Projet de classe : gestion de bibliothèque','EST Fès','2025',['Application Java et MySQL réalisée à quatre']]],
+edu:[['Licence Génie informatique','EST Fès','2024 – 2027'],['Baccalauréat Sciences maths','Lycée Moulay Idriss','2024']],
+skills:['Java','React','MySQL','Git','Python','Travail en équipe'],lang:[['Arabe','Langue maternelle'],['Français','B2'],['Anglais','B1']],more:['Membre du club robotique','Tournoi de football universitaire']}},
+ar:{pro:{f:1,n:'سلمى الإدريسي',j:'مسؤولة تجارية',city:'الدار البيضاء',mail:'salma.idrissi@example.com',
+about:'مسؤولة تجارية بخبرة سبع سنوات في قطاع التوزيع. أطوّر محافظ الزبناء وأؤطّر الفرق الميدانية باللغتين العربية والفرنسية.',
+exp:[['مسؤولة تجارية','أطلس للتوزيع، الدار البيضاء','2022 – الآن',['تأطير فريق من ستة مندوبين تجاريين','متابعة كبار الزبناء والتفاوض السنوي','إعداد تقارير أسبوعية باستعمال Excel']],['مندوبة تجارية','دار زيتونة، الرباط','2019 – 2022',['استقطاب تجار التقسيط وكسب وفائهم','تنظيم أنشطة ترويجية داخل المتاجر']]],
+edu:[['ماستر التجارة والتسويق','ENCG سطات','2019'],['باكالوريا العلوم الاقتصادية','ثانوية الخوارزمي','2014']],
+skills:['التفاوض','CRM','Excel','تدبير الفرق','استقطاب الزبناء','إعداد التقارير'],lang:[['العربية','اللغة الأم'],['الفرنسية','C1'],['الإنجليزية','B2']],more:['رخصة السياقة B','متطوعة في جمع التبرعات الغذائية']},
+stu:{n:'ياسين العمراني',j:'طالب يبحث عن تدريب نهاية الدراسة',city:'فاس',mail:'yassine.amrani@example.com',
+about:'طالب في السنة الأخيرة هندسة معلوميات، أبحث عن تدريب نهاية الدراسة لمدة ستة أشهر ابتداء من فبراير.',
+exp:[['متدرب في تطوير الويب','الاستوديو الرقمي، فاس','صيف 2026',['إنجاز صفحات بتقنية React لموقع تعريفي','تصحيح الأخطاء وكتابة الاختبارات']],['مشروع دراسي: تدبير مكتبة','المدرسة العليا للتكنولوجيا','2025',['تطبيق Java وMySQL أنجزه أربعة طلبة']]],
+edu:[['إجازة في هندسة المعلوميات','المدرسة العليا للتكنولوجيا بفاس','2024 – 2027'],['باكالوريا العلوم الرياضية','ثانوية مولاي إدريس','2024']],
+skills:['Java','React','MySQL','Git','Python','العمل الجماعي'],lang:[['العربية','اللغة الأم'],['الفرنسية','B2'],['الإنجليزية','B1']],more:['عضو نادي الروبوتات','دوري كرة القدم الجامعي']}}};
+const I={about:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',exp:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>',edu:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/>',skills:'<path d="M12 3l2.6 5.6 6 .8-4.400 4.200 1.100 6L12 16.700 6.700 19.600l1.100-6L3.400 9.400l6-.8z"/>',lang:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>',more:'<path d="M12 20C2 13 4 5 9 5c2 0 3 2 3 2s1-2 3-2c5 0 7 8-3 15z"/>',ct:'<path d="M4 5h16v14H4zM4 6l8 7 8-7"/>',tel:'<path d="M5 3h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4c-9 2-18-7-16-16z"/>',pin:'<path d="M12 21c7-8 7-11 7-12a7 7 0 0 0-14 0c0 1 0 4 7 12z"/><circle cx="12" cy="9" r="2.500"/>'};
+const ic=k=>`<svg class="i" viewBox="0 0 24 24">${I[k]}</svg>`;
+let uid=0,p,l;
+const ph=()=>`<span class="ph"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice">${p.f?'<path d="M30 40c0-28 40-28 40 0 0 14 6 26 6 38H24c0-12 6-24 6-38z" fill="#2b211e"/>':''}<path d="M12 100c2-24 18-32 38-32s36 8 38 32z" fill="#39415a"/><path d="M40 60h20v12c-4 8-16 8-20 0z" fill="#c98f6b"/><ellipse cx="50" cy="42" rx="17" ry="21" fill="#dda57f"/><path d="M31 44c-3-22 8-30 20-29 14 0 21 11 18 29-2-9-6-14-12-15-9 3-20 3-26 15z" fill="#2b211e"/><path d="M40 70l10 11 10-11 5 3-9 18-6-8-6 8-9-18z" fill="#fff"/></svg></span>`;
+const ct=()=>`<div class="ct"><span>${ic('pin')}${p.city}</span><span>${ic('tel')}<bdi dir="ltr">+212 6 00 00 00 00</bdi></span><span>${ic('ct')}<bdi>${p.mail}</bdi></span></div>`;
+const nm=()=>`<div class="n">${p.n}</div><div class="j">${p.j}</div>`;
+const B={about:()=>p.about,
+exp:()=>p.exp.map(e=>`<div class="e"><div class="r"><b>${e[0]}</b><span>${e[2]}</span></div><div class="o">${e[1]}</div><ul>${e[3].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join(''),
+edu:()=>p.edu.map(e=>`<div class="e"><div class="r"><b>${e[0]}</b><span>${e[2]}</span></div><div class="o">${e[1]}</div></div>`).join(''),
+skills:()=>p.skills.join(' · '),chips:()=>`<div class="chips">${p.skills.map(x=>`<span>${x}</span>`).join('')}</div>`,
+lang:()=>p.lang.map(x=>x[0]+' ('+x[1]+')').join(' · '),rows:()=>p.lang.map(x=>`<div class="l"><span>${x[0]}</span><em>${x[1]}</em></div>`).join(''),
+more:()=>p.more.join(' · '),ct};
+const S=k=>{const t={chips:'skills',rows:'lang'}[k]||k;return `<div class="s"><div class="h">${ic(t)}<span>${L[l][t]}</span></div><div class="b">${B[k]()}</div></div>`};
+const SS=a=>a.split(' ').map(S).join('');
+const hd=(x,pre='',post='')=>`<div class="hd">${pre}<div>${nm()}${x?ct():''}</div>${post}</div>`;
+const zel=()=>{const i='z'+(++uid);return `<svg class="z" preserveAspectRatio="xMidYMid slice" viewBox="0 0 600 78"><defs><pattern id="${i}" width="52" height="52" patternUnits="userSpaceOnUse"><rect width="52" height="52" fill="var(--d)"/><g fill="var(--c)"><path d="M0 0h13L0 13zM52 0v13L39 0zM0 52V39l13 13zM52 52H39l13-13z"/></g><g fill="#fff"><rect x="13" y="13" width="26" height="26"/><rect x="13" y="13" width="26" height="26" transform="rotate(45 26 26)"/></g><g fill="var(--c)"><rect x="17" y="17" width="18" height="18"/><rect x="17" y="17" width="18" height="18" transform="rotate(45 26 26)"/></g><circle cx="26" cy="26" r="5" fill="#f4c33a"/></pattern></defs><rect width="600" height="78" fill="url(#${i})"/></svg>`};
+const D=[
+['ifrane','Ifrane',1,'#15171c','pro','Classic serif, centred name, no photo or colour.','Safest for online applications',()=>hd(1)+SS('about exp edu skills lang more')],
+['rabat','Rabat',1,'#1f4e79','pro','Section titles in their own column, so it is quick to scan.','Safe for online applications',()=>hd(1)+SS('about exp edu skills lang more')],
+['settat','Settat',1,'#1c6e5a','stu','For students and first jobs: education comes first, with a small photo.','Safe for online applications',()=>hd(1,ph())+SS('about edu exp skills lang more')],
+['casa','Casablanca',2,'#1f3a5f','pro','Dark side panel with a large photo, icons and skill tags. The familiar Canva look.','Needs testing: two columns',()=>`<div class="two"><aside>${ph()}${S('ct')}${SS('chips rows more')}</aside><main>${nm()}${SS('about exp edu')}</main></div>`,1],
+['agadir','Agadir',2,'#0b7a8c','pro','Full-width colour header with a round photo, then one clean column.','Safe for online applications',()=>hd(1,ph())+SS('about exp edu chips lang'),1],
+['tanger','Tanger',2,'#c2410c','pro','A timeline runs down the page with an icon at every section.','Safe for online applications',()=>hd(1,'',ph())+SS('about exp edu skills lang'),1],
+['kenitra','Kénitra',2,'#4f46a5','stu','Light tinted side panel that prints well and uses little ink.','Needs testing: two columns',()=>`<div class="two"><main>${nm()}${SS('about exp edu')}</main><aside>${ph()}${B.ct()}${SS('chips rows more')}</aside></div>`,1],
+['chaouen','Chefchaouen',2,'#2b6cb0','stu','Rounded cards on a soft background, like a phone app.','Needs testing: two columns',()=>hd(1,ph())+`<div class="two"><div class="col">${SS('about exp edu')}</div><div class="col">${SS('chips rows more')}</div></div>`,1],
+['kech','Marrakech',3,'#b5472b','pro','Photo in a Moroccan arch, repeated as a small mark beside each title.','Safe for online applications',()=>hd(1,ph())+SS('about exp edu chips lang')],
+['fes','Fès',3,'#0f5c6e','pro','A zellige band across the top over a calm, centred page.','Safe for online applications',()=>zel()+hd(1)+SS('about exp edu skills lang more')],
+['essa','Essaouira',3,'#1d6fa5','stu','Soft waves at the top and bottom with a round photo.','Safe for online applications',()=>`<svg class="w" preserveAspectRatio="none" viewBox="0 0 100 30"><path d="M0 0h100v22C80 34 62 14 40 22S10 30 0 24z" fill="color-mix(in srgb,var(--c) 40%,#fff)"/><path d="M0 0h100v17C78 30 62 11 38 19S10 25 0 20z" fill="var(--c)"/></svg><svg class="w2" preserveAspectRatio="none" viewBox="0 0 100 10"><path d="M0 6c20-9 35 4 55 0s30-6 45 0v4H0z" fill="var(--c)"/></svg>`+hd(1,'',ph())+SS('about edu exp chips lang')],
+['ouarz','Ouarzazate',3,'#d9480f','pro','Poster-sized name with strong colour blocks and no photo.','Best sent by email: two columns',()=>`<div class="hd">${nm()}</div><div class="two"><main>${SS('about exp edu')}</main><aside>${SS('ct chips rows more')}</aside></div>`]];
+const C=[['own','Each layout’s own','conic-gradient(#b5472b 0 25%,#1f3a5f 0 50%,#1c6e5a 0 75%,#f4c33a 0)'],['#1f3a5f','Navy'],['#1c6e5a','Green'],['#b5472b','Terracotta'],['#9d2449','Burgundy'],['#6b3fa0','Purple'],['#2f3338','Charcoal']];
+const st={lang:'fr',col:'own',v:{},note:''};let cur=0;
+const page=d=>{l=st.lang;p=P[l][d[4]];return `<div class="a4" style="--c:${st.col==='own'?d[3]:st.col}"><div class="in ${d[0]}${d[8]?' ico':''}" lang="${l}" dir="${l==='ar'?'rtl':'ltr'}">${d[7]()}</div></div>`};
+const V=[['add','Add'],['maybe','Maybe'],['skip','Skip']];
+$('cols').insertAdjacentHTML('beforeend',C.map((c,i)=>`<label title="${c[1]}"><input type="radio" name="col" id="col-${i}" value="${c[0]}" aria-label="${c[1]}"><i style="background:${c[2]||c[0]}"></i></label>`).join(''));
+for(const g of[1,2,3])$('g'+g).innerHTML=D.filter(d=>d[2]===g).map(d=>`<article class="item"><button class="open" id="open-${d[0]}" aria-label="Enlarge ${d[1]}"></button><h3>${d[1]}</h3><p>${d[5]}</p><p class="ats">${d[6]}</p><fieldset class="seg" aria-label="${d[1]}">${V.map(v=>`<label><input type="radio" name="v-${d[0]}" id="v-${d[0]}-${v[0]}" value="${v[0]}"><span>${v[1]}</span></label>`).join('')}</fieldset></article>`).join('');
+const draw=()=>{for(const d of D)$('open-'+d[0]).innerHTML=page(d);if($('dlg').open)$('big').innerHTML=page(D[cur])};
+const text=()=>{const f=k=>D.filter(d=>st.v[d[0]]===k).map(d=>d[1]).join(', ')||'none';const u=D.filter(d=>!st.v[d[0]]).map(d=>d[1]);
+return `Add: ${f('add')}\nMaybe: ${f('maybe')}\nSkip: ${f('skip')}`+(u.length?`\nNot decided: ${u.join(', ')}`:'')+(st.note.trim()?`\nNote: ${st.note.trim()}`:'')};
+const save=()=>{$('out').value=text();try{localStorage.setItem('zeta-layouts',JSON.stringify(st))}catch{}window.claude?.hot?.snapshot(()=>st)};
+const sync=()=>{for(const e of document.querySelectorAll('input[type=radio]')){const n=e.name;e.checked=(n==='lang'?st.lang:n==='col'?st.col:st.v[n.slice(2)])===e.value}$('note').value=st.note;draw();save()};
+document.addEventListener('change',e=>{const n=e.target.name;if(!n)return;if(n==='lang'||n==='col'){st[n]=e.target.value;draw()}else if(n.startsWith('v-'))st.v[n.slice(2)]=e.target.value;save()});
+$('note').addEventListener('input',e=>{st.note=e.target.value;save()});
+const show=i=>{cur=(i+D.length)%D.length;$('big').innerHTML=page(D[cur]);if(!$('dlg').open)$('dlg').showModal()};
+D.forEach((d,i)=>$('open-'+d[0]).addEventListener('click',()=>show(i)));
+$('prev').onclick=()=>show(cur-1);$('next').onclick=()=>show(cur+1);$('shut').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+$('dlg').addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());$('said').textContent='Copied'}catch{$('out').focus();$('out').select();$('said').textContent='Press Ctrl+C to copy'}};
+const start=d=>{let o={};try{o=JSON.parse(localStorage.getItem('zeta-layouts'))||{}}catch{}Object.assign(st,o,d&&d.v?d:{});sync()};
+const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>

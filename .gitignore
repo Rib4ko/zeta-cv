@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+.env
+.env.local
+.env*.local
+*.log
+.DS_Store
+Thumbs.db
+scripts/out/
+next-env.d.ts
+*.tsbuildinfo
+.claude/skills/
+.claude/settings.local.json
+.agents/
