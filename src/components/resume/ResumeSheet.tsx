@@ -177,7 +177,8 @@ export function ResumeSheet({
 
   const isOpen = (section: ResumePath["section"], index?: number) =>
     selected?.section === section && (index === undefined || selected.index === index);
-  const basicsOpen = isOpen("header") || isOpen("contact");
+  const basicsOpen =
+    isOpen("header") || isOpen("contact") || Boolean(doc.openBlanks?.includes("header"));
 
   const allContacts: { key: string; icon: IconKey; value: string; hint: string; forceLtr: boolean }[] = [
     { key: "location", icon: "location" as const, value: doc.basics.location, hint: hints.city, forceLtr: false },
@@ -191,11 +192,10 @@ export function ResumeSheet({
       forceLtr: isRtl,
     })),
   ];
-  // Blank ones go last, so the separators between real ones match the PDF.
-  const contactEntries = [
-    ...allContacts.filter((c) => hasText(c.value)),
-    ...allContacts.filter((c) => !hasText(c.value) && basicsOpen),
-  ];
+  const contactEntries = allContacts.filter((c) => hasText(c.value) || basicsOpen);
+  /** The PDF only has separators between filled-in items, so any other one counts as blank. */
+  const separatorGhost = (values: string[], idx: number) =>
+    values.slice(0, idx).some(hasText) ? ghost(values[idx]) : "zeta-ghost";
 
   const updateBasic = (field: "name" | "headline" | "location" | "phone" | "email", val: string) => {
     onChange({ ...doc, basics: { ...doc.basics, [field]: val } });
@@ -256,7 +256,16 @@ export function ResumeSheet({
           </span>
         ) : (
           <React.Fragment key={c.key}>
-            {idx > 0 && <span className={`zeta-sep ${ghost(c.value)}`}>|</span>}
+            {idx > 0 && (
+              <span
+                className={`zeta-sep ${separatorGhost(
+                  contactEntries.map((x) => x.value),
+                  idx
+                )}`}
+              >
+                |
+              </span>
+            )}
             <span className={`zeta-nw ${ghost(c.value)}`} dir={dir}>
               {field}
             </span>
@@ -299,11 +308,7 @@ export function ResumeSheet({
       <p className="zeta-summary">
         {items.map((item, idx) => (
           <React.Fragment key={idx}>
-            {idx > 0 && (
-              <span className={items.slice(0, idx).some(hasText) ? ghost(item) : "zeta-ghost"}>
-                {" · "}
-              </span>
-            )}
+            {idx > 0 && <span className={separatorGhost(items, idx)}>{" · "}</span>}
             <span data-node={`${key}.${idx}`} className={ghost(item)}>
               {field(item, idx)}
             </span>
@@ -526,7 +531,9 @@ export function ResumeSheet({
 
   const isShown = (key: SectionKey) => {
     if (key === "contact") return contactEntries.length > 0;
-    if (key === "summary") return hasText(doc.summary) || isOpen("summary");
+    if (key === "summary") {
+      return hasText(doc.summary) || isOpen("summary") || Boolean(doc.openBlanks?.includes("summary"));
+    }
     return doc[key].length > 0;
   };
 
@@ -552,7 +559,7 @@ export function ResumeSheet({
       <header data-node="header" className="zeta-header">
         {layout.photo === "start" && photo}
         <div className="zeta-header-text">
-          <div className="zeta-name">
+          <div className={`zeta-name ${ghost(doc.basics.name)}`}>
             {text(doc.basics.name, hints.name, (v) => updateBasic("name", v), { field: "name" })}
           </div>
           {(hasText(doc.basics.headline) || basicsOpen) && (

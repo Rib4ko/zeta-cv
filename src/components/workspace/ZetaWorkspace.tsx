@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ChevronUp,
   Download,
+  FilePlus2,
   FileText,
   ImagePlus,
   Loader2,
@@ -61,7 +62,9 @@ import {
 import {
   addBullet,
   addEntry,
+  blankResume,
   hasText,
+  isBlankResume,
   moveNode,
   pathKey,
   removeNode,
@@ -693,6 +696,11 @@ export function ZetaWorkspace() {
   };
 
   const handleExportPdf = async () => {
+    if (isBlankResume(doc)) {
+      setStatusMessage({ kind: "warn", text: "Your CV is still empty. Fill in a few fields first." });
+      setMobileTab("edit");
+      return;
+    }
     setIsExporting(true);
     setStatusMessage(null);
     try {
@@ -764,6 +772,26 @@ export function ZetaWorkspace() {
     setPhotoDataUrl(d.doc.basics.photoDataUrl);
     setPhotoSource(null);
     setDraftsOpen(false);
+  };
+
+  const handleStartBlank = () => {
+    commitActiveField();
+    const before = snapshotRef.current.doc;
+    if (!isUntouchedSample(before) && !isBlankResume(before)) {
+      const ok = window.confirm(
+        "Start from blank? This empties the CV. Your photo, pasted text and saved drafts are kept."
+      );
+      if (!ok) return;
+    }
+    const after = blankResume(effectiveLang, photoDataUrl);
+    flushSync(() => {
+      setDoc(after);
+      setActiveProvider(null);
+      setSelection(null);
+      setMobileTab("preview");
+      setUndo({ before, after, label: "Blank CV started" });
+    });
+    focusOnSheet('[data-field="name"]');
   };
 
   const handleStartOver = () => {
@@ -1151,6 +1179,16 @@ export function ZetaWorkspace() {
               placeholder="Or paste your current resume, experience bullets, projects, and skills…"
               className="w-full resize-none rounded-xl border border-[#E5E5EA] bg-[#FAFAFC] p-3 text-[13px] leading-relaxed text-[#1C1C1E] placeholder-[#8E8E93] outline-none transition-colors focus:border-[#007AFF] focus:bg-white"
             />
+
+            <button
+              type="button"
+              onClick={handleStartBlank}
+              disabled={isTailoring}
+              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E5E5EA] bg-white px-3 py-2.5 text-[13px] font-medium text-[#0066D6] transition-colors hover:bg-[#EAF3FF] disabled:opacity-60"
+            >
+              <FilePlus2 className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+              No CV yet? Start from blank
+            </button>
 
             {photoDataUrl && (
               <div className="mt-2.5 flex items-center gap-2.5 rounded-xl bg-[#F8F8FA] p-2">

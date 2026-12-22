@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   addBullet,
   addEntry,
+  blankResume,
+  isBlankResume,
   LIST_KEYS,
   moveNode,
   orderSections,
@@ -125,6 +127,25 @@ describe("moving", () => {
     expect(orderSections(classic.main, undefined)).toEqual(classic.main);
     const damaged = ResumeDocumentSchema.parse({ ...en, sectionOrder: ["nonsense"] });
     expect(damaged.sectionOrder).toBeUndefined();
+  });
+});
+
+describe("starting from blank", () => {
+  it.each(["en", "fr", "ar"] as const)("is a valid, empty CV in %s", (lang) => {
+    const doc = blankResume(lang, "data:image/png;base64,x");
+    expect(ResumeDocumentSchema.parse(doc)).toEqual(doc);
+    expect(doc.direction).toBe(lang === "ar" ? "rtl" : "ltr");
+    expect(doc.basics.photoDataUrl).toBe("data:image/png;base64,x");
+    expect(isBlankResume(doc)).toBe(true);
+    expect(headings(doc)).toEqual([]);
+  });
+
+  it("stops being blank with the first word, and lets the summary go", () => {
+    const doc = blankResume("en");
+    expect(isBlankResume({ ...doc, basics: { ...doc.basics, name: "Salma" } })).toBe(false);
+    expect(isBlankResume({ ...doc, languages: ["Darija"] })).toBe(false);
+    expect(isBlankResume(en)).toBe(false);
+    expect(removeNode(doc, { section: "summary" }).openBlanks).toEqual(["header"]);
   });
 });
 

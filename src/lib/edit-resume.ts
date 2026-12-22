@@ -1,8 +1,10 @@
+import { getDirection } from "./language";
 import type {
   EducationItem,
   ExperienceItem,
   ProjectItem,
   ResumeDocument,
+  ResumeLanguage,
   SectionKey,
   SkillGroup,
 } from "./schema";
@@ -87,6 +89,13 @@ export function sectionHasContent(doc: ResumeDocument, key: SectionKey): boolean
   return doc[key].some((_, i) => entryHasContent(doc, key, i));
 }
 
+/** True when there is nothing to export yet. */
+export function isBlankResume(doc: ResumeDocument): boolean {
+  const { name, headline } = doc.basics;
+  const sections: SectionKey[] = ["contact", "summary", ...LIST_KEYS];
+  return ![name, headline].some(hasText) && !sections.some((key) => sectionHasContent(doc, key));
+}
+
 /** Sorts one column of a layout by the user's own section order, when they have set one. */
 export function orderSections(
   column: readonly SectionKey[],
@@ -157,6 +166,29 @@ function blankEntry(doc: ResumeDocument, key: ListKey) {
   }
 }
 
+/** An empty CV with one blank entry in each section that nearly everyone needs. */
+export function blankResume(language: ResumeLanguage, photoDataUrl?: string): ResumeDocument {
+  const empty: ResumeDocument = {
+    language,
+    direction: getDirection(language),
+    basics: { name: "", headline: "", location: "", phone: "", email: "", links: [""], photoDataUrl },
+    summary: "",
+    experience: [],
+    projects: [],
+    education: [],
+    skills: [],
+    languages: [],
+    certifications: [],
+    targetKeywordsMatched: [],
+    aiChanges: [],
+    openBlanks: ["header", "summary"],
+  };
+  return (["experience", "education", "skills", "languages"] as const).reduce(
+    (doc, key) => addEntry(doc, key).doc,
+    empty
+  );
+}
+
 /**
  * Adds a blank entry, or goes back to one that is still blank instead of piling up more.
  * Without an index, jobs and studies go first because a CV lists the newest at the top.
@@ -208,7 +240,9 @@ export function splitBullet(
 
 export function removeNode(doc: ResumeDocument, path: ResumePath): ResumeDocument {
   const { section, index, bullet } = path;
-  if (section === "summary") return { ...doc, summary: "" };
+  if (section === "summary") {
+    return { ...doc, summary: "", openBlanks: doc.openBlanks?.filter((part) => part !== "summary") };
+  }
   if (!isListKey(section)) return doc;
   if (index === undefined) return withList(doc, section, []);
   if (bullet === undefined) return withList(doc, section, removeAt<unknown>(doc[section], index));

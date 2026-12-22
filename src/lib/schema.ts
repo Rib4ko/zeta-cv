@@ -95,6 +95,8 @@ export const ResumeDocumentSchema = z.object({
   aiChanges: z.array(AiChangeSchema),
   /** Set once the user moves a section. Until then each layout uses its own order. */
   sectionOrder: z.array(SectionKeySchema).optional().catch(undefined),
+  /** Parts of a CV started from blank whose empty fields stay visible until they are filled in. */
+  openBlanks: z.array(z.enum(["header", "summary"])).optional().catch(undefined),
 });
 
 export type ResumeDocument = z.infer<typeof ResumeDocumentSchema>;
