@@ -58,10 +58,30 @@ import {
   type AutosaveResult,
   type AutosaveState,
 } from "@/lib/autosave";
+import {
+  addBullet,
+  addEntry,
+  hasText,
+  moveNode,
+  pathKey,
+  removeNode,
+  splitBullet,
+  type ListKey,
+  type ResumePath,
+} from "@/lib/edit-resume";
 import { slugifyFilename } from "@/lib/utils";
 import { resolveTheme, TEMPLATE_LAYOUTS } from "@/lib/templates";
 import { ResumeSheet } from "@/components/resume/ResumeSheet";
 import { PhotoCropModal } from "@/components/workspace/PhotoCropModal";
+import {
+  AddRow,
+  EDIT_BAR_ID,
+  EditBar,
+  pathAtDepth,
+  pathDepth,
+  type SheetSelection,
+  type SingleField,
+} from "@/components/workspace/SheetEditor";
 import { TemplatePicker } from "@/components/workspace/TemplatePicker";
 
 /** The uncropped upload plus the crop chosen for it, so a photo can be re-cropped later. */
@@ -107,6 +127,14 @@ const INITIAL_STATE: AutosaveState = {
 };
 const INITIAL_JSON = serializeAutosave(INITIAL_STATE);
 const AUTOSAVE_DELAY_MS = 600;
+
+/** Text typed on the résumé only counts once its field loses focus. */
+function commitActiveField() {
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && active.isContentEditable) {
+    flushSync(() => active.blur());
+  }
+}
 
 export function ZetaWorkspace() {
   const [template, setTemplate] = useState<TemplateId>("classic");
@@ -167,7 +195,17 @@ export function ZetaWorkspace() {
   const savedJsonRef = useRef(INITIAL_JSON);
   const appliedLangRef = useRef<ResumeLanguage>("en");
 
+  const [selection, setSelection] = useState<SheetSelection | null>(null);
+  /** Offered only while the résumé is exactly as the delete left it, so later edits are never lost. */
+  const [undo, setUndo] = useState<{
+    before: ResumeDocument;
+    after: ResumeDocument;
+    label: string;
+  } | null>(null);
+
   const sheetRef = useRef<HTMLElement | null>(null);
+  const sheetFrameRef = useRef<HTMLDivElement | null>(null);
+  const undoRef = useRef<HTMLButtonElement | null>(null);
   const pickerRef = useRef<HTMLDivElement | null>(null);
   const previewPaneRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -283,15 +321,12 @@ export function ZetaWorkspace() {
     return () => window.clearTimeout(timer);
   }, [hydrated, snapshot, saveNow]);
 
-  // Save at once when the page closes. Text typed on the résumé only counts once its field loses
-  // focus, so do that first. Phones may never report closing, only that the page was hidden.
+  // Save at once when the page closes, including text still being typed on the résumé.
+  // Phones may never report closing, only that the page was hidden.
   useEffect(() => {
     if (!hydrated) return;
     const commitAndSave = () => {
-      const active = document.activeElement;
-      if (active instanceof HTMLElement && active.isContentEditable) {
-        flushSync(() => active.blur());
-      }
+      commitActiveField();
       saveNow();
     };
     const onVisibility = () => {
@@ -439,11 +474,134 @@ export function ZetaWorkspace() {
 
   const closeCrop = useCallback(() => setCropTarget(null), []);
 
-  /** Shows an AI version with the photo the user has now, not the one sent with the request. */
+  const selectPath = useCallback(
+    (path: ResumePath | null) => setSelection(path && { path, depth: pathDepth(path) }),
+    []
+  );
+
+  // Clicking away from the CV and its edit buttons ends the selection. Commit first: hiding the
+  // blank fields would otherwise throw away what was just typed in one of them.
+  useEffect(() => {
+    if (!selection) return;
+    const deselect = () => {
+      commitActiveField();
+      setSelection(null);
+    };
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as Element;
+      if (!target.closest("[data-sheet-tools], #zeta-resume-sheet")) deselect();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") deselect();
+    };
+    document.addEventListener("click", onClick, true);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [selection]);
+
+  /** Applies an edit to the latest résumé, including text that was still being typed. */
+  const editDoc = (
+    edit: (doc: ResumeDocument) => { doc: ResumeDocument; path: ResumePath | null } | null,
+    depth?: number
+  ) => {
+    commitActiveField();
+    const before = snapshotRef.current.doc;
+    const result = edit(before);
+    if (!result) return null;
+    flushSync(() => {
+      setDoc(result.doc);
+      setSelection(
+        result.path && { path: result.path, depth: depth ?? pathDepth(result.path) }
+      );
+    });
+    return { before, after: result.doc, path: result.path };
+  };
+
+  const focusOnSheet = (selector: string, atEnd = false) => {
+    const el = sheetRef.current?.querySelector<HTMLElement>(selector);
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    if (atEnd) window.getSelection()?.selectAllChildren(el);
+    if (atEnd) window.getSelection()?.collapseToEnd();
+    el.scrollIntoView({ block: "center" });
+  };
+
+  const focusPath = (path: ResumePath | null | undefined, atEnd = false) => {
+    if (path) focusOnSheet(`[data-node="${pathKey(path)}"] .zeta-field`, atEnd);
+  };
+
+  const handleAddEntry = (key: ListKey, index?: number) =>
+    focusPath(editDoc((d) => addEntry(d, key, index))?.path);
+
+  const handleAddBullet = (index: number, at?: number) =>
+    focusPath(editDoc((d) => addBullet(d, index, at))?.path);
+
+  const handleSplitBullet = (index: number, bullet: number, before: string, after: string) => {
+    if (!before && !after) return;
+    focusPath(editDoc((d) => splitBullet(d, index, bullet, before, after))?.path);
+  };
+
+  const handleRemoveBlankBullet = (index: number, bullet: number) => {
+    if (bullet === 0) return;
+    const path: ResumePath = { section: "experience", index, bullet: bullet - 1 };
+    editDoc((d) => ({ doc: removeNode(d, { section: "experience", index, bullet }), path }));
+    focusPath(path, true);
+  };
+
+  const handleAddField = (field: SingleField) => {
+    const section = field === "summary" ? "summary" : "header";
+    editDoc((d) => {
+      const { links } = d.basics;
+      const needsLink = field === "link" && links.every(hasText);
+      return {
+        doc: needsLink ? { ...d, basics: { ...d.basics, links: [...links, ""] } } : d,
+        path: { section },
+      };
+    });
+    const links = snapshotRef.current.doc.basics.links;
+    const name =
+      field === "city"
+        ? "location"
+        : field === "link"
+          ? `link-${links.findIndex((l) => !hasText(l))}`
+          : field;
+    focusOnSheet(`[data-field="${name}"]`);
+  };
+
+  const handleMove = (step: -1 | 1) => {
+    if (!selection) return;
+    const { path, depth } = selection;
+    const barTop = () => document.getElementById(EDIT_BAR_ID)?.getBoundingClientRect().top ?? 0;
+    const from = barTop();
+    const done = editDoc((d) => {
+      const moved = moveNode(d, pathAtDepth(path, depth), step, TEMPLATE_LAYOUTS[template]);
+      return moved && { doc: moved.doc, path: { ...path, ...moved.path } };
+    }, depth);
+    // Keep the button under the pointer, so an item can be moved several places in a row.
+    if (done) window.scrollBy(0, barTop() - from);
+  };
+
+  const handleRemove = () => {
+    if (!selection) return;
+    const target = pathAtDepth(selection.path, selection.depth);
+    const done = editDoc((d) => ({ doc: removeNode(d, target), path: null }));
+    if (!done) return;
+    const label = ["Section", "Entry", "Bullet"][selection.depth - 1];
+    flushSync(() => setUndo({ before: done.before, after: done.after, label: `${label} deleted` }));
+    undoRef.current?.focus({ preventScroll: true });
+  };
+
+  /**
+   * Shows an AI version with the photo and section order the user has now. The AI knows neither.
+   */
   const showDocument = (next: ResumeDocument) =>
     setDoc((prev) => ({
       ...next,
       basics: { ...next.basics, photoDataUrl: prev.basics.photoDataUrl },
+      sectionOrder: prev.sectionOrder,
     }));
 
   const handleTailor = async () => {
@@ -872,6 +1030,35 @@ export function ZetaWorkspace() {
           }}
           onCancel={closeCrop}
         />
+      )}
+
+      {undo && undo.after === doc && (
+        <div
+          role="status"
+          data-sheet-tools
+          className="zeta-no-print fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-xl bg-[#1C1C1E] py-1.5 pl-4 pr-1.5 text-[13px] text-white shadow-[0_8px_28px_rgba(0,0,0,0.28)]"
+        >
+          <span className="me-2 whitespace-nowrap">{undo.label}</span>
+          <button
+            ref={undoRef}
+            type="button"
+            onClick={() => {
+              setDoc(undo.before);
+              setUndo(null);
+            }}
+            className="rounded-lg px-3 py-2 font-semibold text-[#6CB4FF] hover:bg-white/10"
+          >
+            Undo
+          </button>
+          <button
+            type="button"
+            aria-label="Dismiss"
+            onClick={() => setUndo(null)}
+            className="rounded-lg p-2 text-[#C7C7CC] hover:bg-white/10"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
       )}
 
       {/* Main split workspace */}
@@ -1378,7 +1565,7 @@ export function ZetaWorkspace() {
                   {fitMeta.overflow ? "Overflows 1 page — try Multi" : `${fitMeta.fillPct}% filled`}
                 </span>
               )}
-              <span className="hidden text-[#8E8E93] sm:inline">· Click any text to edit</span>
+              <span className="hidden text-[#8E8E93] sm:inline">· Click any part to edit, move or delete it</span>
             </div>
             <div className="flex rounded-[8px] bg-[#E5E5EA]/70 p-0.5 font-medium">
               <button
@@ -1402,8 +1589,11 @@ export function ZetaWorkspace() {
             </div>
           </div>
 
+          <AddRow doc={doc} onAddEntry={(key) => handleAddEntry(key)} onAddField={handleAddField} />
+
           {/* Floating A4 paper */}
           <div
+            ref={sheetFrameRef}
             style={{
               width: `${((210 * 96) / 25.4) * previewScale}px`,
               minHeight: `${((297 * 96) / 25.4) * previewScale}px`,
@@ -1427,8 +1617,25 @@ export function ZetaWorkspace() {
                 sheetRef={sheetRef}
                 onChange={setDoc}
                 onEditPhoto={handleEditPhoto}
+                selected={selection?.path ?? null}
+                onSelect={selectPath}
+                onSplitBullet={handleSplitBullet}
+                onRemoveBlankBullet={handleRemoveBlankBullet}
               />
             </div>
+            {selection && selection.path.section !== "header" && (
+              <EditBar
+                doc={doc}
+                layout={TEMPLATE_LAYOUTS[template]}
+                selection={selection}
+                frameRef={sheetFrameRef}
+                onDepth={(depth) => setSelection({ ...selection, depth })}
+                onMove={handleMove}
+                onAddEntry={handleAddEntry}
+                onAddBullet={handleAddBullet}
+                onRemove={handleRemove}
+              />
+            )}
           </div>
         </div>
       </div>

@@ -115,6 +115,8 @@ export function binarySearchOnePageFit(
   // so CSS transform: scale(...) on a parent wrapper never distorts the fit calculation.
   const prevMinHeight = sheetEl.style.minHeight;
   sheetEl.style.minHeight = "0px";
+  // Blank fields are hints that never reach the PDF, so they must not take up room here either.
+  sheetEl.classList.add("zeta-measure");
 
   let lo = 0;
   let hi = 1;
@@ -138,6 +140,7 @@ export function binarySearchOnePageFit(
   apply(bestVars);
   const finalH = sheetEl.scrollHeight;
   sheetEl.style.minHeight = prevMinHeight;
+  sheetEl.classList.remove("zeta-measure");
   return {
     vars: bestVars,
     scale: Number(best.toFixed(3)),

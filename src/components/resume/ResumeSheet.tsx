@@ -1,9 +1,18 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useLayoutEffect, useMemo, useRef } from "react";
 import type { ResumeDocument, TemplateId } from "@/lib/schema";
-import { SECTION_LABELS, segmentBidiText } from "@/lib/language";
+import { FIELD_HINTS, renderBidiHtml, SECTION_LABELS } from "@/lib/language";
 import { A4_HEIGHT_PX, layoutVarsToCssObject, type LayoutVars } from "@/lib/autofit";
+import {
+  entryHasContent,
+  hasText,
+  orderSections,
+  parsePath,
+  sectionHasContent,
+  type ListKey,
+  type ResumePath,
+} from "@/lib/edit-resume";
 import { buildPublicFontFaceCss, getResumeCss } from "@/lib/render-standalone-html";
 import { ICON_PATHS, TEMPLATE_LAYOUTS, type IconKey, type SectionKey } from "@/lib/templates";
 
@@ -17,67 +26,98 @@ interface ResumeSheetProps {
   sheetRef: React.RefObject<HTMLElement | null>;
   onChange: (next: ResumeDocument) => void;
   onEditPhoto?: () => void;
+  /** The part being edited. Its blank optional fields are shown so they can be filled in. */
+  selected: ResumePath | null;
+  onSelect: (path: ResumePath | null) => void;
+  onSplitBullet: (index: number, bullet: number, before: string, after: string) => void;
+  onRemoveBlankBullet: (index: number, bullet: number) => void;
 }
 
-function BidiText({ text, isRtl }: { text: string; isRtl: boolean }) {
-  if (!isRtl) return <>{text}</>;
-  const segs = segmentBidiText(text, true);
-  return (
-    <>
-      {segs.map((seg, i) =>
-        seg.ltr ? (
-          <span key={i} dir="ltr" className="bidi-iso">
-            {seg.text}
-          </span>
-        ) : (
-          <React.Fragment key={i}>{seg.text}</React.Fragment>
-        )
-      )}
-    </>
-  );
-}
+/** Blank parts stay visible as grey hints on screen, but are never measured, printed or exported. */
+const ghost = (...values: string[]) => (values.every(hasText) ? "" : "zeta-ghost");
+
+const cleanText = (value: string) => value.replace(/\s+/g, " ").trim();
 
 /**
  * Editable plain-text span that never injects rich HTML, stray newlines, or bullet artifacts.
  */
 function Editable({
   value,
+  hint,
+  field,
   isRtl,
   multiline = false,
-  className,
   onCommit,
+  onEnter,
+  onBackspaceBlank,
 }: {
   value: string;
+  hint: string;
+  field?: string;
   isRtl: boolean;
   multiline?: boolean;
-  className?: string;
   onCommit: (next: string) => void;
+  onEnter?: (before: string, after: string) => void;
+  onBackspaceBlank?: () => void;
 }) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  // React rewrites the field whenever this object changes, even with the same text inside. Keep the
+  // same object between renders, or an autosave would wipe what is being typed.
+  const html = useMemo(() => ({ __html: renderBidiHtml(value, isRtl) }), [value, isRtl]);
+
+  // Typing changes the page behind React's back. Once a field is left, show the stored text again.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el && el !== document.activeElement && el.textContent !== value) el.innerHTML = html.__html;
+  });
+
   return (
     <span
-      className={className}
+      ref={ref}
+      className="zeta-field"
       contentEditable
-      suppressContentEditableWarning
       spellCheck={false}
+      role="textbox"
+      aria-multiline={multiline}
+      aria-label={hint}
+      data-hint={hint}
+      data-field={field}
+      dangerouslySetInnerHTML={html}
       onPaste={(e) => {
         e.preventDefault();
         const plain = e.clipboardData.getData("text/plain").replace(/\r?\n/g, " ").trim();
         document.execCommand("insertText", false, plain);
       }}
       onKeyDown={(e) => {
-        if (!multiline && e.key === "Enter") {
+        const el = e.currentTarget;
+        if (e.nativeEvent.isComposing) return;
+        if (e.key === "Enter" && onEnter) {
           e.preventDefault();
-          (e.currentTarget as HTMLElement).blur();
+          const caret = window.getSelection();
+          if (!caret?.rangeCount) return;
+          const { startContainer, startOffset, endContainer, endOffset } = caret.getRangeAt(0);
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          range.setEnd(startContainer, startOffset);
+          const before = range.toString();
+          range.selectNodeContents(el);
+          range.setStart(endContainer, endOffset);
+          onEnter(cleanText(before), cleanText(range.toString()));
+        } else if (e.key === "Enter" && !multiline) {
+          e.preventDefault();
+          el.blur();
+        } else if (e.key === "Backspace" && onBackspaceBlank && !hasText(el.textContent ?? "")) {
+          e.preventDefault();
+          onBackspaceBlank();
         }
       }}
       onBlur={(e) => {
-        const cleaned = (e.currentTarget.textContent ?? "").replace(/\s+/g, " ").trim();
+        const cleaned = cleanText(e.currentTarget.textContent ?? "");
         if (cleaned !== value) onCommit(cleaned);
+        else if (!cleaned) e.currentTarget.innerHTML = "";
       }}
       title="Click to edit inline"
-    >
-      <BidiText text={value} isRtl={isRtl} />
-    </span>
+    />
   );
 }
 
@@ -89,7 +129,7 @@ function Icon({ name }: { name: IconKey }) {
   );
 }
 
-type ListKey = "experience" | "projects" | "education";
+type EntryKey = Exclude<ListKey, "languages" | "certifications">;
 
 export function ResumeSheet({
   doc,
@@ -101,9 +141,14 @@ export function ResumeSheet({
   sheetRef,
   onChange,
   onEditPhoto,
+  selected,
+  onSelect,
+  onSplitBullet,
+  onRemoveBlankBullet,
 }: ResumeSheetProps) {
   const isRtl = doc.direction === "rtl";
   const labels = SECTION_LABELS[doc.language];
+  const hints = FIELD_HINTS[doc.language];
   const layout = TEMPLATE_LAYOUTS[template];
   const twoColumns = layout.aside.length > 0;
   const cssVars = useMemo(() => layoutVarsToCssObject(vars), [vars]);
@@ -130,17 +175,27 @@ export function ResumeSheet({
     return flaggedMap.get(key);
   };
 
-  const contactEntries: { key: string; icon: IconKey; value: string; forceLtr: boolean }[] = [
-    { key: "location", icon: "location" as const, value: doc.basics.location, forceLtr: false },
-    { key: "phone", icon: "phone" as const, value: doc.basics.phone, forceLtr: isRtl },
-    { key: "email", icon: "email" as const, value: doc.basics.email, forceLtr: isRtl },
+  const isOpen = (section: ResumePath["section"], index?: number) =>
+    selected?.section === section && (index === undefined || selected.index === index);
+  const basicsOpen = isOpen("header") || isOpen("contact");
+
+  const allContacts: { key: string; icon: IconKey; value: string; hint: string; forceLtr: boolean }[] = [
+    { key: "location", icon: "location" as const, value: doc.basics.location, hint: hints.city, forceLtr: false },
+    { key: "phone", icon: "phone" as const, value: doc.basics.phone, hint: hints.phone, forceLtr: isRtl },
+    { key: "email", icon: "email" as const, value: doc.basics.email, hint: hints.email, forceLtr: isRtl },
     ...doc.basics.links.map((link, idx) => ({
       key: `link-${idx}`,
       icon: "link" as const,
       value: link,
+      hint: hints.link,
       forceLtr: isRtl,
     })),
-  ].filter((c) => c.value.trim().length > 0);
+  ];
+  // Blank ones go last, so the separators between real ones match the PDF.
+  const contactEntries = [
+    ...allContacts.filter((c) => hasText(c.value)),
+    ...allContacts.filter((c) => !hasText(c.value) && basicsOpen),
+  ];
 
   const updateBasic = (field: "name" | "headline" | "location" | "phone" | "email", val: string) => {
     onChange({ ...doc, basics: { ...doc.basics, [field]: val } });
@@ -157,7 +212,7 @@ export function ResumeSheet({
     updateBasic(key as "location" | "phone" | "email", val);
   };
 
-  const patchItem = <K extends ListKey>(
+  const patchItem = <K extends EntryKey>(
     key: K,
     idx: number,
     patch: Partial<ResumeDocument[K][number]>
@@ -168,22 +223,18 @@ export function ResumeSheet({
     });
   };
 
-  const patchSkills = (idx: number, items: string[]) => {
-    onChange({
-      ...doc,
-      skills: doc.skills.map((group, i) => (i === idx ? { ...group, items } : group)),
-    });
-  };
-
   const splitList = (value: string, separator: string) =>
     value
       .split(separator)
       .map((x) => x.trim())
       .filter(Boolean);
 
-  const text = (value: string, onCommit: (next: string) => void, multiline = false) => (
-    <Editable value={value} isRtl={isRtl} multiline={multiline} onCommit={onCommit} />
-  );
+  const text = (
+    value: string,
+    hint: string,
+    onCommit: (next: string) => void,
+    options: { multiline?: boolean; field?: string } = {}
+  ) => <Editable value={value} hint={hint} isRtl={isRtl} onCommit={onCommit} {...options} />;
 
   const contacts = contactEntries.length > 0 && (
     <div className="zeta-contacts">
@@ -191,20 +242,22 @@ export function ResumeSheet({
         const field = (
           <Editable
             value={c.value}
+            hint={c.hint}
+            field={c.key}
             isRtl={c.forceLtr ? false : isRtl}
             onCommit={(v) => updateContact(c.key, v)}
           />
         );
         const dir = c.forceLtr ? "ltr" : undefined;
         return layout.contactIcons ? (
-          <span key={c.key} className="zeta-nw">
+          <span key={c.key} className={`zeta-nw ${ghost(c.value)}`}>
             <Icon name={c.icon} />
             <span dir={dir}>{field}</span>
           </span>
         ) : (
           <React.Fragment key={c.key}>
-            {idx > 0 && <span className="zeta-sep">|</span>}
-            <span className="zeta-nw" dir={dir}>
+            {idx > 0 && <span className={`zeta-sep ${ghost(c.value)}`}>|</span>}
+            <span className={`zeta-nw ${ghost(c.value)}`} dir={dir}>
               {field}
             </span>
           </React.Fragment>
@@ -226,71 +279,109 @@ export function ResumeSheet({
   /** Side panels are narrow, so lists get one line per item there. */
   const lineList = (key: "certifications" | "languages") => {
     const items = doc[key];
-    if (items.length === 0) return null;
-    if (!twoColumns) {
-      return (
-        <p className="zeta-summary">
-          {text(items.join(" · "), (v) => onChange({ ...doc, [key]: splitList(v, "·") }))}
+    const hint = key === "languages" ? hints.language : hints.certification;
+    const field = (item: string, idx: number) =>
+      text(item, hint, (v) => {
+        const parts = splitList(v, "·");
+        onChange({
+          ...doc,
+          [key]: items.flatMap((x, i) => (i === idx ? (parts.length ? parts : [""]) : [x])),
+        });
+      });
+    if (twoColumns) {
+      return items.map((item, idx) => (
+        <p key={idx} data-node={`${key}.${idx}`} className={`zeta-line ${ghost(item)}`}>
+          {field(item, idx)}
         </p>
-      );
+      ));
     }
-    return items.map((item, idx) => (
-      <p key={idx} className="zeta-line">
-        {text(item, (v) =>
-          onChange({ ...doc, [key]: items.flatMap((x, i) => (i === idx ? splitList(v, "·") : [x])) })
-        )}
+    return (
+      <p className="zeta-summary">
+        {items.map((item, idx) => (
+          <React.Fragment key={idx}>
+            {idx > 0 && (
+              <span className={items.slice(0, idx).some(hasText) ? ghost(item) : "zeta-ghost"}>
+                {" · "}
+              </span>
+            )}
+            <span data-node={`${key}.${idx}`} className={ghost(item)}>
+              {field(item, idx)}
+            </span>
+          </React.Fragment>
+        ))}
       </p>
-    ));
+    );
   };
 
-  /** Body of each section, or nothing when the résumé has no content for it. */
+  /** Marks an entry so it can be selected, and hides it from the PDF fit while it is blank. */
+  const entryProps = (key: ListKey, idx: number, className: string) => ({
+    "data-node": `${key}.${idx}`,
+    className: `${className} ${entryHasContent(doc, key, idx) ? "" : "zeta-ghost"}`,
+  });
+
+  const period = (value: string, onCommit: (next: string) => void) => (
+    <div className={`zeta-period ${ghost(value)}`} dir="ltr">
+      <Editable value={value} hint={hints.period} isRtl={false} onCommit={onCommit} />
+    </div>
+  );
+
   const bodies: Record<SectionKey, () => React.ReactNode> = {
     contact: () => contacts,
-    summary: () =>
-      doc.summary && (
-        <p className="zeta-summary">
-          {text(doc.summary, (v) => onChange({ ...doc, summary: v }), true)}
-        </p>
-      ),
+    summary: () => (
+      <p className="zeta-summary">
+        {text(doc.summary, hints.summary, (v) => onChange({ ...doc, summary: v }), {
+          multiline: true,
+          field: "summary",
+        })}
+      </p>
+    ),
     experience: () =>
-      doc.experience.length > 0 &&
       doc.experience.map((exp, expIdx) => (
-        <article key={exp.id} className="zeta-entry">
+        <article key={expIdx} {...entryProps("experience", expIdx, "zeta-entry")}>
           <div className="zeta-entry-head">
             <div className="zeta-entry-title">
-              <strong>{text(exp.role, (v) => patchItem("experience", expIdx, { role: v }))}</strong>
-              <span className="zeta-dot">·</span>
-              <span className="zeta-company">
-                {text(exp.company, (v) => patchItem("experience", expIdx, { company: v }))}
+              <strong className={ghost(exp.role)}>
+                {text(exp.role, hints.role, (v) => patchItem("experience", expIdx, { role: v }))}
+              </strong>
+              <span className={`zeta-dot ${ghost(exp.role, exp.company)}`}>·</span>
+              <span className={`zeta-company ${ghost(exp.company)}`}>
+                {text(exp.company, hints.company, (v) =>
+                  patchItem("experience", expIdx, { company: v })
+                )}
               </span>
             </div>
-            <div className="zeta-period" dir="ltr">
-              <Editable
-                value={exp.period}
-                isRtl={false}
-                onCommit={(v) => patchItem("experience", expIdx, { period: v })}
-              />
-            </div>
+            {period(exp.period, (v) => patchItem("experience", expIdx, { period: v }))}
           </div>
-          {exp.location && (
-            <div className="zeta-loc">
-              {text(exp.location, (v) => patchItem("experience", expIdx, { location: v }))}
+          {(hasText(exp.location) || isOpen("experience", expIdx)) && (
+            <div className={`zeta-loc ${ghost(exp.location)}`}>
+              {text(exp.location, hints.place, (v) =>
+                patchItem("experience", expIdx, { location: v })
+              )}
             </div>
           )}
           {exp.bullets.length > 0 && (
-            <ul className="zeta-bullets">
+            <ul className={`zeta-bullets ${exp.bullets.some(hasText) ? "" : "zeta-ghost"}`}>
               {exp.bullets.map((bullet, bIdx) => {
                 const chg = findChange(bullet);
                 return (
-                  <li key={bIdx} className="relative">
-                    {text(
-                      bullet,
-                      (v) =>
+                  <li
+                    key={bIdx}
+                    data-node={`experience.${expIdx}.${bIdx}`}
+                    className={`relative ${ghost(bullet)}`}
+                  >
+                    <Editable
+                      value={bullet}
+                      hint={hints.bullet}
+                      isRtl={isRtl}
+                      multiline
+                      onCommit={(v) =>
                         patchItem("experience", expIdx, {
                           bullets: exp.bullets.map((b, i) => (i === bIdx ? v : b)),
-                        }),
-                      true
-                    )}
+                        })
+                      }
+                      onEnter={(before, after) => onSplitBullet(expIdx, bIdx, before, after)}
+                      onBackspaceBlank={() => onRemoveBlankBullet(expIdx, bIdx)}
+                    />
                     {chg && (
                       <span
                         title={chg.reason}
@@ -307,134 +398,183 @@ export function ResumeSheet({
         </article>
       )),
     projects: () =>
-      doc.projects.length > 0 &&
       doc.projects.map((proj, pIdx) => (
-        <article key={proj.id} className="zeta-entry compact">
+        <article key={pIdx} {...entryProps("projects", pIdx, "zeta-entry compact")}>
           <div className="zeta-entry-title">
-            <strong>{text(proj.name, (v) => patchItem("projects", pIdx, { name: v }))}</strong>
-            {proj.meta && (
+            <strong className={ghost(proj.name)}>
+              {text(proj.name, hints.project, (v) => patchItem("projects", pIdx, { name: v }))}
+            </strong>
+            {(hasText(proj.meta) || isOpen("projects", pIdx)) && (
               <>
-                <span className="zeta-dot">·</span>
-                <span className="zeta-meta">
-                  {text(proj.meta, (v) => patchItem("projects", pIdx, { meta: v }))}
+                <span className={`zeta-dot ${ghost(proj.name, proj.meta)}`}>·</span>
+                <span className={`zeta-meta ${ghost(proj.meta)}`}>
+                  {text(proj.meta, hints.meta, (v) => patchItem("projects", pIdx, { meta: v }))}
                 </span>
               </>
             )}
           </div>
-          {proj.description && (
-            <p className="zeta-desc">
-              {text(proj.description, (v) => patchItem("projects", pIdx, { description: v }), true)}
+          {(hasText(proj.description) || isOpen("projects", pIdx)) && (
+            <p className={`zeta-desc ${ghost(proj.description)}`}>
+              {text(
+                proj.description,
+                hints.description,
+                (v) => patchItem("projects", pIdx, { description: v }),
+                { multiline: true }
+              )}
             </p>
           )}
         </article>
       )),
     education: () =>
-      doc.education.length > 0 &&
-      doc.education.map((edu, eIdx) => (
-        <article key={edu.id} className="zeta-entry compact">
-          <div className="zeta-entry-head">
-            <div>
-              <div className="zeta-entry-title">
-                <strong>{text(edu.degree, (v) => patchItem("education", eIdx, { degree: v }))}</strong>
+      doc.education.map((edu, eIdx) => {
+        const school = [edu.school, edu.location].filter(hasText).join(" — ");
+        return (
+          <article key={eIdx} {...entryProps("education", eIdx, "zeta-entry compact")}>
+            <div className="zeta-entry-head">
+              <div>
+                <div className="zeta-entry-title">
+                  <strong className={ghost(edu.degree)}>
+                    {text(edu.degree, hints.degree, (v) =>
+                      patchItem("education", eIdx, { degree: v })
+                    )}
+                  </strong>
+                </div>
+                <div className={`zeta-company ${ghost(school)}`}>
+                  {text(school, hints.school, (v) => {
+                    const [first, ...rest] = v.split("—");
+                    patchItem("education", eIdx, {
+                      school: first.trim(),
+                      location: rest.join("—").trim(),
+                    });
+                  })}
+                </div>
               </div>
-              <div className="zeta-company">
-                {text(`${edu.school}${edu.location ? ` — ${edu.location}` : ""}`, (v) => {
-                  const [school, ...rest] = v.split("—");
-                  patchItem("education", eIdx, {
-                    school: school.trim(),
-                    location: rest.join("—").trim(),
-                  });
-                })}
-              </div>
+              {period(edu.period, (v) => patchItem("education", eIdx, { period: v }))}
             </div>
-            <div className="zeta-period" dir="ltr">
-              <Editable
-                value={edu.period}
-                isRtl={false}
-                onCommit={(v) => patchItem("education", eIdx, { period: v })}
-              />
-            </div>
-          </div>
-          {edu.details && (
-            <p className="zeta-desc">
-              {text(edu.details, (v) => patchItem("education", eIdx, { details: v }), true)}
-            </p>
-          )}
-        </article>
-      )),
+            {(hasText(edu.details) || isOpen("education", eIdx)) && (
+              <p className={`zeta-desc ${ghost(edu.details)}`}>
+                {text(
+                  edu.details,
+                  hints.details,
+                  (v) => patchItem("education", eIdx, { details: v }),
+                  { multiline: true }
+                )}
+              </p>
+            )}
+          </article>
+        );
+      }),
     skills: () =>
-      doc.skills.length > 0 &&
-      doc.skills.map((sk, sIdx) =>
-        layout.skillChips ? (
-          <div key={sIdx} className="zeta-skill-row">
-            <div className="zeta-skill-grp">{sk.group}</div>
-            <div className="zeta-chips">
+      doc.skills.map((sk, sIdx) => {
+        const patch = (change: Partial<typeof sk>) => patchItem("skills", sIdx, change);
+        const group = text(sk.group, hints.group, (v) => patch({ group: v.replace(/:$/, "").trim() }));
+        if (!layout.skillChips) {
+          const items = sk.items.join(", ");
+          return (
+            <div key={sIdx} {...entryProps("skills", sIdx, "zeta-skill-row")}>
+              <span className={`zeta-skill-grp ${ghost(sk.group)}`}>
+                {group}
+                <span className={ghost(items)}>:</span>
+              </span>{" "}
+              <span className={`zeta-skill-items ${ghost(items)}`} dir={items ? "ltr" : undefined}>
+                <Editable
+                  value={items}
+                  hint={hints.skills}
+                  isRtl={false}
+                  onCommit={(v) => patch({ items: splitList(v, ",") })}
+                />
+              </span>
+            </div>
+          );
+        }
+        return (
+          <div key={sIdx} {...entryProps("skills", sIdx, "zeta-skill-row")}>
+            <div className={`zeta-skill-grp ${ghost(sk.group)}`}>{group}</div>
+            <div className={`zeta-chips ${sk.items.some(hasText) ? "" : "zeta-ghost"}`}>
               {sk.items.map((item, iIdx) => (
                 <span key={`${iIdx}-${item}`} className="zeta-chip" dir="auto">
                   {/* Clearing a chip removes it; typing a comma splits it into two. */}
                   <Editable
                     value={item}
+                    hint={hints.skill}
                     isRtl={false}
                     onCommit={(v) =>
-                      patchSkills(
-                        sIdx,
-                        sk.items.flatMap((x, i) => (i === iIdx ? splitList(v, ",") : [x]))
-                      )
+                      patch({
+                        items: sk.items.flatMap((x, i) => (i === iIdx ? splitList(v, ",") : [x])),
+                      })
                     }
                   />
                 </span>
               ))}
+              {(sk.items.length === 0 || isOpen("skills", sIdx)) && (
+                <span key="new" className="zeta-chip zeta-ghost" dir="auto">
+                  <Editable
+                    value=""
+                    hint={hints.skill}
+                    isRtl={false}
+                    onCommit={(v) => patch({ items: [...sk.items, ...splitList(v, ",")] })}
+                  />
+                </span>
+              )}
             </div>
           </div>
-        ) : (
-          <div key={sIdx} className="zeta-skill-row">
-            <span className="zeta-skill-grp">{sk.group}:</span>{" "}
-            <span className="zeta-skill-items" dir="ltr">
-              <Editable
-                value={sk.items.join(", ")}
-                isRtl={false}
-                onCommit={(v) => patchSkills(sIdx, splitList(v, ","))}
-              />
-            </span>
-          </div>
-        )
-      ),
+        );
+      }),
     certifications: () => lineList("certifications"),
     languages: () => lineList("languages"),
   };
 
+  const isShown = (key: SectionKey) => {
+    if (key === "contact") return contactEntries.length > 0;
+    if (key === "summary") return hasText(doc.summary) || isOpen("summary");
+    return doc[key].length > 0;
+  };
+
   const section = (key: SectionKey) => {
-    const body = bodies[key]();
-    if (!body) return null;
+    if (!isShown(key)) return null;
     return (
-      <section key={key} className="zeta-section">
+      <section
+        key={key}
+        data-node={key}
+        className={`zeta-section ${sectionHasContent(doc, key) ? "" : "zeta-ghost"}`}
+      >
         <h2 className="zeta-h2">
           {layout.headingIcons && <Icon name={key} />}
           <span>{labels[key]}</span>
         </h2>
-        <div className="zeta-body">{body}</div>
+        <div className="zeta-body">{bodies[key]()}</div>
       </section>
     );
   };
 
   const mainColumn = (
     <>
-      <header className="zeta-header">
+      <header data-node="header" className="zeta-header">
         {layout.photo === "start" && photo}
         <div className="zeta-header-text">
-          <div className="zeta-name">{text(doc.basics.name, (v) => updateBasic("name", v))}</div>
-          {doc.basics.headline && (
-            <div className="zeta-headline">
-              {text(doc.basics.headline, (v) => updateBasic("headline", v))}
+          <div className="zeta-name">
+            {text(doc.basics.name, hints.name, (v) => updateBasic("name", v), { field: "name" })}
+          </div>
+          {(hasText(doc.basics.headline) || basicsOpen) && (
+            <div className={`zeta-headline ${ghost(doc.basics.headline)}`}>
+              {text(doc.basics.headline, hints.headline, (v) => updateBasic("headline", v), {
+                field: "headline",
+              })}
             </div>
           )}
           {!twoColumns && contacts}
         </div>
         {layout.photo === "end" && photo}
       </header>
-      {layout.main.map(section)}
+      {orderSections(layout.main, doc.sectionOrder).map(section)}
     </>
   );
+
+  const byPointer = useRef(false);
+  const selectFrom = (el: Element) => {
+    const node = el.closest<HTMLElement>("[data-node]");
+    onSelect(node?.dataset.node ? parsePath(node.dataset.node) : null);
+  };
 
   return (
     <>
@@ -444,6 +584,28 @@ export function ResumeSheet({
         id="zeta-resume-sheet"
         lang={doc.language}
         dir={doc.direction}
+        // Selecting can open blank fields and shift the page, so with a mouse wait for the click
+        // to finish. Keyboard focus selects at once.
+        onPointerDownCapture={() => {
+          byPointer.current = true;
+        }}
+        onPointerUpCapture={() => {
+          byPointer.current = false;
+        }}
+        onPointerCancelCapture={() => {
+          byPointer.current = false;
+        }}
+        onKeyDownCapture={() => {
+          byPointer.current = false;
+        }}
+        onFocusCapture={(e) => {
+          if (!byPointer.current) selectFrom(e.target);
+        }}
+        onClick={(e) => {
+          const active = document.activeElement;
+          const typing = active?.classList.contains("zeta-field") && e.currentTarget.contains(active);
+          selectFrom(typing ? active! : (e.target as Element));
+        }}
         className="zeta-sheet relative rounded-[2px] shadow-[0_2px_8px_rgba(0,0,0,0.06),0_12px_32px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.04] outline-none"
         style={{
           ...cssVars,
@@ -466,7 +628,7 @@ export function ResumeSheet({
             <div className="zeta-main">{mainColumn}</div>
             <aside className="zeta-aside">
               {photo}
-              {layout.aside.map(section)}
+              {orderSections(layout.aside, doc.sectionOrder).map(section)}
             </aside>
           </div>
         ) : (

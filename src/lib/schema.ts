@@ -17,6 +17,19 @@ export const TemplateIdSchema = z.enum([
 ]);
 export type TemplateId = z.infer<typeof TemplateIdSchema>;
 
+/** Résumé sections a layout can place. `contact` only appears as a section in side panels. */
+export const SectionKeySchema = z.enum([
+  "contact",
+  "summary",
+  "experience",
+  "projects",
+  "education",
+  "skills",
+  "certifications",
+  "languages",
+]);
+export type SectionKey = z.infer<typeof SectionKeySchema>;
+
 export const ExperienceItemSchema = z.object({
   id: z.string(),
   role: z.string(),
@@ -80,6 +93,8 @@ export const ResumeDocumentSchema = z.object({
   certifications: z.array(z.string()),
   targetKeywordsMatched: z.array(z.string()),
   aiChanges: z.array(AiChangeSchema),
+  /** Set once the user moves a section. Until then each layout uses its own order. */
+  sectionOrder: z.array(SectionKeySchema).optional().catch(undefined),
 });
 
 export type ResumeDocument = z.infer<typeof ResumeDocumentSchema>;

@@ -1,5 +1,6 @@
 import type { ResumeDocument, TemplateId } from "./schema";
 import { SECTION_LABELS, escapeHtml, renderBidiHtml } from "./language";
+import { hasText, orderSections, withoutBlanks } from "./edit-resume";
 import { layoutVarsToInlineCss, type LayoutVars } from "./autofit";
 import {
   ICON_PATHS,
@@ -302,12 +303,16 @@ export function renderStandaloneResumeHtml(args: {
   vars: LayoutVars;
   fontFaceCss: string;
 }): string {
-  const { doc, template, accent, vars, fontFaceCss } = args;
+  const { template, accent, vars, fontFaceCss } = args;
+  const doc = withoutBlanks(args.doc);
   const isRtl = doc.direction === "rtl";
   const labels = SECTION_LABELS[doc.language];
   const layout = TEMPLATE_LAYOUTS[template];
   const twoColumns = layout.aside.length > 0;
   const t = (s: string) => renderBidiHtml(s, isRtl);
+
+  const dot = (before: string, after: string) =>
+    hasText(before) && hasText(after) ? '<span class="zeta-dot">·</span>' : "";
 
   const contactItems: { icon: IconKey; value: string }[] = [
     { icon: "location" as const, value: doc.basics.location },
@@ -340,7 +345,7 @@ export function renderStandaloneResumeHtml(args: {
         .map(
           (e) => `<article class="zeta-entry">
   <div class="zeta-entry-head">
-    <div class="zeta-entry-title"><strong>${t(e.role)}</strong><span class="zeta-dot">·</span><span class="zeta-company">${t(e.company)}</span></div>
+    <div class="zeta-entry-title"><strong>${t(e.role)}</strong>${dot(e.role, e.company)}<span class="zeta-company">${t(e.company)}</span></div>
     <div class="zeta-period" dir="ltr">${escapeHtml(e.period)}</div>
   </div>
   ${e.location.trim() ? `<div class="zeta-loc">${t(e.location)}</div>` : ""}
@@ -356,7 +361,7 @@ export function renderStandaloneResumeHtml(args: {
       doc.projects
         .map(
           (p) => `<article class="zeta-entry compact">
-  <div class="zeta-entry-title"><strong>${t(p.name)}</strong>${p.meta.trim() ? `<span class="zeta-dot">·</span><span class="zeta-meta">${t(p.meta)}</span>` : ""}</div>
+  <div class="zeta-entry-title"><strong>${t(p.name)}</strong>${p.meta.trim() ? `${dot(p.name, p.meta)}<span class="zeta-meta">${t(p.meta)}</span>` : ""}</div>
   ${p.description.trim() ? `<p class="zeta-desc">${t(p.description)}</p>` : ""}
 </article>`
         )
@@ -366,7 +371,7 @@ export function renderStandaloneResumeHtml(args: {
         .map(
           (ed) => `<article class="zeta-entry compact">
   <div class="zeta-entry-head">
-    <div><div class="zeta-entry-title"><strong>${t(ed.degree)}</strong></div><div class="zeta-company">${t(ed.school)}${ed.location.trim() ? ` — ${t(ed.location)}` : ""}</div></div>
+    <div><div class="zeta-entry-title"><strong>${t(ed.degree)}</strong></div><div class="zeta-company">${[ed.school, ed.location].filter(hasText).map(t).join(" — ")}</div></div>
     <div class="zeta-period" dir="ltr">${escapeHtml(ed.period)}</div>
   </div>
   ${ed.details.trim() ? `<p class="zeta-desc">${t(ed.details)}</p>` : ""}
@@ -377,8 +382,8 @@ export function renderStandaloneResumeHtml(args: {
       doc.skills
         .map((s) =>
           layout.skillChips
-            ? `<div class="zeta-skill-row"><div class="zeta-skill-grp">${t(s.group)}</div><div class="zeta-chips">${s.items.map((item) => `<span class="zeta-chip" dir="auto">${escapeHtml(item)}</span>`).join(" ")}</div></div>`
-            : `<div class="zeta-skill-row"><span class="zeta-skill-grp">${t(s.group)}:</span> <span class="zeta-skill-items" dir="ltr">${escapeHtml(s.items.join(", "))}</span></div>`
+            ? `<div class="zeta-skill-row">${s.group.trim() ? `<div class="zeta-skill-grp">${t(s.group)}</div>` : ""}<div class="zeta-chips">${s.items.map((item) => `<span class="zeta-chip" dir="auto">${escapeHtml(item)}</span>`).join(" ")}</div></div>`
+            : `<div class="zeta-skill-row">${s.group.trim() ? `<span class="zeta-skill-grp">${t(s.group)}${s.items.length > 0 ? ":" : ""}</span> ` : ""}<span class="zeta-skill-items" dir="ltr">${escapeHtml(s.items.join(", "))}</span></div>`
         )
         .join(""),
     certifications: () => lineList(doc.certifications),
@@ -408,9 +413,9 @@ export function renderStandaloneResumeHtml(args: {
       </div>
       ${layout.photo === "end" ? photoHtml : ""}
     </header>`;
-  const mainHtml = `${headerHtml}${layout.main.map(section).join("")}`;
+  const mainHtml = `${headerHtml}${orderSections(layout.main, doc.sectionOrder).map(section).join("")}`;
   const contentHtml = twoColumns
-    ? `<div class="zeta-cols"><div class="zeta-main">${mainHtml}</div><aside class="zeta-aside">${photoHtml}${layout.aside.map(section).join("")}</aside></div>`
+    ? `<div class="zeta-cols"><div class="zeta-main">${mainHtml}</div><aside class="zeta-aside">${photoHtml}${orderSections(layout.aside, doc.sectionOrder).map(section).join("")}</aside></div>`
     : mainHtml;
 
   const css = getResumeCss(template, isRtl, fontFaceCss, accent);

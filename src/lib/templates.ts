@@ -1,15 +1,6 @@
-import type { TemplateId } from "./schema";
+import type { SectionKey, TemplateId } from "./schema";
 
-/** Résumé sections a layout can place. `contact` only appears as a section in side panels. */
-export type SectionKey =
-  | "contact"
-  | "summary"
-  | "experience"
-  | "projects"
-  | "education"
-  | "skills"
-  | "certifications"
-  | "languages";
+export type { SectionKey };
 
 export interface TemplateTheme {
   accent: string;

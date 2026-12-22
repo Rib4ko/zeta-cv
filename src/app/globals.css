@@ -96,9 +96,32 @@ input[type="range"].ios-slider::-moz-range-thumb {
   background: transparent;
 }
 
+/* Blank fields on the CV show a hint on screen only. */
+.zeta-field:empty {
+  display: inline-block;
+  min-width: 1ch;
+  cursor: text;
+}
+.zeta-field:empty::before {
+  content: attr(data-hint);
+  font-weight: 400;
+  opacity: 0.6;
+}
+/* Take no room while measuring. `display: none` would throw the cursor out of the field in use. */
+.zeta-measure .zeta-ghost {
+  position: absolute !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
 /* Printing from the browser is the fallback when the server cannot make a PDF. A4 paper is
    narrower than the desktop breakpoint, so undo the phone layout and the preview zoom. */
 @media print {
+  .zeta-ghost {
+    display: none !important;
+  }
   .zeta-print-pane {
     display: block !important;
     position: static !important;
