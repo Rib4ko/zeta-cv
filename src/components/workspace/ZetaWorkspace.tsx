@@ -31,7 +31,12 @@ import {
   type LayoutOverrides,
   type LayoutVars,
 } from "@/lib/autofit";
-import { extractTextFromFile, processProfilePhoto } from "@/lib/parse-input";
+import {
+  DEFAULT_PHOTO_CROP,
+  extractTextFromFile,
+  loadRawProfilePhoto,
+  type PhotoCrop,
+} from "@/lib/parse-input";
 import {
   computeVoteStats,
   deleteDraft,
@@ -43,9 +48,16 @@ import {
   type SavedDraft,
 } from "@/lib/storage";
 import { slugifyFilename } from "@/lib/utils";
-import { TEMPLATE_LAYOUTS } from "@/lib/templates";
+import { resolveTheme, TEMPLATE_LAYOUTS } from "@/lib/templates";
 import { ResumeSheet } from "@/components/resume/ResumeSheet";
+import { PhotoCropModal } from "@/components/workspace/PhotoCropModal";
 import { TemplatePicker } from "@/components/workspace/TemplatePicker";
+
+/** The uncropped upload plus the crop chosen for it, so a photo can be re-cropped later. */
+interface PhotoSource {
+  raw: string;
+  crop: PhotoCrop;
+}
 
 interface CandidateResult {
   provider: "gemini" | "groq";
@@ -76,6 +88,9 @@ export function ZetaWorkspace() {
   const [sourceText, setSourceText] = useState("");
   const [jobDescription, setJobDescription] = useState("");
   const [photoDataUrl, setPhotoDataUrl] = useState<string | undefined>(undefined);
+  const [photoSource, setPhotoSource] = useState<PhotoSource | null>(null);
+  /** Set while the crop window is open. Nothing changes on the résumé until it is applied. */
+  const [cropTarget, setCropTarget] = useState<PhotoSource | null>(null);
   const [embellishmentLevel, setEmbellishmentLevel] = useState(2);
   const [aiMode, setAiMode] = useState<"compare" | "auto">("compare");
 
@@ -243,8 +258,8 @@ export function ZetaWorkspace() {
 
   const handlePhotoFile = useCallback(async (file: File) => {
     try {
-      const dataUrl = await processProfilePhoto(file);
-      setPhotoDataUrl(dataUrl);
+      const raw = await loadRawProfilePhoto(file);
+      setCropTarget({ raw, crop: DEFAULT_PHOTO_CROP });
     } catch (err) {
       setStatusMessage({
         kind: "error",
@@ -252,6 +267,19 @@ export function ZetaWorkspace() {
       });
     }
   }, []);
+
+  const handleEditPhoto = () => {
+    if (!photoDataUrl) return;
+    // Drafts keep only the cropped photo, so a loaded draft is re-cropped from that.
+    setCropTarget(photoSource ?? { raw: photoDataUrl, crop: DEFAULT_PHOTO_CROP });
+  };
+
+  const handleRemovePhoto = () => {
+    setPhotoDataUrl(undefined);
+    setPhotoSource(null);
+  };
+
+  const closeCrop = useCallback(() => setCropTarget(null), []);
 
   const handleTailor = async () => {
     if (sourceText.trim().length < 10) {
@@ -411,6 +439,7 @@ export function ZetaWorkspace() {
     setEmbellishmentLevel(d.embellishmentLevel);
     setDoc(d.doc);
     setPhotoDataUrl(d.doc.basics.photoDataUrl);
+    setPhotoSource(null);
     setDraftsOpen(false);
   };
 
@@ -627,6 +656,20 @@ export function ZetaWorkspace() {
         </div>
       )}
 
+      {cropTarget && (
+        <PhotoCropModal
+          rawDataUrl={cropTarget.raw}
+          initialCrop={cropTarget.crop}
+          round={resolveTheme(template).photoRadius === "50%"}
+          onSave={(cropped, crop) => {
+            setPhotoDataUrl(cropped);
+            setPhotoSource({ raw: cropTarget.raw, crop });
+            setCropTarget(null);
+          }}
+          onCancel={closeCrop}
+        />
+      )}
+
       {/* Main split workspace */}
       <div className="mx-auto grid w-full max-w-[1600px] flex-1 grid-cols-1 lg:grid-cols-[400px_1fr]">
         {/* Left grouped inspector */}
@@ -651,7 +694,7 @@ export function ZetaWorkspace() {
                 {photoDataUrl && (
                   <button
                     type="button"
-                    onClick={() => setPhotoDataUrl(undefined)}
+                    onClick={handleRemovePhoto}
                     className="rounded-lg p-1 text-[#8E8E93] hover:bg-[#F2F2F7] hover:text-[#1C1C1E]"
                     title="Remove photo"
                   >
@@ -725,9 +768,16 @@ export function ZetaWorkspace() {
                   alt="Profile preview"
                   className="h-9 w-9 rounded-lg object-cover ring-1 ring-black/5"
                 />
-                <span className="text-[12px] text-[#6E6E73]">
+                <span className="flex-1 text-[12px] text-[#6E6E73]">
                   Photo added. It works with every layout and is optional.
                 </span>
+                <button
+                  type="button"
+                  onClick={handleEditPhoto}
+                  className="shrink-0 rounded-lg border border-[#E5E5EA] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#3A3A3C] hover:bg-[#EFEFF4]"
+                >
+                  Edit crop
+                </button>
               </div>
             )}
           </section>
@@ -1169,6 +1219,7 @@ export function ZetaWorkspace() {
                 showChanges={showChanges}
                 sheetRef={sheetRef}
                 onChange={setDoc}
+                onEditPhoto={handleEditPhoto}
               />
             </div>
           </div>

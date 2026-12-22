@@ -14,6 +14,8 @@ const FRAME_SIZE = 248;
 interface PhotoCropModalProps {
   rawDataUrl: string;
   initialCrop: PhotoCrop;
+  /** Shows which corners a layout with a round photo will hide. */
+  round?: boolean;
   onSave: (croppedDataUrl: string, crop: PhotoCrop) => void;
   onCancel: () => void;
 }
@@ -21,6 +23,7 @@ interface PhotoCropModalProps {
 export function PhotoCropModal({
   rawDataUrl,
   initialCrop,
+  round = false,
   onSave,
   onCancel,
 }: PhotoCropModalProps) {
@@ -143,6 +146,10 @@ export function PhotoCropModal({
                   maxWidth: "none",
                 }}
               />
+            )}
+
+            {round && (
+              <div className="pointer-events-none absolute inset-0 rounded-full shadow-[0_0_0_120px_rgba(28,28,30,0.45)]" />
             )}
 
             {/* Subtle rule-of-thirds grid while dragging */}

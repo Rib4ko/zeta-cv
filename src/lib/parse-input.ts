@@ -157,12 +157,3 @@ export async function renderCroppedPhoto(
   ctx.drawImage(img, rect.x, rect.y, rect.drawW, rect.drawH);
   return canvas.toDataURL("image/jpeg", 0.9);
 }
-
-/**
- * Crops the uploaded portrait image to a centered square (max 360px) and compresses it
- * to JPEG so local storage and embedded PDF payloads stay tiny and crisp.
- */
-export async function processProfilePhoto(file: File): Promise<string> {
-  const raw = await loadRawProfilePhoto(file);
-  return renderCroppedPhoto(raw, DEFAULT_PHOTO_CROP, 360);
-}
