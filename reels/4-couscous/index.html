@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<title>W l’khdma?</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="assets/art.js"></script>
+<style>
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("assets/fonts/Inter-SemiBold.ttf"); }
+  @font-face { font-family: "Inter"; font-weight: 700; src: url("assets/fonts/Inter-Bold.ttf"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #C4714C; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #C4714C; font-family: "Inter", sans-serif; font-weight: 700; color: #1E1A18; }
+  .layer, .layer > svg { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; }
+  #world { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  /* one light, upper left: every lifted sheet throws a short hard shadow down and right */
+  .sh { filter: drop-shadow(10px 13px 0 rgba(22, 14, 10, .42)); }
+  .big { filter: drop-shadow(16px 20px 0 rgba(22, 14, 10, .42)); }
+  .low { filter: drop-shadow(6px 8px 0 rgba(96, 52, 10, .5)); }
+  .hop { --d: 9; filter: drop-shadow(calc(var(--d) * 1px) calc(var(--d) * 1.3px) 0 rgba(22, 14, 10, .42)); }
+  .slip { position: absolute; }
+  .slip > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+  .slip > .t { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap; line-height: 1.08; letter-spacing: -0.025em; }
+  .slip .sh { filter: drop-shadow(-2px -1.5px 0 rgba(120, 84, 48, .6)) drop-shadow(10px 13px 0 rgba(22, 14, 10, .42)); }
+  #hold { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  #lapPhone { position: absolute; left: 150px; top: 1249px; width: 780px; height: 1688px; }
+  #bezel { position: absolute; left: -22px; top: -22px; width: 824px; height: 1732px; border-radius: 74px; background: #1E1A18; box-shadow: 20px 26px 0 rgba(30, 14, 50, .5), inset 4px 4px 0 #6d6660; }
+  #screen { position: absolute; inset: 0; border-radius: 54px; overflow: hidden; background: #f2f2f7; }
+  #screen img { position: absolute; left: 0; top: 0; width: 780px; height: 1688px; }
+  .press { position: absolute; border-radius: 30px; background: #06264f; }
+  .you { position: absolute; font-size: 262px; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; }
+  .you span { display: inline-block; text-shadow: 3px 4px 0 rgba(22,14,10,.45), 6px 8px 0 rgba(22,14,10,.45), 10px 13px 0 rgba(22,14,10,.45); }
+  #endText { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; text-align: center; }
+  #endText > div { position: absolute; left: 0; width: 1080px; white-space: nowrap; }
+  #grain { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; mix-blend-mode: multiply; opacity: .5; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="27" data-width="1080" data-height="1920">
+  <div id="world">
+    <div class="layer" id="floorL"></div>
+    <div class="layer" id="lapL"></div>
+    <div id="hold">
+      <div class="layer" id="palms"></div>
+      <div id="lapPhone"><div id="bezel"></div><div id="screen">
+        <img id="sJob" src="assets/imane-job.png" alt="" />
+        <img id="sDesign" src="assets/imane-design.png" alt="" />
+        <img id="sDone" src="assets/imane-done.png" alt="" />
+        <div class="press" id="p1" style="left:246px;top:1562px;width:502px;height:102px"></div>
+        <div class="press" id="p2" style="left:32px;top:1562px;width:716px;height:102px"></div>
+      </div></div>
+      <div class="layer" id="thumbs"></div>
+    </div>
+    <div class="layer" id="tableL"></div>
+    <div class="layer" id="itemsA"></div>
+    <div class="layer" id="itemsB"></div>
+    <div class="layer" id="armsA"></div>
+    <div class="layer" id="armsB"></div>
+    <div class="layer" id="talk" data-layout-allow-overflow></div>
+  </div>
+  <div class="layer" id="open"></div>
+  <div class="layer" id="hud" data-layout-allow-overflow></div>
+  <div class="layer" id="trayL"></div>
+  <div class="layer" id="sweepL"></div>
+  <div class="layer" id="last"></div>
+  <img id="grain" src="assets/grain.png" alt="" data-layout-ignore />
+
+  <audio id="m1" src="assets/pizzicato-comic.wav" data-start="0" data-duration="14.7" data-volume="0.55" data-track-index="10"></audio>
+  <audio id="m2" src="assets/chaabi-darbuka.wav" data-start="19.6" data-duration="7.4" data-media-start="8.17" data-volume="0.62" data-fade-out="0.6" data-track-index="10"></audio>
+  <audio id="fx-pour" src="assets/liquid-pour.mp3" data-start="0.15" data-duration="1.7" data-volume="0.16" data-fade-out="0.3" data-track-index="11"></audio>
+  <audio id="fx-c1" src="assets/clink.wav" data-start="0.36" data-duration="0.9" data-volume="0.5" data-track-index="12"></audio>
+  <audio id="fx-c2" src="assets/clink.wav" data-start="1.0" data-duration="0.8" data-volume="0.36" data-playback-rate="1.18" data-track-index="13"></audio>
+  <audio id="fx-c3" src="assets/clink.wav" data-start="1.66" data-duration="0.9" data-volume="0.45" data-playback-rate="0.9" data-track-index="12"></audio>
+  <audio id="fx-c4" src="assets/clink.wav" data-start="2.95" data-duration="0.8" data-volume="0.32" data-playback-rate="1.1" data-track-index="13"></audio>
+  <audio id="fx-pop1" src="assets/pop.mp3" data-start="5.72" data-duration="0.6" data-volume="0.55" data-playback-rate="0.85" data-track-index="14"></audio>
+  <audio id="fx-k1" src="assets/click-soft.mp3" data-start="9.9" data-duration="0.36" data-volume="0.9" data-track-index="14"></audio>
+  <audio id="fx-k2" src="assets/click-soft.mp3" data-start="12.0" data-duration="0.36" data-volume="0.9" data-playback-rate="1.06" data-track-index="14"></audio>
+  <audio id="fx-slap" src="assets/paper-slap.wav" data-start="12.55" data-duration="0.45" data-volume="0.8" data-track-index="14"></audio>
+  <audio id="fx-c5" src="assets/clink.wav" data-start="13.45" data-duration="0.8" data-volume="0.4" data-playback-rate="1.12" data-track-index="12"></audio>
+  <audio id="fx-c6" src="assets/clink.wav" data-start="14.1" data-duration="0.6" data-volume="0.45" data-track-index="13"></audio>
+  <audio id="fx-v1" src="assets/vibrate.wav" data-start="14.7" data-duration="1.5" data-volume="0.9" data-track-index="15"></audio>
+  <audio id="fx-v2" src="assets/vibrate.wav" data-start="16.23" data-duration="1.22" data-volume="0.6" data-playback-rate="0.97" data-track-index="15"></audio>
+  <audio id="fx-drop" src="assets/clink.wav" data-start="16.6" data-duration="1.0" data-volume="0.95" data-playback-rate="0.94" data-track-index="12"></audio>
+  <audio id="fx-tray" src="assets/heavy-clack.mp3" data-start="22.5" data-duration="0.9" data-volume="0.55" data-track-index="14"></audio>
+  <audio id="fx-l0" src="assets/paper-slap.wav" data-start="22.74" data-duration="0.13" data-volume="0.4" data-playback-rate="1.3" data-track-index="16"></audio>
+  <audio id="fx-l1" src="assets/paper-slap.wav" data-start="22.87" data-duration="0.2" data-volume="0.34" data-playback-rate="1.45" data-track-index="17"></audio>
+  <audio id="fx-l2" src="assets/paper-slap.wav" data-start="23.12" data-duration="0.2" data-volume="0.4" data-playback-rate="1.2" data-track-index="16"></audio>
+  <audio id="fx-l3" src="assets/paper-slap.wav" data-start="23.2" data-duration="0.2" data-volume="0.34" data-playback-rate="1.5" data-track-index="17"></audio>
+  <audio id="fx-l4" src="assets/paper-slap.wav" data-start="23.42" data-duration="0.42" data-volume="0.6" data-playback-rate="1.0" data-track-index="16"></audio>
+  <audio id="fx-pop2" src="assets/pop.mp3" data-start="24.98" data-duration="0.6" data-volume="0.6" data-track-index="14"></audio>
+</div>
+
+<script>
+(function () {
+  const A = window.ART, $ = (id) => document.getElementById(id);
+  const svg = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">${inner}</svg>`;
+  const obj = (id, x, y, r, s, cls = "sh", k = 1) => `<g class="${cls}" id="${id}-s"><g id="${id}">${A.at(x, y, r, s, k)}</g></g>`;
+
+  /* ================= build the pictures ================= */
+  $("floorL").innerHTML = svg(A.floor());
+  $("lapL").innerHTML = svg(A.lap());
+  $("tableL").innerHTML = svg(A.table());
+  const DISH = [540, 980];
+  $("itemsA").innerHTML = svg(
+    `<g id="dishA">${A.at(DISH[0], DISH[1], 0, A.dish("veg"))}</g>` +
+    obj("glassA1", 962, 318, 0, A.glass(true), "hop") + `<path id="pour" d="M922 246 L958 300" stroke="#D98A35" stroke-width="13" stroke-linecap="round" fill="none"/>` +
+    obj("potA", 766, 216, 22, A.teapot, "hop", 1.05) + obj("glassA2", 812, 1530, 40, A.glass(true), "hop", 1.05) + obj("glassA3", 420, 1552, -60, A.glass(false), "hop") +
+    obj("jugA", 984, 1624, -38, A.jug, "hop") + obj("breadA", 166, 1592, 0, A.bread(), "hop") + obj("oliveA", 96, 640, 0, A.olives(), "hop") + obj("pieceA", 330, 1712, 20, A.breadPiece, "hop"));
+  $("itemsB").innerHTML = svg(
+    `<g id="dishB">${A.at(DISH[0], DISH[1], 14, A.dish("tfaya"))}</g>` +
+    obj("jugB", 800, 226, 24, A.jug, "hop") + obj("oliveB", 968, 372, 0, A.olives(), "hop") + obj("potB", 300, 236, 168, A.teapot, "hop", 1.05) +
+    obj("breadB", 150, 1560, 70, A.bread(), "hop") + obj("glassB1", 620, 1536, 70, A.glass(true), "hop", 1.05) + obj("glassB2", 1016, 1532, 10, A.glass(true), "hop", 1.05) + obj("pieceB", 372, 1690, -40, A.breadPiece, "hop") +
+    `<g class="sh"><g id="call">${A.at(700, 1318, -4, A.callPhone() + `<text x="134" y="112" text-anchor="middle" font-family="Inter" font-weight="700" font-size="31" letter-spacing="-0.6" fill="#FFF6E3">05 22 •• •• ••</text><text x="134" y="158" text-anchor="middle" font-family="Inter" font-weight="600" font-size="29" fill="#BFD39A">Casablanca</text><rect id="asleep" x="12" y="12" width="244" height="464" rx="23" fill="#241F1D"/>`)}</g></g>`);
+
+  /* six people round the table; r = where the hand points, 0 = up the frame */
+  const purple = { kind: "djellaba", c: "#8A63CF", d: "#6F49B6", trim: "#E9C75F", W: 170 };
+  const PEOPLE = [
+    { n: "pere", k: 1.18, eat: [70, 900, 84], point: [138, 1042, 146], A: [{ skin: "a" }, { kind: "djellaba", c: "#E3CFA6", d: "#C3AA7A", trim: "#7A4A22", W: 200 }], B: [{ skin: "a" }, { kind: "knit", c: "#5F6B3A", d: "#464F29", trim: "#C9B45E" }] },
+    { n: "kid", k: 0.9, eat: [196, 512, 143], point: [316, 884, 163], A: [{ skin: "d" }, { kind: "knit", c: "#D8382F", d: "#A8241F", trim: "#FFF6E3" }], B: [{ skin: "d" }, { kind: "knit", c: "#F0B63F", d: "#CC8F1D", trim: "#27344F" }] },
+    { n: "oncle", k: 1.12, eat: [560, 404, 184], point: [534, 826, 179], A: [{ skin: "c" }, { kind: "suit", c: "#2B3A5C", d: "#1D2842", trim: "#E3B24A", watch: 1 }], B: [{ skin: "c" }, { kind: "djellaba", c: "#4D86B0", d: "#366789", trim: "#FFF6E3" }] },
+    { n: "tante", k: 1.05, eat: [908, 548, -138], point: [756, 868, -165], A: [{ skin: "e", nail: "#C8375A", ring: 1 }, { kind: "satin", c: "#2E8B6A", d: "#1F6C51", trim: "#E9C75F" }], B: [{ skin: "e", nail: "#C8375A", ring: 1 }, { kind: "satin", c: "#D9622B", d: "#AE4718", trim: "#F6DB92" }] },
+    { n: "mamie", k: 1.12, eat: [1020, 968, -82], point: [946, 1046, -146], A: [{ skin: "b", henna: 1 }, { kind: "flower", c: "#FBE9DD", d: "#EBCDBB", trim: "#D4537A", bangles: 1, W: 190 }], B: [{ skin: "b", henna: 1 }, { kind: "flower", c: "#BFE0D2", d: "#9CC7B6", trim: "#FFF6E3", bangles: 1, W: 190, seed: 8 }] },
+    { n: "imane", k: 1.12, eat: [610, 1668, -4], point: [610, 1752, -4], A: [{ skin: "b" }, purple], B: [{ skin: "b" }, purple] },
+  ];
+  const rest = (id, x, y, r, skin, sl, k = 1, extra = {}, mirror = 1) => `<g class="sh"><g id="${id}"><g transform="translate(${x} ${y}) rotate(${r}) scale(${k * mirror} ${k})">${A.flatHand({ skin, spread: 0, ...extra })}${A.sleeve(sl)}</g></g></g>`;
+  const armSvg = (set) => PEOPLE.map((p) => `<g class="sh" id="${p.n}${set}-s"><g id="${p.n}${set}"><g transform="scale(${p.k})"><g id="${p.n}${set}-h">${A.hand(p[set][0])}</g>${A.sleeve(p[set][1])}</g></g></g>`).join("");
+  const imL = (id) => rest(id, 292, 1868, 12, "b", purple, 1.02, {}, -1);
+  $("armsA").innerHTML = svg(rest("potHand", 560, 60, 158, "c", PEOPLE[2].A[1], 1.02, {}, -1) + rest("mL", 1064, 1268, -72, "b", PEOPLE[4].A[1], 1, { henna: 1 }, -1) + rest("pL", 6, 1196, 84, "a", PEOPLE[0].A[1], 1.02, {}, -1) + imL("iLA") + armSvg("A"));
+  $("armsB").innerHTML = svg(rest("mLB", 1064, 1238, -74, "b", PEOPLE[4].B[1], 1, { henna: 1 }, -1) + rest("pLB", 2, 1222, 80, "a", PEOPLE[0].B[1], 1.02, {}, -1) + imL("iLB") + armSvg("B") +
+    `<g class="sh"><g id="take"><g transform="scale(1.25)">${A.flatHand({ skin: "b", spread: 0 })}${A.sleeve(purple)}</g></g></g>`);
+
+  /* hands thrown up for the youyou */
+  const UP = [[60, 760, 62, 0, 1.35], [196, 330, 132, 1, 1.05], [470, 230, 172, 2, 1.25], [850, 280, -150, 3, 1.2], [1030, 700, -66, 4, 1.35], [30, 1330, 74, 0, 1.3], [1056, 1290, -70, 4, 1.3], [330, 1640, 14, 5, 1.35], [760, 1640, -12, 5, 1.35]];
+  $("open").innerHTML = svg(UP.map((u, i) => { const p = PEOPLE[u[3]]; return `<g class="big"><g id="up${i}"><g transform="scale(${i % 2 ? -u[4] : u[4]} ${u[4]})">${A.flatHand({ ...p.B[0], spread: 1, palm: 1 })}${A.sleeve(p.B[1])}</g></g></g>`; }).join(""));
+
+  /* the phone in her lap */
+  $("palms").innerHTML = svg(`<g id="palmsG">${A.at(1050, 2930, 0, A.bigPalm(1))}${A.at(30, 2930, 0, A.bigPalm(-1))}</g>`);
+  $("thumbs").innerHTML = svg(`<g class="big"><g id="thR">${A.bigThumb(1)}</g></g><g class="big"><g id="thL">${A.bigThumb(-1)}</g></g>`);
+
+  /* bubbles and strips */
+  function slip(parent, id, x, y, w, h, shape, text, size, color = "#1E1A18", extra = "") {
+    $(parent).insertAdjacentHTML("beforeend", `<div class="slip" id="${id}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><svg viewBox="0 0 ${w} ${h}"><g class="sh">${shape}</g></svg><div class="t" id="${id}-t" data-layout-allow-overlap data-layout-allow-occlusion ${extra} style="font-size:${size}px;color:${color}">${text}</div></div>`);
+  }
+  const bub = (parent, id, x, y, w, h, tail, seed, text, size, extra) => slip(parent, id, x, y, w, h, A.bubble(w, h, tail, seed), text, size, undefined, extra);
+  const FIRST = [70, 338, 690, 196, [120, 110, -110, 236, 46], 11];
+  bub("talk", "b1", ...FIRST, "W l’khdma?", 112);
+  bub("talk", "b2", 236, 610, 730, 180, [620, 90, 900, 190, 44], 23, "Mazal ma l9iti?", 92);
+  bub("talk", "b3", 70, 180, 760, 286, [470, 60, 560, -240, 52], 37, "Weld 3emmek<br>khdam f Casa", 100);
+  bub("talk", "b4", 66, 640, 600, 190, [110, 120, -120, 250, 46], 52, "Sifti l CV?", 104);
+  bub("talk", "b5", 64, 470, 896, 270, [800, 60, 960, -640, 58], 64, "W l’khdma?", 152);
+  bub("talk", "b6", ...FIRST, "W l’khdma?", 112);
+  slip("hud", "cap1", 64, 184, 640, 116, A.strip(640, 116, 4), "Nhar jem3a, 13:30", 66);
+  slip("hud", "cap2", 64, 206, 540, 112, A.strip(540, 112, 9), "men te7t tabla", 68);
+  bub("hud", "k1", 520, -62, 560, 200, [420, 60, 470, -160, 44], 71, "W l’khdma?", 92, 'data-layout-bleed="true"');
+  bub("hud", "k2", 40, -52, 600, 210, [180, 60, 120, -160, 44], 72, "W l’khdma?", 100, 'data-layout-bleed="true"');
+  bub("hud", "k3", 390, -34, 690, 236, [420, 60, 470, -160, 44], 73, "W l’khdma?", 116, 'data-layout-bleed="true"');
+  slip("hud", "week", -60, 600, 1200, 470, A.strip(1200, 470, 14), "Jem3a<br>li men be3d", 164);
+  bub("hud", "skt", 64, 420, 896, 420, [780, 260, 1180, 420, 90], 84, "SKTOOO!", 182);
+  bub("hud", "oui", 236, 1128, 660, 214, [330, 160, 390, 800, 58], 95, "Oui… lundi à 10h.<br>Merci.", 66);
+  const YC = ["#FFF6E3", "#F7A13D", "#FFF6E3", "#CFE39A", "#FFD25E"];
+  const YP = [[44, 190, -5], [-560, 440, 4], [-90, 680, -3], [-500, 930, 5], [-250, 1170, -4]];
+  YP.forEach((p, i) => $("hud").insertAdjacentHTML("beforeend", `<div class="you" id="you${i}" data-layout-allow-overlap data-layout-allow-occlusion data-layout-allow-overflow style="left:${p[0]}px;top:${p[1]}px;color:${YC[i]}">${"<span>Y</span><span>O</span><span>U</span>".repeat(3)}</div>`));
+
+  /* end card on the tray */
+  $("trayL").innerHTML = `<div class="layer" id="trayG"><svg viewBox="0 0 1080 1920"><g class="hop" id="traySh">${A.at(512, 890, 0, A.tray(494) + `<g class="sh">${A.at(292, 282, 20, A.glass(true), 0.98)}</g><g class="sh">${A.at(-262, 318, -50, A.glass(true), 0.92)}</g>`)}</g></svg>
+    <div id="endText" style="left:-28px">
+      <svg id="logo" viewBox="0 -1.34 516.26 102.89" role="img" aria-label="Zeta CV" fill="#1E1A18" style="position:absolute;left:186px;top:694px;width:708px;height:141.1px;overflow:visible"><g class="hop" id="lg0-s"><path id="lg0" d="M7 0h74a7 7 0 0 1 0 14h-74a7 7 0 0 1 0-14z"/></g><g class="hop" id="lg1-s"><path id="lg1" d="M54 21.5h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14z"/></g><g class="hop" id="lg2-s"><path id="lg2" d="M32.5 43h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14z"/></g><g class="hop" id="lg3-s"><path id="lg3" d="M11 64.5h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14z"/></g><g class="hop" id="lg4-s"><path id="lg4" d="M7 86h74a7 7 0 0 1 0 14h-74a7 7 0 0 1 0-14z"/></g><g class="hop" id="lg5-s"><path id="lg5" d="M133.44 101.54Q122.1 101.54 113.95 96.78Q105.79 92.01 101.4 83.36Q97 74.7 97 62.95Q97 51.34 101.33 42.62Q105.66 33.89 113.61 28.96Q121.56 24.03 132.3 24.03Q139.15 24.03 145.36 26.24Q151.56 28.46 156.36 33.09Q161.16 37.72 163.88 44.87Q166.6 52.01 166.6 61.88V67.38H105.26V55.5H157.94L149.75 58.99Q149.75 52.68 147.81 47.89Q145.86 43.09 142 40.4Q138.14 37.72 132.37 37.72Q126.6 37.72 122.57 40.44Q118.54 43.15 116.43 47.68Q114.32 52.21 114.32 57.79V65.97Q114.32 73.09 116.73 77.99Q119.15 82.89 123.51 85.37Q127.87 87.85 133.64 87.85Q137.47 87.85 140.59 86.74Q143.71 85.64 145.99 83.46Q148.28 81.28 149.42 78.12L165.46 81.41Q163.64 87.45 159.28 91.98Q154.92 96.51 148.38 99.03Q141.83 101.54 133.44 101.54ZM212.91 24.97V38.66H170.29V24.97ZM180.96 7.11H198.41V78.86Q198.41 82.95 200.15 84.87Q201.9 86.78 205.86 86.78Q207.07 86.78 209.05 86.48Q211.03 86.17 212.23 85.91L214.99 99.4Q212.1 100.27 209.08 100.64Q206.06 101.01 203.31 101.01Q192.5 101.01 186.73 95.64Q180.96 90.27 180.96 80.34ZM244.99 101.54Q237.87 101.54 232.17 98.96Q226.46 96.38 223.17 91.34Q219.89 86.31 219.89 78.93Q219.89 72.55 222.27 68.39Q224.65 64.23 228.71 61.74Q232.77 59.26 237.87 57.99Q242.97 56.71 248.48 56.17Q254.99 55.44 259.08 54.9Q263.17 54.36 265.09 53.15Q267 51.95 267 49.4V49.06Q267 45.37 265.52 42.79Q264.05 40.2 261.13 38.83Q258.21 37.45 253.91 37.45Q249.55 37.45 246.36 38.79Q243.17 40.13 241.16 42.28Q239.15 44.43 238.21 46.91L222.03 43.62Q224.25 36.98 228.88 32.65Q233.51 28.32 239.92 26.17Q246.33 24.03 253.85 24.03Q259.15 24.03 264.55 25.27Q269.95 26.51 274.45 29.46Q278.95 32.42 281.7 37.38Q284.45 42.35 284.45 49.87V100H267.74V89.66H267.07Q265.39 92.82 262.47 95.54Q259.55 98.26 255.22 99.9Q250.89 101.54 244.99 101.54ZM249.48 88.59Q254.92 88.59 258.85 86.44Q262.77 84.3 264.95 80.77Q267.13 77.25 267.13 73.09V64.23Q266.26 64.9 264.21 65.5Q262.17 66.11 259.65 66.58Q257.13 67.05 254.68 67.38Q252.23 67.72 250.56 67.92Q246.66 68.46 243.51 69.66Q240.36 70.87 238.58 73.05Q236.8 75.23 236.8 78.72Q236.8 81.95 238.44 84.13Q240.09 86.31 242.94 87.45Q245.79 88.59 249.48 88.59ZM374.32 101.34Q361.16 101.34 350.83 95.23Q340.49 89.13 334.52 77.65Q328.54 66.17 328.54 50.07Q328.54 33.89 334.55 22.38Q340.56 10.87 350.93 4.77Q361.3 -1.34 374.32 -1.34Q382.5 -1.34 389.65 0.97Q396.8 3.29 402.4 7.75Q408.01 12.21 411.63 18.66Q415.26 25.1 416.46 33.29H398.41Q397.54 28.79 395.42 25.37Q393.31 21.95 390.15 19.56Q387 17.18 383.04 15.94Q379.08 14.7 374.58 14.7Q366.4 14.7 360.05 18.83Q353.71 22.95 350.12 30.84Q346.53 38.72 346.53 50.07Q346.53 61.54 350.15 69.4Q353.78 77.25 360.12 81.28Q366.46 85.3 374.52 85.3Q379.01 85.3 382.97 84.06Q386.93 82.82 390.12 80.44Q393.31 78.05 395.46 74.6Q397.6 71.14 398.41 66.71H416.53Q415.52 73.89 412.13 80.17Q408.74 86.44 403.24 91.21Q397.74 95.97 390.46 98.66Q383.17 101.34 374.32 101.34ZM458.54 100 422.91 0H442.57L460.29 51.95Q462.77 59.73 465.66 69.9Q468.54 80.07 471.9 92.89H468.14Q471.5 79.87 474.28 69.8Q477.07 59.73 479.48 51.95L496.66 0H516.26L481.23 100Z"/></g></svg>
+      <div style="top:874px;font-size:52px;line-height:1.1;letter-spacing:-0.025em">Un CV adapté à chaque offre</div>
+      <svg viewBox="0 0 520 128" style="position:absolute;left:280px;top:966px;width:520px;height:128px;overflow:visible"><g class="low"><polygon points="20,2 498,0 518,20 520,106 500,127 22,128 1,108 0,22" fill="#0066CC"/></g></svg>
+      <div style="top:1002px;font-size:56px;line-height:1;letter-spacing:-0.02em;color:#fff">Créer mon CV</div>
+      <div style="top:1130px;font-size:50px;line-height:1;letter-spacing:-0.02em">Lien en bio</div>
+    </div></div>`;
+  bub("last", "z", ...FIRST, "W zzwaj?", 128);
+  $("sweepL").innerHTML = svg(`<g class="big"><g id="sweep"><g transform="scale(2.5)">${A.flatHand({ skin: "b", spread: 0 })}${A.sleeve(purple)}</g></g></g>`);
+
+  /* ================= timeline ================= */
+  const tl = gsap.timeline({ paused: true });
+  const show = (s, t) => tl.set(s, { opacity: 1 }, t), hide = (s, t) => tl.set(s, { opacity: 0 }, t);
+  const rad = Math.PI / 180, dir = (r) => [Math.sin(r * rad), -Math.cos(r * rad)];
+  const all = PEOPLE.map((p) => p.n);
+  ["A", "B"].forEach((s) => PEOPLE.forEach((p) => {
+    gsap.set("#" + p.n + s, { svgOrigin: "0 0" }); gsap.set(`#${p.n}${s}-h`, { svgOrigin: "0 0" });
+  }));
+  gsap.set("#world", { transformOrigin: "0 0", x: 0, y: 0, scale: 1 });
+  gsap.set("#itemsB, #armsB, #open, #trayL, #sweepL, #hold, #sDesign, #sDone, #p1, #p2, #pour", { opacity: 0 });
+  gsap.set("#b2, #b3, #b4, #b5, #b6, #k1, #k2, #k3, #cap2, #week, #skt, #oui, #z, .you", { opacity: 0 });
+  gsap.set("#sweep, #take, #thR, #thL", { svgOrigin: "0 0" });
+
+  /* eating: dip into the couscous, lift back towards the mouth, again; ends exactly in the dip pose unless stopped */
+  function eat(p, set, t0, t1, phase, beat) {
+    const id = "#" + p.n + set, hid = id + "-h", [x, y, r] = p.eat, d = dir(r), up = [x - d[0] * 150, y - d[1] * 150];
+    const e = (k) => ({ x: x - d[0] * 150 * k, y: y - d[1] * 150 * k, rotation: r + 9 * k });
+    let t = t0, k = phase, to = phase > 0.5 ? 0 : 1;
+    gsap.set(id, set === "A" ? e(k) : {}); if (set === "B") tl.set(id, e(k), t0 - 0.01);
+    if (set === "A") gsap.set(hid, { rotation: 0 });
+    let first = true;
+    while (t < t1 - 0.05) {
+      let len = to ? beat * 0.55 : beat * 0.45; if (first) len *= Math.max(0.35, Math.abs(to - k)); first = false;
+      len = Math.min(len, t1 - t);
+      tl.to(id, { ...e(to), duration: len, ease: to ? "power2.inOut" : "power2.in" }, t);
+      if (!to) tl.to(hid, { rotation: -10, duration: 0.09, ease: "power1.out" }, t + len).to(hid, { rotation: 0, duration: 0.14, ease: "power2.inOut" }, t + len + 0.09);
+      t += len + (to ? 0.05 : 0.1); to = 1 - to;
+    }
+  }
+  const point = (p, set, t, dur = 0.24) => {
+    tl.to(`#${p.n}${set}`, { x: p.point[0], y: p.point[1], rotation: p.point[2], duration: dur, ease: "back.out(1.7)", overwrite: false }, t);
+  };
+  const P = Object.fromEntries(PEOPLE.map((p) => [p.n, p]));
+
+  /* 1. the table, 0-2.3 */
+  const Q = { mamie: 2.42, tante: 3.56, kid: 3.68, pere: 4.72, oncle: 5.77 };
+  eat(P.pere, "A", 0, 4.5, 0.75, 1.3); eat(P.kid, "A", 0, 3.45, 0.15, 0.86); eat(P.oncle, "A", 0, 5.6, 0.3, 1.5); eat(P.tante, "A", 0, 3.35, 0.9, 1.22); eat(P.mamie, "A", 0, 2.3, 0.45, 1.36); eat(P.imane, "A", 0, 2.2, 0.55, 1.1);
+  gsap.set("#cap1", { rotation: -2 }); gsap.set("#b1", { rotation: -3 });
+  tl.set("#pour", { opacity: 1 }, 0).fromTo("#potA", { rotation: 0, svgOrigin: "766 216" }, { rotation: 7, svgOrigin: "766 216", duration: 0.3, ease: "power2.out" }, 0)
+    .set("#pour", { opacity: 0 }, 1.75).to("#potA", { rotation: -4, duration: 0.3, ease: "power2.inOut" }, 1.72)
+    .to("#potHand", { y: -330, duration: 0.45, ease: "power2.in" }, 1.98);
+
+  /* 2. the questions, on the beat; each one shoulders the pile aside */
+  const cue = (id, t, from, rot, dur = 0.3) => tl.set(id, { opacity: 1 }, t - dur * 0.45).fromTo(id, { x: from[0], y: from[1], rotation: rot * 3 }, { x: 0, y: 0, rotation: rot, duration: dur, ease: "back.out(1.5)" }, t - dur * 0.45);
+  const shove = (id, t, x, y, rotation) => tl.to(id, { x, y, rotation, duration: 0.2, ease: "power3.out" }, t);
+  tl.to("#cap1", { x: -760, rotation: -7, duration: 0.2, ease: "power2.in" }, 2.16);
+  cue("#b2", 2.31, [900, 60], 2.5); shove("#b1", 2.31, -26, -22, -5.5);
+  cue("#b3", 3.46, [120, -760], -2); shove("#b1", 3.44, -44, 118, -8); shove("#b2", 3.48, 18, 58, 5);
+  cue("#b4", 4.62, [-900, 80], -4); shove("#b2", 4.62, 74, -36, 7); shove("#b1", 4.64, 20, 74, -4); shove("#b3", 4.66, 22, -14, 0.5);
+  cue("#b5", 5.77, [240, -1000], 3, 0.26); shove("#b4", 5.76, -6, 92, -7); shove("#b2", 5.77, 34, 92, 9); shove("#b3", 5.77, -4, -34, -3); shove("#b1", 5.77, -20, 150, -10);
+  Object.keys(Q).forEach((n) => point(P[n], "A", Q[n]));
+  /* everybody gives one more small jab with the last question, then nothing moves */
+  tl.to("#imaneA", { x: P.imane.point[0], y: P.imane.point[1] + 26, rotation: 3, duration: 0.2, ease: "power3.out" }, 5.88);
+
+  /* 3. her hands slide off the table, the camera follows them down */
+  tl.to("#imaneA", { y: 2560, x: 660, duration: 0.4, ease: "power2.in" }, 6.92).to("#iLA", { y: 720, duration: 0.38, ease: "power2.in" }, 6.94);
+  hide("#imaneA-s, #iLA", 7.34);
+  const LAP = -1510;
+  tl.to("#world", { y: LAP, duration: 0.62, ease: "power3.inOut" }, 7.2);
+  tl.set("#hold", { opacity: 1 }, 7.2).fromTo("#hold", { y: 1500 }, { y: 44, duration: 0.55, ease: "power3.out" }, 7.36);
+  const R0 = { x: 1130, y: 3060, rotation: 0 }, L0 = { x: -40, y: 3060, rotation: 0 };
+  gsap.set("#thR", R0); gsap.set("#thL", L0);
+  tl.set("#cap2", { opacity: 1 }, 7.76).fromTo("#cap2", { x: -720, rotation: -8 }, { x: 0, rotation: -2, duration: 0.24, ease: "power4.out" }, 7.76);
+  tl.to("#world", { x: 540 - 540 * 1.32, y: 772 - 2051 * 1.32, scale: 1.32, duration: 0.36, ease: "power2.inOut" }, 8.2)
+    .to("#world", { x: 0, y: LAP, scale: 1, duration: 0.3, ease: "power2.inOut" }, 9.36);
+  const poke = (id, t, r, out) => { tl.set(id, { opacity: 1 }, t).fromTo(id, { y: -330, rotation: r - 6 }, { y: 0, rotation: r, duration: 0.2, ease: "back.out(1.8)" }, t); if (out) tl.to(id, { y: -340, duration: 0.14, ease: "power2.in" }, out); };
+  poke("#k1", 8.98, 3, 10.3); poke("#k2", 10.55, -4, 11.36); poke("#k3", 11.38, 3); 
+  const tap = (t, rot, press, next, prev, dur = 0.15) => {
+    tl.to("#thR", { rotation: rot, duration: dur, ease: "power2.in" }, t - dur);
+    if (press) tl.set(press, { opacity: 0.35 }, t).set(press, { opacity: 0 }, t + 0.1);
+    tl.to("#hold", { rotation: 0.25, transformOrigin: "540px 2900px", duration: 0.04, ease: "none" }, t).to("#hold", { rotation: 0, duration: 0.08, ease: "power1.out" }, t + 0.04);
+    if (next) tl.set(next, { opacity: 1 }, t + 0.1).set(prev, { opacity: 0 }, t + 0.1);
+    tl.to("#thR", { rotation: 0, duration: 0.18, ease: "power2.out" }, t + 0.12);
+  };
+  tl.to("#thL", { rotation: 7, duration: 0.18, ease: "power2.inOut" }, 9.0).to("#thL", { rotation: 0, duration: 0.18, ease: "power2.inOut" }, 9.2);
+  tap(9.93, -45, "#p1", "#sDesign", "#sJob", 0.2);
+  /* she tips the phone out from under the cloth: the CV */
+  tl.to("#hold", { y: 402, duration: 0.24, ease: "power3.out" }, 10.1);
+  tap(11.08, -46, "#p2", "#sDone", "#sDesign", 0.12);
+  tl.to("#hold", { y: 44, duration: 0.2, ease: "power2.inOut" }, 11.72);
+  tap(12.03, -46, "#p2", null, null, 0.1);
+
+  /* 4. a week later: the strip slaps down and the table has changed under it */
+  tl.set("#week", { opacity: 1 }, 12.46).fromTo("#week", { scale: 1.9, rotation: 7, y: -260 }, { scale: 1, rotation: -3, y: 0, duration: 0.12, ease: "power2.in" }, 12.46)
+    .to("#week", { rotation: -3.6, duration: 0.05 }, 12.58).to("#week", { rotation: -3, duration: 0.06 }, 12.63);
+  const W = 12.567;
+  tl.set("#world", { x: 0, y: 0, scale: 1 }, W);
+  hide("#cap2, #k1, #k2, #k3, #hold, #itemsA, #armsA, #b1, #b2, #b3, #b4, #b5", W); show("#itemsB, #armsB", W);
+  const FZ = 14.7;
+  eat(P.pere, "B", W, FZ, 0.2, 1.2); eat(P.kid, "B", W, FZ, 0.7, 0.8); eat(P.oncle, "B", W, FZ, 0.6, 1.4); eat(P.tante, "B", W, FZ, 0.1, 1.1); eat(P.mamie, "B", W, FZ, 0.5, 1.3); eat(P.imane, "B", W, FZ, 0.4, 1.0);
+  tl.to("#week", { x: 1300, y: -120, rotation: 6, duration: 0.24, ease: "power3.in" }, 13.92);
+
+  /* 5. W l’khd... */
+  tl.set("#b6", { opacity: 1 }, 14.1).fromTo("#b6", { x: -900, y: 40, rotation: -9 }, { x: 0, y: 0, rotation: -3, duration: 0.26, ease: "back.out(1.5)" }, 14.1);
+  /* the words are cut out as they are said; the bubble is already as wide as the whole question */
+  $("b6-t").innerHTML = `<span id="half">W l’khd</span>`; $("b6-t").style.justifyContent = "flex-start"; $("b6-t").style.paddingLeft = "44px";
+  tl.fromTo("#half", { clipPath: "inset(-20% 100% -20% 0%)" }, { clipPath: "inset(-20% 0% -20% 0%)", duration: 0.34, ease: "steps(6)" }, 14.3);
+  /* buzz: it shivers and walks left between the glasses */
+  const buzz = (t, n, x0, x1) => { for (let i = 0; i < n; i++) tl.to("#call", { x: x0 + ((x1 - x0) * (i + 1)) / n, y: i % 2 ? 3 : -3, rotation: i % 2 ? 1.1 : -1.1, svgOrigin: "835 1560", duration: 1 / 30, ease: "none" }, t + i / 30); };
+  gsap.set("#call", { x: 62, y: 0, rotation: 0, svgOrigin: "835 1560" });
+  buzz(14.7, 16, 62, 34); buzz(15.45, 15, 34, 6); buzz(16.23, 16, 6, -14); buzz(17.0, 12, -14, -24);
+  const nudge = (id, t, x, o, r) => tl.to(id, { x, rotation: r, svgOrigin: o, duration: 0.45, ease: "none" }, t);
+  nudge("#glassB1", 15.45, -13, "620 1536", -9); nudge("#glassB1", 16.23, -34, "620 1536", -20);
+  const cam = (t, cx, cy, sx, sy, s) => tl.set("#world", { x: sx - cx * s, y: sy - cy * s, scale: s }, t);
+  tl.set("#asleep", { opacity: 0 }, 14.7);
+  cam(14.7, 846, 1500, 512, 820, 2.42); cam(16.2, 0, 0, 0, 0, 1);
+  /* one spoon falls */
+  tl.to("#oncleB-h .spoon", { x: -34, y: -150, rotation: 58, scale: 0.94, svgOrigin: "-20 -200", duration: 0.2, ease: "power2.in" }, 16.4)
+    .to("#oncleB-h .spoon", { rotation: 64, duration: 0.05 }, 16.6).to("#oncleB-h .spoon", { rotation: 61, duration: 0.07 }, 16.65);
+  /* SKTOOO! */
+  tl.set("#skt", { opacity: 1 }, 16.93).fromTo("#skt", { x: 760, y: 200, scale: 0.35, rotation: 16 }, { x: 0, y: 0, scale: 1, rotation: -4, duration: 0.2, ease: "back.out(1.6)" }, 16.93);
+  tl.to("#b6", { x: -960, rotation: -14, duration: 0.18, ease: "power2.in" }, 16.97);
+  tl.to("#imaneB", { y: 2700, duration: 0.2, ease: "power2.in" }, 17.02);
+  gsap.set("#take", { x: 850, y: 2500, rotation: -8 });
+  tl.to("#take", { x: 826, y: 1790, duration: 0.24, ease: "power3.out" }, 17.2)
+    .to("#take", { y: 2700, duration: 0.3, ease: "power2.in" }, 17.55).to("#call", { y: 930, rotation: 0, duration: 0.3, ease: "power2.in" }, 17.55);
+  tl.to("#skt", { x: 1200, rotation: 8, duration: 0.18, ease: "power3.in" }, 17.8);
+  tl.set("#oui", { opacity: 1 }, 17.93).fromTo("#oui", { y: 760, scale: 0.8, rotation: 0 }, { y: 0, scale: 1, rotation: 1.5, duration: 0.3, ease: "power3.out" }, 17.93);
+
+  /* 6. YOUYOUYOUYOUYOU */
+  const Y = 19.6, E = 60 / 125 / 2;
+  hide("#oui", Y); hide("#armsB", Y); show("#open", Y);
+  UP.forEach((u, i) => {
+    const d = dir(u[2]), id = "#up" + i; gsap.set(id, { svgOrigin: "0 0", x: u[0] - d[0] * 560, y: u[1] - d[1] * 560, rotation: u[2] });
+    tl.to(id, { x: u[0], y: u[1], duration: 0.2, ease: "back.out(1.6)" }, Y + (i % 3) * 0.03);
+    for (let k = 0; k < 15; k++) tl.to(id, { rotation: u[2] + (k % 2 ? -7 : 7), x: u[0] + (k % 2 ? 0 : d[0] * 26), y: u[1] + (k % 2 ? 0 : d[1] * 26), duration: E / 2, ease: "sine.inOut" }, Y + 0.24 + (k * E) / 2);
+  });
+  const FROM = [[-1900, -100], [1800, 0], [-1900, 60], [1800, 60], [0, 1200]];
+  YP.forEach((p, i) => {
+    const id = "#you" + i, t = Y + i * E * 0.5;
+    tl.set(id, { opacity: 1 }, t).fromTo(id, { x: FROM[i][0], y: FROM[i][1], rotation: p[2] * 4 }, { x: 0, y: 0, rotation: p[2], duration: 0.22, ease: "back.out(1.4)" }, t);
+    /* the tongue: letters flick against each other, half a beat each */
+    const L = document.querySelectorAll(id + " span");
+    for (let k = 0; k < 6; k++) L.forEach((el, j) => tl.to(el, { y: (k + j) % 2 ? -13 : 9, rotation: (k + j) % 2 ? -3 : 3, duration: E / 2, ease: "power1.inOut" }, Y + 0.72 + (k * E) / 2));
+    L.forEach((el) => tl.to(el, { y: 0, rotation: 0, duration: 0.08 }, Y + 0.72 + 3 * E));
+  });
+  const hop = (id, o, t, h) => tl.to(id, { scale: 1 + h, svgOrigin: o, duration: 0.11, ease: "power2.out" }, t).to(id + "-s", { "--d": 9 + h * 190, duration: 0.11, ease: "power2.out" }, t)
+    .to(id, { scale: 1, duration: 0.11, ease: "power2.in" }, t + 0.11).to(id + "-s", { "--d": 9, duration: 0.11, ease: "power2.in" }, t + 0.11);
+  for (let k = 0; k < 4; k++) { hop("#glassB1", "620 1536", Y + k * 2 * E, 0.22); hop("#glassB2", "1016 1532", Y + 0.06 + k * 2 * E, 0.2); hop("#potB", "300 236", Y + 0.03 + k * 2 * E, 0.1); hop("#oliveB", "968 372", Y + 0.05 + k * 2 * E, 0.14); hop("#pieceB", "372 1690", Y + 0.02 + k * 2 * E, 0.18); }
+
+  /* 7. one arm clears the table */
+  const S = 21.72, V = 2700, X0 = -420, front = 230;
+  UP.forEach((u, i) => { const d = dir(u[2]); tl.to("#up" + i, { x: u[0] - d[0] * 700, y: u[1] - d[1] * 700, duration: 0.2, ease: "power2.in" }, S - 0.08); });
+  show("#sweepL", S); tl.fromTo("#sweep", { x: X0, y: 860, rotation: 9 }, { x: X0 + V * 0.8, y: 820, rotation: 15, duration: 0.8, ease: "none" }, S);
+  const push = (id, left, spin, o) => { const t = S + Math.max(0, (left - X0 - front) / V); tl.to(id, { x: "+=" + V * 0.55, rotation: spin, ...(o ? { svgOrigin: o } : {}), duration: 0.55, ease: "none" }, t); };
+  push("#breadB", 10, 50, "150 1560"); push("#potB", 190, 60, "300 236"); push("#pieceB", 310, 90, "372 1690"); push("#dishB", 90, 26, "540 980"); push("#glassB1", 540, 80, "620 1536"); push("#jugB", 640, 60, "800 226"); push("#oliveB", 890, 40, "968 372"); push("#glassB2", 950, 60, "1016 1532");
+  YP.forEach((p, i) => tl.to("#you" + i, { x: "+=" + V * 0.8, rotation: 8 + i * 2, duration: 0.8, ease: "none" }, S + Math.max(0, (p[0] - X0 - front) / V)));
+  /* the tray comes down flat and stops dead */
+  const TL = 22.53;
+  show("#trayL", TL - 0.3); hide("#sweepL, #open", TL);
+  tl.fromTo("#trayG", { y: -1500, scale: 1.45, transformOrigin: "512px 890px" }, { y: 0, scale: 1, duration: 0.3, ease: "power2.in" }, TL - 0.3)
+    .fromTo("#traySh", { "--d": 70 }, { "--d": 13, duration: 0.3, ease: "power2.in" }, TL - 0.3)
+    .fromTo("#trayG", { rotation: 0 }, { rotation: 1.2, duration: 0.05, ease: "power1.out" }, TL).to("#trayG", { rotation: 0, duration: 0.09, ease: "power2.inOut" }, TL + 0.05);
+  /* the logo: five strips laid down by hand, a little unevenly, then the letters in one piece */
+  [[22.74, -9, 44, 7], [22.87, 6, 66, 28], [22.96, -5, 44, 50], [23.12, 8, 22, 71], [23.2, -6, 44, 93], [23.42, -3, 306, 50]].forEach((q, i) => {
+    const id = "#lg" + i, big = i === 5, o = q[2] + " " + q[3];
+    gsap.set(id, { opacity: 0, svgOrigin: o }); tl.set(id, { opacity: 1 }, q[0] - 0.14)
+      .fromTo(id, { x: big ? 60 : i % 2 ? 26 : -34, y: big ? -90 : -60, rotation: q[1], scale: big ? 1.25 : 1.7 }, { x: 0, y: 0, rotation: 0, scale: 1, duration: 0.14, ease: "power2.in" }, q[0] - 0.14)
+      .fromTo(id + "-s", { "--d": 16 }, { "--d": 0, duration: 0.14, ease: "power2.in" }, q[0] - 0.14);
+  });
+  tl.set("#z", { opacity: 1 }, 24.84).fromTo("#z", { x: -960, y: 40, rotation: -12 }, { x: 0, y: 0, rotation: -3, duration: 0.3, ease: "back.out(1.4)" }, 24.96);
+  tl.set({}, {}, 27);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+})();
+</script>
+</body>
+</html>

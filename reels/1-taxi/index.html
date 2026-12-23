@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<title>Kol mdina</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "DubaiB"; font-weight: 700; src: url("assets/fonts/DUBAI-BOLD.TTF"); }
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("assets/fonts/Inter-SemiBold.ttf"); }
+  @font-face { font-family: "Inter"; font-weight: 700; src: url("assets/fonts/Inter-Bold.ttf"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #b5131a; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Inter", sans-serif; }
+  .scene, .layer { position: absolute; inset: 0; overflow: hidden; }
+  .layer > svg { position: absolute; left: 0; top: 0; }
+  .ar { position: absolute; right: 120px; font-family: "DubaiB"; font-weight: 700; direction: rtl; text-align: right; white-space: nowrap; }
+  .fr { position: absolute; left: 64px; font-weight: 700; white-space: nowrap; letter-spacing: -.02em; }
+  .job { position: absolute; left: 64px; font-weight: 700; line-height: 130px; letter-spacing: -.045em; white-space: nowrap; }
+  svg text { font-family: "Inter", sans-serif; font-weight: 700; }
+  .edge { position: absolute; left: 0; top: 0; width: 16px; height: 1920px; background: #fff3dc; }
+  #grain { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><clipPath id="bodyClip"><path id="bodyClipPath"/></clipPath></defs></svg>
+<div id="root" data-composition-id="main" data-start="0" data-duration="18.6" data-width="1080" data-height="1920">
+
+  <!-- 1. Four cities. Each layer is a complete poster; the next one is uncovered by a hard edge on the beat. -->
+  <div id="s1a" class="scene clip" style="z-index:1" data-start="0" data-duration="1.7" data-track-index="0"><div class="layer s1" data-city="casa"></div></div>
+  <div id="s1b" class="scene clip" style="z-index:2" data-start="1.2" data-duration="1.7" data-track-index="1"><div class="layer s1" data-city="rabat"></div></div>
+  <div id="s1c" class="scene clip" style="z-index:3" data-start="2.4" data-duration="1.7" data-track-index="2"><div class="layer s1" data-city="marrakech"></div></div>
+  <div id="s1d" class="scene clip" style="z-index:4" data-start="3.6" data-duration="1.7" data-track-index="3"><div class="layer s1" data-city="tanger"></div></div>
+
+  <!-- 2. Brakes, back in Casablanca -->
+  <div id="s2" class="scene clip" style="z-index:5" data-start="4.8" data-duration="2.4" data-track-index="4"><div class="layer s2" data-city="casa"></div></div>
+
+  <!-- 3. The phone on the dashboard -->
+  <div id="s3" class="scene clip" style="z-index:6" data-start="7.2" data-duration="2.4" data-track-index="0"><div class="layer" id="dash"></div></div>
+
+  <!-- 4. Off again: a CV per city -->
+  <div id="s4a" class="scene clip" style="z-index:1" data-start="9.6" data-duration="1.2" data-track-index="1"><div class="layer s4" data-city="casa"></div></div>
+  <div id="s4b" class="scene clip" style="z-index:2" data-start="10.32" data-duration="1.44" data-track-index="2"><div class="layer s4" data-city="rabat"></div></div>
+  <div id="s4c" class="scene clip" style="z-index:3" data-start="11.28" data-duration="1.44" data-track-index="3"><div class="layer s4" data-city="marrakech"></div></div>
+  <div id="s4d" class="scene clip" style="z-index:4" data-start="12.24" data-duration="1.2" data-track-index="4"><div class="layer s4" data-city="tanger"></div></div>
+
+  <!-- 5. The driver's question -->
+  <div id="s5" class="scene clip" style="z-index:7" data-start="13.44" data-duration="5.16" data-track-index="0"><div class="layer s5" data-city="casa"></div></div>
+
+  <div id="edges" class="scene clip" style="z-index:8" data-start="0" data-duration="13.44" data-track-index="5" data-layout-ignore></div>
+  <div id="paper" class="scene clip" style="z-index:9" data-start="0" data-duration="18.6" data-track-index="6" data-layout-ignore><img id="grain" src="assets/grain.png" alt="" /></div>
+
+  <audio id="bgm" src="assets/bgm/chaabi-darbuka.wav" data-start="0" data-duration="18.6" data-media-start="8.185" data-volume="0.55" data-fade-out="0.6" data-track-index="10"></audio>
+  <audio id="sfx-page" src="assets/sfx/page-turn.mp3" data-start="5.5" data-duration="0.8" data-media-start="0.2" data-volume="0.85" data-track-index="11"></audio>
+  <audio id="sfx-click" src="assets/sfx/click-soft.mp3" data-start="9.14" data-duration="0.36" data-volume="0.8" data-track-index="11"></audio>
+  <audio id="sfx-engine" src="assets/sfx/engine-rev.mp3" data-start="9.6" data-duration="2.6" data-volume="0.5" data-fade-out="0.9" data-track-index="11"></audio>
+  <audio id="sfx-horn" src="assets/sfx/car-horn-long.mp3" data-start="13.84" data-duration="0.34" data-media-start="1.35" data-volume="0.7" data-fade-in="0.02" data-fade-out="0.08" data-track-index="12"></audio>
+  <audio id="sfx-flip" src="assets/sfx/heavy-clack.mp3" data-start="15.040" data-duration="0.2" data-volume="0.55" data-playback-rate="0.9" data-track-index="11"></audio>
+  <audio id="sfx-bar0" src="assets/sfx/heavy-clack.mp3" data-start="15.153" data-duration="0.22" data-volume="0.6" data-playback-rate="1.25" data-track-index="12"></audio>
+  <audio id="sfx-bar1" src="assets/sfx/heavy-clack.mp3" data-start="15.393" data-duration="0.22" data-volume="0.6" data-playback-rate="1.4" data-track-index="11"></audio>
+  <audio id="sfx-bar2" src="assets/sfx/heavy-clack.mp3" data-start="15.633" data-duration="0.22" data-volume="0.6" data-playback-rate="1.32" data-track-index="12"></audio>
+  <audio id="sfx-bar3" src="assets/sfx/heavy-clack.mp3" data-start="15.873" data-duration="0.22" data-volume="0.6" data-playback-rate="1.48" data-track-index="11"></audio>
+  <audio id="sfx-bar4" src="assets/sfx/heavy-clack.mp3" data-start="16.113" data-duration="0.22" data-volume="0.6" data-playback-rate="1.2" data-track-index="12"></audio>
+  <audio id="sfx-clack" src="assets/sfx/heavy-clack.mp3" data-start="16.353" data-duration="0.9" data-volume="0.8" data-playback-rate="1" data-track-index="11"></audio>
+</div>
+
+<script>
+/* ---------- inks: one family per city ---------- */
+const CREAM = "#FFF3DC", INK = "#1B1718", YEL = "#F5C431", SKIN = "#D98F5F";
+const C = {
+  casa:      { name: "Casablanca", sky: "#BE151C", disc: "#D93A34", far: "#9E1017", land: "#7F0B12", deep: "#560509", road: "#DB5D4C", mark: "#F6AE98", taxi: "#DC262B", shade: "#A90F16", light: "#F0574F", type: CREAM },
+  rabat:     { name: "Rabat",      sky: "#1F4FA3", disc: "#3468BF", far: "#1A428C", land: "#133170", deep: "#0B1F4C", road: "#5F8ACB", mark: "#B5CBEC", taxi: "#2D66C6", shade: "#184189", light: "#5B8CDF", type: CREAM },
+  marrakech: { name: "Marrakech",  sky: "#D9A35B", disc: "#EBC081", far: "#C48843", land: "#A2602A", deep: "#71391A", road: "#F0D09A", mark: "#FBE9C8", taxi: "#E6B66C", shade: "#BC8140", light: "#F6D59B", type: INK },
+  tanger:    { name: "Tanger",     sky: "#7CC4DE", disc: "#A4DAEB", far: "#58A9C8", land: "#2F7D9E", deep: "#1B5470", road: "#C3E4EE", mark: "#EDF8FA", taxi: "#8FD0E6", shade: "#569FBE", light: "#BFE6F2", type: INK, band: YEL }
+};
+const JOB = { casa: ["Chargé de clientèle", 101], rabat: ["Assistant administratif", 86], marrakech: ["Réceptionniste", 124], tanger: ["Agent logistique", 116] };
+
+/* ---------- drawing helpers ---------- */
+let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const R = (x, y, w, h, f, rx) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${rx ? ` rx="${rx}"` : ""}/>`;
+const P = (d, f) => `<path d="${d}" fill="${f}"/>`;
+const L = (d, s, w, cap) => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="${cap || "butt"}" stroke-linejoin="round"/>`;
+const O = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const arch = (x, y, w, h, f) => P(`M${x} ${y + h}V${y + w * .55}Q${x} ${y + w * .12} ${x + w / 2} ${y}Q${x + w} ${y + w * .12} ${x + w} ${y + w * .55}V${y + h}Z`, f);
+const merlons = (x, y, w, n, h, f) => { const s = w / n; let d = ""; for (let i = 0; i < n; i++) { const a = x + i * s + s * .08, m = s * .84; d += `M${a} ${y}V${y - h * .5}H${a + m * .22}V${y - h * .78}H${a + m * .36}V${y - h}H${a + m * .64}V${y - h * .78}H${a + m * .78}V${y - h * .5}H${a + m}V${y}Z`; } return P(d, f); };
+const lattice = (x, y, w, h, n, col, sw) => { const s = w / n; let d = ""; for (let r = 0; r * s < h - s * .4; r++) for (let i = 0; i < n; i++) { const a = x + i * s + (r % 2 ? s / 2 : 0); if (a + s > x + w + 1) continue; d += `M${a} ${y + r * s + s}Q${a + s * .1} ${y + r * s + s * .3} ${a + s / 2} ${y + r * s + 2}Q${a + s * .9} ${y + r * s + s * .3} ${a + s} ${y + r * s + s}`; } return L(d, col, sw); };
+const palm = (x, y, h, lean, s, f, trunk) => {
+  const tx = x + lean, ty = y - h; let o = P(`M${x - 8 * s} ${y}Q${x + lean * .2 - 5 * s} ${y - h * .5} ${tx - 4 * s} ${ty}H${tx + 5 * s}Q${x + lean * .3 + 6 * s} ${y - h * .5} ${x + 9 * s} ${y}Z`, trunk);
+  const fr = [[-104, 30], [-96, -14], [-62, -52], [-18, -72], [30, -68], [70, -44], [100, -6], [98, 38], [-62, 62], [58, 66]];
+  fr.forEach(([dx, dy], i) => { const ex = tx + dx * s, ey = ty + dy * s, cx = tx + dx * .5 * s, cy = ty + (dy * .5 - 34) * s; let d = `M${tx} ${ty}Q${cx} ${cy} ${ex} ${ey}Q${cx + dx * .04 * s} ${cy + 20 * s} ${tx} ${ty + 7 * s}Z`;
+    for (let k = 2; k < 8; k++) { const t = k / 8, u = 1 - t, px = 2 * u * t * cx + u * u * tx + t * t * ex, py = 2 * u * t * cy + u * u * ty + t * t * ey, l = (26 - Math.abs(k - 4) * 3) * s; d += `M${px - 4 * s} ${py}L${px + dx * .06 * s} ${py + l}L${px + 5 * s} ${py + 2 * s}Z`; }
+    o += P(d, f); });
+  return o + O(tx - 5 * s, ty + 10 * s, 7 * s, trunk) + O(tx + 8 * s, ty + 9 * s, 6 * s, trunk);
+};
+/* a flat-roofed Moroccan block: roof parapet, uneven windows, dish, water tank */
+const block = (x, top, w, base, f, win, side, o = {}) => {
+  let s = R(x, top, w, base - top, f) + (side ? R(x + w * .8, top, w * .2, base - top, side) : "") + R(x - 4, top - 7, w + 8, 9, side || f);
+  const cols = o.cols || 3, gw = (w * (side ? .78 : 1)) / cols; let k = 0;
+  for (let yy = top + 22; yy < base - 30; yy += o.fl || 46) for (let i = 0; i < cols; i++) { k++; if ((k * 7 + Math.round(x)) % 9 === 0) continue; const hh = (k * 5) % 4 ? 24 : 15; s += o.arch ? arch(x + i * gw + gw * .28, yy, gw * .44, 28, win) : R(x + i * gw + gw * .24, yy, gw * .5, hh, win); }
+  if (o.dish) s += P(`M${x + w * .2} ${top - 34}a18 18 0 0 0 26 22Z`, side || f) + L(`M${x + w * .2 + 12} ${top - 18}V${top - 4}`, side || f, 4);
+  if (o.tank) s += R(x + w * .55, top - 34, 30, 28, side || f, 4);
+  if (o.wash) { s += L(`M${x + 6} ${top - 30}H${x + w * .7}`, side || f, 2.5) + L(`M${x + 6} ${top - 34}V${top}M${x + w * .7} ${top - 34}V${top}`, side || f, 4); [0, 1, 2].forEach(i => s += R(x + 14 + i * w * .19, top - 29, w * .13, 20 - i * 4, win)); }
+  return s;
+};
+
+/* ---------- skylines. World: horizon about y 1090, wheels touch y 1215. ---------- */
+const SKY = {
+  casa(c) {
+    const far = O(720, 690, 128, c.disc) + R(-60, 940, 1240, 170, c.far) + L("M560 968h70M690 990h110M930 962h90M980 1000h80M600 1012h50M870 1030h60", c.disc, 5) + block(-40, 800, 80, 1100, c.far, c.land) + block(330, 780, 70, 1100, c.far, c.land) + block(408, 720, 46, 1100, c.far, c.land) + block(462, 720, 46, 1100, c.far, c.land);
+    const X = 800, W = 122; // Hassan II: tall square shaft, lantern, three balls
+    let m = R(X, 690, W, 420, c.land) + R(X + W - 30, 690, 30, 420, c.deep) + R(X - 6, 684, W + 12, 10, c.deep) + merlons(X - 4, 686, W + 8, 7, 24, c.land);
+    m += R(X + 10, 706, 72, 14, c.mark) + lattice(X + 10, 730, 72, 92, 4, c.disc, 3.4) + R(X + 10, 832, 72, 6, c.disc) + arch(X + 16, 850, 26, 62, c.disc) + arch(X + 50, 850, 26, 62, c.disc) + arch(X + 23, 866, 12, 46, c.deep) + arch(X + 57, 866, 12, 46, c.deep) + lattice(X + 10, 926, 72, 100, 4, c.disc, 3.4);
+    m += R(X + 32, 590, 58, 74, c.land) + R(X + 74, 590, 16, 74, c.deep) + merlons(X + 30, 592, 62, 5, 14, c.land) + arch(X + 42, 610, 22, 44, c.disc) + P(`M${X + 36} 580L${X + 61} 548L${X + 86} 580Z`, c.mark) + L(`M${X + 61} 552V488`, CREAM, 4) + O(X + 61, 536, 9, CREAM) + O(X + 61, 517, 7, CREAM) + O(X + 61, 502, 5, CREAM);
+    // prayer hall by the water
+    let h = R(560, 936, 250, 174, c.land) + P("M548 940L590 898H782L812 940Z", c.deep) + P("M640 898L672 872H716L742 898Z", c.land); for (let i = 0; i < 6; i++) h += arch(574 + i * 39, 962, 24, 70, i % 2 ? c.deep : c.disc);
+    h += R(922, 1000, 190, 110, c.land) + merlons(922, 1002, 190, 10, 16, c.land) + arch(944, 1024, 26, 70, c.deep) + arch(988, 1024, 26, 70, c.deep) + arch(1032, 1024, 26, 70, c.deep);
+    const left = block(-30, 742, 128, 1110, c.land, c.far, c.deep, { dish: 1 }) + block(90, 690, 118, 1110, c.deep, c.far, null, { tank: 1, wash: 1 }) + block(200, 760, 150, 1110, c.land, c.disc, c.deep, { cols: 4, dish: 1 }) + palm(385, 1110, 330, -18, .62, c.deep, c.deep) + block(420, 830, 160, 1110, c.land, c.far, c.deep, { wash: 1, cols: 4 });
+    return { far, mark: h + m, left };
+  },
+  rabat(c) {
+    const far = O(980, 640, 104, c.disc) + P("M-60 1110V930Q120 880 300 905T640 890T1140 920V1110Z", c.far);
+    const X = 742, W = 188, T = 566; // Hassan Tower: wide, square, stopped halfway
+    let m = P(`M${X} 1110V${T + 6}H${X + 26}V${T}H${X + 74}V${T + 9}H${X + 120}V${T + 2}H${X + 168}V${T + 12}H${X + W}V1110Z`, c.land) + R(X + W - 46, T + 14, 46, 540, c.deep) + L(`M${X + 5} ${T + 24}H${X + W - 48}`, c.light, 5);
+    m += R(X + 14, T + 40, 116, 118, c.far) + lattice(X + 18, T + 46, 108, 110, 5, c.light, 4);
+    m += R(X + 14, T + 172, 116, 6, c.light); for (let i = 0; i < 3; i++) m += arch(X + 16 + i * 39, T + 194, 34, 100, c.light) + arch(X + 23 + i * 39, T + 210, 20, 84, c.deep);
+    m += R(X + 14, T + 312, 116, 6, c.light) + arch(X + 26, T + 336, 92, 170, c.far) + arch(X + 42, T + 362, 60, 144, c.light) + arch(X + 52, T + 382, 40, 124, c.deep);
+    m += P(`M${X + 150} ${T + 60}h12v18h-12zM${X + 150} ${T + 170}h12v26h-12zM${X + 150} ${T + 300}h12v26h-12z`, c.land) + P(`M${X + 3} ${T + 330}l9 14l-9 22zM${X + 132} ${T + 8}l8 22l6 -18z`, c.sky);
+    const col = (x, h, w, base, f, lit) => { let s = ""; const n = Math.max(1, Math.round(h / 26)); for (let i = 0; i < n; i++) s += R(x + ((i * 7) % 3) - 1, base - (i + 1) * 26, w, 23.5, f, 2) + R(x + ((i * 7) % 3) - 1, base - (i + 1) * 26, w * .3, 23.5, lit, 2); return s; };
+    const hs = [150, 96, 182, 60, 176, 128, 40, 150, 184, 90, 170, 58, 132, 178, 84, 160, 46]; let back = "", front = "";
+    hs.forEach((h, i) => { back += col(-20 + i * 46, h * .66 + 26, 21, 1040, c.far, c.disc); });
+    [210, 120, 262, 78, 236, 156, 250, 52, 200, 240, 104].forEach((h, i) => { front += col(-6 + i * 71 + (i % 3) * 5, h * 1.25, 36, 1112, c.land, c.light); });
+    const pav = R(108, 850, 200, 200, CREAM) + R(262, 850, 46, 200, c.mark) + R(98, 838, 220, 14, CREAM) + P("M112 838L176 742H236L302 838Z", c.land) + P("M236 742L302 838H268L222 742Z", c.deep) + L("M206 742V700", CREAM, 5) + O(206, 716, 7, CREAM) + [0, 1, 2].map(i => arch(124 + i * 46, 884, 34, 160, c.far)).join("");
+    const right = col(944, 208, 34, 1112, c.land, c.light) + col(1002, 340, 38, 1112, c.land, c.light) + col(1058, 262, 34, 1112, c.land, c.light) + col(694, 312, 34, 1112, c.land, c.light) + col(636, 236, 32, 1112, c.land, c.light) + col(1122, 180, 34, 1112, c.land, c.light);
+    return { far, mark: m + right, left: P("M-60 1110V900Q160 850 420 884T760 940V1110Z", c.far) + `<g transform="translate(0 -150)">${back}</g><g transform="translate(-86 -96)">${pav}</g>` + front };
+  },
+  marrakech(c) {
+    const atlas = "M-60 1100V800L30 742L86 772L170 690L224 736L300 660L372 742L430 700L520 780L600 716L668 770L760 690L840 752L930 670L1010 744L1140 690V1100Z";
+    const far = O(560, 640, 112, c.disc) + P(atlas, c.far) + P("M170 690L224 736L300 660L344 710L322 724L300 706L282 742L258 726L230 768L204 740L186 748L166 716L140 730ZM760 690L806 728L786 744L768 728L744 756L728 718ZM930 670L978 716L958 736L940 712L918 744L898 726L880 742L872 726ZM600 716L636 746L618 758L602 744L580 762L566 746ZM30 742L62 760L44 776L28 764L8 778L-10 768Z", CREAM);
+    const X = 786, W = 124; // Koutoubia: five to one, each floor its own window, lantern with ribbed dome
+    let m = R(X, 640, W, 470, c.land) + R(X + W - 32, 640, 32, 470, c.deep);
+    for (let i = 0; i < 34; i++) { const y = 690 + rnd() * 330, x = X + 4 + rnd() * 74; m += R(x, y, 10 + rnd() * 12, 4, c.far); }
+    m += R(X - 5, 632, W + 10, 9, c.deep) + merlons(X - 4, 634, W + 8, 6, 26, c.land) + R(X + 5, 650, 82, 20, c.mark) + L(`M${X + 9} 660l8 -7l8 7l8 -7l8 7l8 -7l8 7l8 -7l8 7l8 -7l8 7`, c.land, 3);
+    m += arch(X + 14, 690, 64, 76, c.far) + arch(X + 20, 700, 24, 62, c.deep) + arch(X + 48, 700, 24, 62, c.deep);
+    m += arch(X + 24, 790, 44, 84, c.far) + arch(X + 33, 806, 26, 66, c.deep);
+    m += lattice(X + 10, 894, 72, 40, 4, c.disc, 3.4) + arch(X + 14, 948, 28, 72, c.far) + arch(X + 50, 948, 28, 72, c.far) + arch(X + 21, 962, 14, 58, c.deep) + arch(X + 57, 962, 14, 58, c.deep);
+    m += R(X + 34, 552, 56, 60, c.land) + R(X + 74, 552, 16, 60, c.deep) + merlons(X + 32, 554, 60, 4, 12, c.land) + arch(X + 44, 566, 22, 42, c.far) + P(`M${X + 40} 542Q${X + 40} 512 ${X + 62} 506Q${X + 84} 512 ${X + 84} 542Z`, c.land) + L(`M${X + 52} 540Q${X + 53} 520 ${X + 62} 508M${X + 72} 540Q${X + 71} 520 ${X + 62} 508`, c.deep, 3) + L(`M${X + 62} 508V456M${X + 62} 500H${X + 96}V516`, INK, 4) + O(X + 62, 496, 8, INK) + O(X + 62, 480, 6.5, INK) + O(X + 62, 467, 5, INK);
+    const wall = (x, w, t) => { let s = R(x, t, w, 1110 - t, c.land) + merlons(x, t + 1, w, Math.round(w / 30), 20, c.land); for (let r = 0; r < 4; r++) for (let i = 0; i < w / 38; i++) if ((i * 3 + r * 5) % 7) s += R(x + 12 + i * 38 + (r % 2) * 12, t + 28 + r * 34, 7, 7, c.deep); return s; };
+    const right = palm(1000, 1110, 290, 16, .66, c.deep, c.deep) + wall(916, 220, 990) + palm(716, 1110, 226, -10, .58, c.deep, c.deep);
+    const left = palm(112, 1110, 420, -22, .95, c.deep, c.deep) + palm(226, 1110, 330, 16, .72, c.deep, c.deep) + wall(-30, 330, 880) + R(290, 846, 92, 264, c.land) + merlons(286, 848, 100, 4, 24, c.land) + R(360, 846, 22, 264, c.deep) + wall(382, 420, 900) + palm(488, 1110, 390, 20, .85, c.deep, c.deep) + palm(590, 1110, 290, -12, .62, c.deep, c.deep) + arch(410, 930, 74, 180, c.deep);
+    return { far, mark: m + right, left };
+  },
+  tanger(c) {
+    const far = O(560, 700, 96, c.disc) + P("M420 912Q560 872 700 896T960 884L1140 900V960H420Z", c.disc) + R(-60, 932, 1240, 180, c.far) + L("M610 960h70M720 984h110M900 964h90M960 1002h90M640 1010h80M840 1030h70", c.disc, 5) + R(610, 906, 150, 34, c.land) + P("M596 934H782L766 958H612Z", c.deep) + [0, 1, 2, 3].map(i => R(620 + i * 34, 884 - (i % 2) * 14, 30, 24 + (i % 2) * 14, i % 2 ? YEL : CREAM)).join("");
+    // ship-to-shore gantry crane, boom out over the water
+    let m = L("M838 1110L856 640M968 1110L950 640M838 1110H880M968 1110H930", c.deep, 0) + R(832, 640, 22, 470, c.land) + R(956, 640, 22, 470, c.deep) + R(832, 838, 146, 18, c.land) + R(832, 982, 146, 14, c.land) + L("M844 850L966 984M966 850L844 984", c.land, 7);
+    m += R(646, 706, 420, 24, c.land) + R(646, 706, 420, 7, c.light) + L("M660 730L690 752L720 730L750 752L780 730L810 752L840 730", c.land, 5) + L("M660 752H838", c.land, 5) + P("M852 640L900 520H916L960 640H938L908 552L874 640Z", c.land) + L("M904 530L668 704M912 530L1050 704", c.land, 6) + R(984, 660, 84, 46, CREAM) + R(1044, 660, 24, 46, c.mark) + R(996, 672, 16, 16, c.deep) + R(1020, 672, 16, 16, c.deep) + R(722, 732, 46, 32, YEL) + L("M730 764V838M760 764V838", c.deep, 3) + R(704, 838, 82, 40, c.deep) + L("M718 842V874M732 842V874M746 842V874M760 842V874M774 842V874", c.land, 4) + R(832, 612, 146, 12, c.land) + O(908, 516, 7, YEL);
+    m += [[985, 1046, CREAM], [985, 1000, YEL], [1062, 1046, c.deep], [660, 1046, YEL], [742, 1046, c.land]].map(([x, y, f]) => R(x, y, 74, 44, f) + L(`M${x + 14} ${y + 6}V${y + 38}M${x + 28} ${y + 6}V${y + 38}M${x + 42} ${y + 6}V${y + 38}M${x + 56} ${y + 6}V${y + 38}`, "rgba(27,84,112,.35)", 3)).join("") + R(640, 1090, 500, 22, c.deep);
+    // the medina stacked on its hill
+    const hill = P("M-60 1110V690Q60 640 190 676Q330 712 420 800Q530 900 640 1110Z", c.land); let h = "";
+    const hs = [[-30, 668, 96, 1], [58, 640, 84, 0], [150, 662, 92, 1], [236, 706, 80, 0], [310, 752, 86, 1], [-20, 742, 80, 0], [52, 726, 100, 1], [146, 750, 82, 0], [222, 784, 96, 1], [312, 836, 84, 0], [386, 830, 80, 1], [-34, 824, 100, 1], [58, 812, 84, 0], [136, 842, 106, 1], [236, 876, 84, 0], [312, 916, 92, 1], [398, 910, 86, 0], [470, 960, 80, 1], [-20, 910, 90, 0], [64, 900, 90, 1], [150, 936, 90, 0], [236, 966, 90, 1], [330, 1000, 90, 0], [420, 1010, 90, 1]];
+    hs.forEach(([x, y, w, k], i) => { h += R(x, y, w, 124, k ? CREAM : c.mark) + R(x + w - 20, y, 20, 124, k ? c.disc : c.light) + R(x - 3, y - 6, w + 6, 8, k ? c.mark : CREAM); h += i % 3 ? R(x + 14, y + 20, 13, 20, c.land) + R(x + 40, y + 22, 13, 18, c.land) : arch(x + 16, y + 18, 18, 34, c.deep) + R(x + 46, y + 24, 12, 14, c.land); if (i % 5 === 1) h += R(x + 14, y + 20, 15, 20, YEL); if (i % 6 === 2) h += P(`M${x + 20} ${y - 32}a15 15 0 0 0 22 19Z`, c.deep) + L(`M${x + 31} ${y - 20}V${y - 5}`, c.deep, 3); });
+    const min = R(196, 560, 46, 200, CREAM) + R(230, 560, 12, 200, c.disc) + R(191, 552, 56, 10, c.land) + R(206, 520, 26, 34, CREAM) + P("M204 520L219 494L234 520Z", c.land) + arch(206, 584, 16, 36, c.land) + R(196, 640, 46, 8, YEL) + arch(206, 662, 16, 36, c.land);
+    return { far, mark: m, left: hill + min + h };
+  }
+};
+
+/* ---------- the road, in three planes that stream past ---------- */
+function road(c) {
+  let k = R(-80, 1100, 1240, 900, c.road) + R(-80, 1086, 1240, 30, c.deep), kerb = "", marks = "", props = "";
+  for (let i = 0; i < 74; i++) kerb += R(-120 + i * 96, 1086, 93, 22, i % 2 ? CREAM : c.land, 2);
+  for (let i = 0; i < 24; i++) { marks += P(`M${-60 + i * 330} 1446h176l-10 26h-178z`, CREAM); if (i % 3 === 1) marks += P(`M${60 + i * 330} 1160l60 -4l30 9l-40 9l-54 -4z`, c.mark); if (i % 4 === 2) marks += P(`M${90 + i * 330} 1560q40 -16 84 -4q30 10 -6 20q-70 12 -78 -16z`, c.mark) + L(`M${190 + i * 330} 1566l70 10l30 -8l60 12`, c.mark, 5); }
+  for (let i = 0; i < 6; i++) { const x = 1240 + i * 1180; props += R(x, 800, 13, 300, c.deep) + R(x - 5, 1050, 23, 50, c.deep) + L(`M${x + 6} 806Q${x + 6} 760 ${x - 60} 758`, c.deep, 9) + P(`M${x - 96} 752h50l-6 18h-38z`, CREAM); }
+  return { base: k, kerb, marks, props };
+}
+function fore(c) { // nearest pavement: bollards, a cat, a plastic chair
+  let s = R(-80, 1690, 1240, 400, c.land), m = ""; 
+  for (let i = 0; i < 70; i++) m += R(-120 + i * 170, 1690, 165, 36, i % 2 ? c.deep : c.mark, 3);
+  for (let i = 0; i < 40; i++) m += L(`M${-60 + i * 260} 1726L${-130 + i * 260} 1980`, c.deep, 4);
+  const cat = x => P(`M${x} 1716q-14 -78 26 -112l-8 -46l26 18h26l24 -20l-4 50q44 40 26 110q34 8 58 -22q12 -12 18 0q-14 46 -78 44z`, INK);
+  const pot = x => P(`M${x} 1640h120l-16 84h-88z`, c.taxi) + R(x - 8, 1624, 136, 24, c.shade) + [[-50, -120], [-14, -160], [30, -170], [70, -120], [-70, -60], [90, -66]].map(([a, b]) => P(`M${x + 50} 1626Q${x + 50 + a * .3} ${1626 + b * .7} ${x + 60 + a} ${1626 + b}Q${x + 70 + a * .5} ${1626 + b * .4} ${x + 74} 1626Z`, c.deep)).join("");
+  const bol = x => R(x, 1590, 44, 130, CREAM, 14) + R(x, 1628, 44, 34, c.land) + R(x + 30, 1604, 14, 116, c.mark);
+  m += cat(250) + bol(760) + bol(1210) + pot(1720) + bol(2300) + cat(2900) + bol(3400) + bol(3850) + pot(4400) + bol(5000) + cat(5500) + bol(6100) + bol(6700) + pot(7300) + bol(7900) + bol(8500);
+  return { s, m };
+}
+
+/* ---------- the petit taxi. Local box 940 x 370, facing right, roof at 0, ground at 370 ---------- */
+const BODY = "M18 298L10 264V200Q10 178 17 160L26 136L70 26Q80 4 106 2.5Q300 -4 500 1Q542 2 566 18L704 124L868 146Q914 152 925 186L931 230L934 302L863 304A93 93 0 0 0 677 304L258 306A93 93 0 0 0 72 304Z";
+document.getElementById("bodyClipPath").setAttribute("d", BODY);
+function wheel(cx, c) {
+  let s = O(cx, 292, 78, INK) + O(cx, 292, 55, "#3a3436") + O(cx, 292, 50, CREAM);
+  s += `<path d="M${cx} 242A50 50 0 0 1 ${cx + 50} 292A50 50 0 0 1 ${cx} 342A62 62 0 0 0 ${cx} 242Z" fill="${c.mark}"/>`;
+  let sp = ""; for (let i = 0; i < 7; i++) sp += `<rect x="${cx - 6}" y="250" width="12" height="20" rx="5" fill="${INK}" transform="rotate(${i * 51.43} ${cx} 292)"/>`;
+  return `<g class="wheel">${O(cx, 292, 78, "none")}${s}${sp}${O(cx, 292, 15, c.shade)}${O(cx - 3, 289, 8, CREAM)}</g>`;
+}
+const board = (c, cls) => `<g class="${cls || "board"}">${R(206, -83, 398, 74, INK, 5)}${R(211, -78, 388, 64, CREAM, 3)}<text x="405" y="-25" font-size="58" text-anchor="middle" fill="${INK}" letter-spacing="1">PETIT TAXI</text>${[[219, -70], [591, -70], [219, -22], [591, -22]].map(([x, y]) => O(x, y, 3.5, c.shade)).join("")}</g>`;
+function luggage(c) { // tied down for the road: plaid market bag, spare wheel, suitcase, rolled rug
+  let bag = R(96, -112, 132, 100, CREAM, 8); [0, 1, 2, 3, 4].forEach(i => bag += R(106 + i * 26, -112, 9, 100, i % 2 ? c.taxi : c.land)); [0, 1, 2, 3].forEach(i => bag += `<rect x="96" y="${-102 + i * 25}" width="132" height="8" fill="${c.land}" opacity=".75"/>`);
+  bag += L("M132 -112Q134 -142 162 -142T192 -112", INK, 7) + L("M100 -112H224", INK, 5);
+  const tyre = O(300, -66, 57, INK) + O(300, -66, 30, c.shade) + O(300, -66, 25, c.mark) + [0, 72, 144, 216, 288].map(a => `<circle cx="300" cy="-82" r="4" fill="${INK}" transform="rotate(${a} 300 -66)"/>`).join("");
+  const suit = R(372, -118, 136, 108, c.deep, 8) + R(372, -118, 136, 12, c.shade, 6) + R(396, -118, 13, 108, c.mark) + R(470, -118, 13, 108, c.mark) + L("M420 -118v-13h40v13", INK, 7);
+  const rug = R(512, -100, 78, 44, c.mark, 20) + R(512, -58, 82, 46, CREAM, 22) + O(572, -35, 21, c.shade) + O(572, -35, 13, CREAM) + O(572, -35, 6, c.shade) + R(526, -100, 9, 44, c.shade) + R(526, -58, 9, 46, c.shade);
+  return `<g class="lug lugA">${bag}</g><g class="lug lugB">${tyre}</g><g class="lug lugC">${suit}${rug}</g>`;
+}
+function rackBack() { let s = L("M92 -92H598", INK, 5) + L("M92 -58H598", INK, 4); for (let i = 0; i < 9; i++) s += L(`M${98 + i * 62} -92V-16`, INK, 4); return s; }
+function rackFront() { let s = R(82, -20, 528, 9, INK, 4) + R(80, -52, 530, 6, INK, 3) + R(80, -86, 532, 9, INK, 4); [84, 128, 170, 200, 604].forEach(x => s += R(x, -86, 7, 70, INK)); [112, 330, 566].forEach(x => s += P(`M${x} -14h13l5 20h-23z`, INK)); return s; }
+function cv(city, w, x, k) { // local units; w is the on-screen width divided by the taxi scale
+  const h = w * 1123 / 794, y = -12 - h;
+  return `<g class="cv ${k}">${P(`M${x + 9} ${y + 9}H${x + w + 9}V-12H${x + 9}Z`, C[city].deep)}<image href="assets/cv/taxi-${city}.png" x="${x}" y="${y}" width="${w}" height="${h}"/></g>`;
+}
+function driver() { // seen from the kerb while driving: silhouette, elbow on the door
+  return P("M456 136Q452 96 484 88L520 90Q548 98 548 136Z", CREAM) + P("M484 90Q480 74 486 66Q474 40 498 34Q526 28 538 46Q542 56 538 62L544 72L536 76Q536 88 522 88L516 96H494Z", SKIN) + P("M476 54Q474 26 504 24Q530 22 540 42L556 48Q556 53 546 53L488 54L486 68L479 66Z", INK) + P("M524 72q9 -5 15 0l0 5q-9 -2 -15 0z", INK) + O(500, 68, 6.5, "#b96f45") + O(526, 61, 2.8, INK);
+}
+const elbow = () => P("M452 112Q470 100 486 116L508 150Q500 164 484 160Q462 154 452 140Z", CREAM) + P("M484 140L560 120Q572 112 582 118Q590 126 578 132L500 164Q484 164 480 152Z", SKIN);
+function taxi(city, o = {}) {
+  const c = C[city], id = o.id;
+  let s = P("M40 366L900 366L968 392H84Z", c.shade) ;
+  s += R(60, 226, 790, 88, INK) + wheel(165, c) + wheel(770, c);
+  let b = `<g transform="translate(-4 3)">${P(BODY, CREAM)}</g>` + P(BODY, c.taxi);
+  // plates: shadow along the sill, light along the shoulder
+  b += `<g clip-path="url(#bodyClip)">${P("M0 252Q300 262 677 262H940V312H0Z", c.shade)}</g>` + P("M22 146L704 130L868 151Q900 156 912 172L700 146L18 162Z", c.light) + P("M108 5Q300 -2 500 4Q530 5 548 14L104 16Q84 18 78 28Q84 6 108 5Z", c.light);
+  if (c.band) b += P("M11 198Q300 190 678 194L926 198L930 232Q800 228 678 230L11 236Z", c.band);
+  // glass, printed a hair off register
+  const g1 = "M44 130L84 36Q90 22 106 22H150V130Z", g2 = "M162 130V21H370V130Z", g3 = "M386 130V20H498Q530 20 550 34L668 130Z";
+  b += `<g transform="translate(3 -2)">${P(g1 + g2 + g3, c.light)}</g>` + P(g1 + g2, INK) + P(g3, o.close ? c.deep : c.deep);
+  b += P("M62 130L100 40H122L84 130ZM196 130L240 21H282L238 130ZM256 130L300 21H314L270 130Z", c.deep) + P("M176 130Q176 88 196 84T222 100V130Z", c.shade);
+  b += P("M398 130V74Q398 58 414 58H428Q440 58 440 74L448 130Z", INK) + P("M404 54Q404 36 416 36T430 54V60H404Z", INK); // seat
+  b += L("M592 128Q572 112 588 84", INK, 8, "round") + P("M606 130Q612 112 640 112L668 130Z", INK); // wheel, dash
+  b += `<g class="drv">${o.close ? "" : driver()}</g>`;
+  b += P("M386 20H396V130H386Z", c.taxi) + P("M152 20H162V130H152Z", c.shade) + P("M370 20H386V130H370Z", INK) + P("M660 130L554 40L562 32L684 130Z", c.taxi);
+  // doors, rub strip, handles, filler cap, a dent and a scrape
+  b += L("M378 130V286Q378 296 368 296H262M162 132V206M664 132V206Q664 296 640 296H390Q378 296 378 286", c.shade, 4) + (c.band ? "" : R(12, 212, 664, 13, INK, 5) + R(858, 212, 72, 13, INK, 5)) + R(320, 160, 42, 11, INK, 5) + R(604, 160, 42, 11, INK, 5) + R(320, 160, 42, 4, CREAM, 2) + R(604, 160, 42, 4, CREAM, 2);
+  b += R(94, 156, 34, 34, c.shade, 5) + R(97, 159, 28, 28, c.taxi, 4) + P("M276 238Q304 226 326 244Q318 268 294 266Q272 258 276 238Z", c.shade) + P("M284 256Q302 266 322 250Q316 268 296 266Z", c.light) + L("M800 172l34 7M808 184l40 6M826 178l20 4", CREAM, 3);
+  // ends: lamps, bumpers, grille line
+  b += P("M880 164Q912 164 920 188L924 206H884Q874 184 880 164Z", CREAM) + P("M880 164Q890 184 896 206H884Q874 184 880 164Z", YEL) + P("M856 166h16q-3 18 2 34h-14z", c.shade) + P("M15 172H36V214H10V196Z", INK) + P("M14 178H32V192H12Z", c.light);
+  b += P("M848 246Q900 240 938 244Q946 262 944 288Q942 300 926 302L863 304Q862 268 848 246Z", INK) + P("M80 250Q40 244 4 250Q-2 270 2 292Q6 300 20 302H72Q70 272 80 250Z", INK) + L("M860 252Q904 247 940 251M4 256Q36 250 70 254", CREAM, 3) + R(14, 304, 44, 9, "#3a3436", 4);
+  b += P("M66 306V344H82V300Z", INK) + P("M640 118Q628 96 646 88L676 92Q684 112 668 124Z", INK) + P("M650 95l20 3q3 10 -3 18l-14 -2z", c.mark) + L("M650 122L682 130", INK, 6) + L("M700 121L598 44", INK, 3) ;
+  b += `<g class="ant">${L("M742 128L716 22", INK, 4, "round")}${O(716, 22, 5, INK)}</g>`;
+  const rk = rackBack() + (o.lug === false ? "" : luggage(c)) + (o.cv || "") + rackFront() + (o.rope || "") + (o.boards || board(c));
+  return s + `<g class="${o.body || "bob"}"><g class="pitch">${rk}${b}${o.close ? "" : elbow()}${o.extra || ""}</g></g>`;
+}
+
+/* ---------- build the driving posters ---------- */
+const S = 1.04;
+const scene = (city, dy, k, taxiSvg, name, markScale) => {
+  const c = C[city]; seed = 11; const s = SKY[city](c), r = road(c), f = fore(c);
+  return `<svg width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="${c.sky}"/><g class="tilt" transform="translate(0 ${dy})">
+   <g class="far">${s.far}</g>${R(-80, 1040, 1240, 80, c.land)}<g class="mid"><g transform="translate(0 1110) scale(${city === "tanger" && markScale < 1 ? .82 : 1}) translate(0 -1110)">${s.left}</g><g transform="translate(860 1110) scale(${markScale}) translate(-860 -1110)">${s.mark}</g></g>
+   ${r.base}<g class="road">${r.props}${r.kerb}${r.marks}</g>
+   ${name ? `<text x="54" y="1388" font-size="${name}" fill="${c.type}" letter-spacing="-7">${c.name}</text>` : ""}
+   <g transform="translate(40 830) scale(${S})">${taxiSvg}</g>${f.s}<g class="fore">${f.m}</g></g></svg>`;
+};
+document.querySelectorAll(".s1").forEach(el => { const city = el.dataset.city, c = C[city];
+  el.innerHTML = scene(city, 0, 1, taxi(city), { casa: 170, rabat: 190, marrakech: 176, tanger: 184 }[city], .9) +
+  `<div class="ar" style="top:160px;font-size:200px;line-height:200px;color:${c.type}" dir="rtl" lang="ar">كل مدينة</div><div class="ar" style="top:352px;font-size:104px;line-height:140px;color:${c.type}" dir="rtl" lang="ar">وعندها الطاكسي ديالها</div><div class="fr" style="top:508px;font-size:54px;color:${c.type}">Chaque ville a son taxi</div>`; });
+document.querySelectorAll(".s2").forEach(el => {
+  el.innerHTML = scene("casa", 0, 2, taxi("casa", { cv: cv("casa", 426 / S, 130, "cv2") }), 0, .76) +
+  `<div class="ar" style="top:160px;font-size:164px;line-height:164px;color:${CREAM}" dir="rtl" lang="ar">وكل خدمة</div><div class="ar" style="top:318px;font-size:108px;line-height:140px;color:${CREAM}" dir="rtl" lang="ar">خاصها السيفي ديالها</div><div class="fr" style="top:520px;font-size:52px;line-height:58px;left:642px;color:${CREAM}">Chaque offre<br>a son CV</div>`; });
+document.querySelectorAll(".s4").forEach(el => { const city = el.dataset.city, c = C[city];
+  const rc = city === "marrakech" ? c.land : YEL, rope = L("M88 -84Q180 -124 330 -112T606 -84", INK, 9) + L("M88 -84Q180 -124 330 -112T606 -84", rc, 5) + L("M84 -90v14M610 -90v14", INK, 9, "round");
+  el.innerHTML = scene(city, 252, 4, taxi(city, { lug: false, rope, cv: cv(city, 520 / S, 94, "cv4") }), 0, 1.3) + `<div class="job" style="top:168px;font-size:${JOB[city][1]}px;color:${c.type}">${JOB[city][0]}</div>`; });
+
+/* ---------- shot 5: same car, close ---------- */
+(() => { const el = document.querySelector(".s5"), c = C.casa, s = SKY.casa(c), r = road(c);
+  // close up, the board is a little taller so the logo fits at 712 px; both faces share one size
+  const plate = (cls, fill, inner) => `<g class="${cls}">${R(206, -103, 398, 94, INK, 5)}${R(211, -98, 388, 84, fill, 3)}${inner}${[[219, -90], [591, -90], [219, -22], [591, -22]].map(([x, y]) => O(x, y, 3.5, c.shade)).join("")}</g>`;
+  const LOGO_BARS = ["M7 0h74a7 7 0 0 1 0 14h-74a7 7 0 0 1 0-14z", "M54 21.5h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14z", "M32.5 43h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14z", "M11 64.5h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14z", "M7 86h74a7 7 0 0 1 0 14h-74a7 7 0 0 1 0-14z"];
+  const LOGO_WORD = "M133.44 101.54Q122.1 101.54 113.95 96.78Q105.79 92.01 101.4 83.36Q97 74.7 97 62.95Q97 51.34 101.33 42.62Q105.66 33.89 113.61 28.96Q121.56 24.03 132.3 24.03Q139.15 24.03 145.36 26.24Q151.56 28.46 156.36 33.09Q161.16 37.72 163.88 44.87Q166.6 52.01 166.6 61.88V67.38H105.26V55.5H157.94L149.75 58.99Q149.75 52.68 147.81 47.89Q145.86 43.09 142 40.4Q138.14 37.72 132.37 37.72Q126.6 37.72 122.57 40.44Q118.54 43.15 116.43 47.68Q114.32 52.21 114.32 57.79V65.97Q114.32 73.09 116.73 77.99Q119.15 82.89 123.51 85.37Q127.87 87.85 133.64 87.85Q137.47 87.85 140.59 86.74Q143.71 85.64 145.99 83.46Q148.28 81.28 149.42 78.12L165.46 81.41Q163.64 87.45 159.28 91.98Q154.92 96.51 148.38 99.03Q141.83 101.54 133.44 101.54ZM212.91 24.97V38.66H170.29V24.97ZM180.96 7.11H198.41V78.86Q198.41 82.95 200.15 84.87Q201.9 86.78 205.86 86.78Q207.07 86.78 209.05 86.48Q211.03 86.17 212.23 85.91L214.99 99.4Q212.1 100.27 209.08 100.64Q206.06 101.01 203.31 101.01Q192.5 101.01 186.73 95.64Q180.96 90.27 180.96 80.34ZM244.99 101.54Q237.87 101.54 232.17 98.96Q226.46 96.38 223.17 91.34Q219.89 86.31 219.89 78.93Q219.89 72.55 222.27 68.39Q224.65 64.23 228.71 61.74Q232.77 59.26 237.87 57.99Q242.97 56.71 248.48 56.17Q254.99 55.44 259.08 54.9Q263.17 54.36 265.09 53.15Q267 51.95 267 49.4V49.06Q267 45.37 265.52 42.79Q264.05 40.2 261.13 38.83Q258.21 37.45 253.91 37.45Q249.55 37.45 246.36 38.79Q243.17 40.13 241.16 42.28Q239.15 44.43 238.21 46.91L222.03 43.62Q224.25 36.98 228.88 32.65Q233.51 28.32 239.92 26.17Q246.33 24.03 253.85 24.03Q259.15 24.03 264.55 25.27Q269.95 26.51 274.45 29.46Q278.95 32.42 281.7 37.38Q284.45 42.35 284.45 49.87V100H267.74V89.66H267.07Q265.39 92.82 262.47 95.54Q259.55 98.26 255.22 99.9Q250.89 101.54 244.99 101.54ZM249.48 88.59Q254.92 88.59 258.85 86.44Q262.77 84.3 264.95 80.77Q267.13 77.25 267.13 73.09V64.23Q266.26 64.9 264.21 65.5Q262.17 66.11 259.65 66.58Q257.13 67.05 254.68 67.38Q252.23 67.72 250.56 67.92Q246.66 68.46 243.51 69.66Q240.36 70.87 238.58 73.05Q236.8 75.23 236.8 78.72Q236.8 81.95 238.44 84.13Q240.09 86.31 242.94 87.45Q245.79 88.59 249.48 88.59ZM374.32 101.34Q361.16 101.34 350.83 95.23Q340.49 89.13 334.52 77.65Q328.54 66.17 328.54 50.07Q328.54 33.89 334.55 22.38Q340.56 10.87 350.93 4.77Q361.3 -1.34 374.32 -1.34Q382.5 -1.34 389.65 0.97Q396.8 3.29 402.4 7.75Q408.01 12.21 411.63 18.66Q415.26 25.1 416.46 33.29H398.41Q397.54 28.79 395.42 25.37Q393.31 21.95 390.15 19.56Q387 17.18 383.04 15.94Q379.08 14.7 374.58 14.7Q366.4 14.7 360.05 18.83Q353.71 22.95 350.12 30.84Q346.53 38.72 346.53 50.07Q346.53 61.54 350.15 69.4Q353.78 77.25 360.12 81.28Q366.46 85.3 374.52 85.3Q379.01 85.3 382.97 84.06Q386.93 82.82 390.12 80.44Q393.31 78.05 395.46 74.6Q397.6 71.14 398.41 66.71H416.53Q415.52 73.89 412.13 80.17Q408.74 86.44 403.24 91.21Q397.74 95.97 390.46 98.66Q383.17 101.34 374.32 101.34ZM458.54 100 422.91 0H442.57L460.29 51.95Q462.77 59.73 465.66 69.9Q468.54 80.07 471.9 92.89H468.14Q471.5 79.87 474.28 69.8Q477.07 59.73 479.48 51.95L496.66 0H516.26L481.23 100Z";
+  const z = plate("boardZ", YEL, `<g transform="translate(237 -88.63) scale(${336 / 516.26})">${LOGO_BARS.map((d, i) => `<g class="bar bar${i}">${P(d, INK)}</g>`).join("")}<g class="word">${P(LOGO_WORD, INK)}</g></g>`);
+  const petit = plate("boardP", CREAM, `<text x="405" y="-35" font-size="58" text-anchor="middle" fill="${INK}" letter-spacing="1">PETIT TAXI</text>`);
+  const panel = `<g transform="translate(0 -9)"><g class="panel">${R(390, 176, 270, 112, INK, 7)}${R(394, 180, 262, 104, CREAM, 5)}<text x="525" y="226" font-size="37" text-anchor="middle" fill="${INK}" letter-spacing="-1">Créer mon CV</text>${R(410, 240, 230, 3, c.taxi)}<text x="525" y="271" font-size="26" text-anchor="middle" fill="${c.shade}" letter-spacing="-.4">Lien en bio</text></g></g>`;
+  const head = `<g class="head">${P("M498 112L494 146H540L538 108Z", "#b96f45")}
+    ${P("M478 66Q476 30 516 28Q556 28 558 66L556 96Q550 126 520 128Q490 126 482 98Z", SKIN)}${P("M480 74q-11 -5 -11 7q1 14 13 15z", SKIN)}${P("M476 80q-3 -1 -3 3t5 6z", "#b96f45")}
+    ${P("M536 60Q560 80 556 98Q550 126 520 128Q544 112 536 60Z", "#c47c4e")}
+    ${P("M472 58Q466 14 514 10Q560 8 566 46L584 55Q588 63 574 63Q528 54 484 66L483 78L476 76Z", INK)}${L("M482 50Q520 38 566 48", "#4a4244", 3)}${O(512, 10, 4, "#4a4244")}
+    ${L("M498 73q8 -6 16 -1M534 71q8 -5 15 1", INK, 4.5, "round")}<g class="eyes">${O(508, 83, 3.8, INK)}${O(542, 82, 3.8, INK)}</g>
+    ${P("M526 80Q538 94 534 99Q527 103 520 99Q526 92 526 80Z", "#b96f45")}${P("M502 107Q514 97 527 103Q540 97 550 106Q540 112 527 108Q514 114 502 107Z", INK)}${P("M516 113Q527 121 538 112Q528 116 516 113Z", CREAM)}</g>`;
+  const torso = `<g class="torso">${P("M446 136Q448 116 484 112L520 128L550 110Q580 116 586 136Z", CREAM)}${P("M500 112L520 130L538 109L548 114L522 146L488 116Z", c.mark)}</g>`;
+  const arm = `<g class="arm">${P("M440 118Q462 104 480 120L506 152Q498 170 476 164Q448 154 440 136Z", CREAM)}${P("M480 122L506 152Q500 164 492 166Z", c.mark)}${P("M482 143L566 124Q574 113 590 116Q606 119 602 126L588 130Q606 130 602 137L586 139Q596 142 590 147L572 147L500 168Q482 168 476 156Z", SKIN)}${R(540, 124, 9, 23, INK)}</g>`;
+  const fresh = `<g class="tree">${L("M618 60V84", CREAM, 2)}${P("M618 80L630 98H624L634 112H620V118H616V112H602L612 98H606Z", c.light)}</g>`;
+  const t = taxi("casa", { close: 1, body: "body5", boards: z + petit, extra: "" }).replace('<g class="drv"></g>', fresh + torso).replace('</g></g>$', "");
+  const wallS = R(-60, 0, 1200, 1500, c.land) + R(-60, 0, 1200, 40, c.deep);
+  el.innerHTML = `<svg width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="${c.sky}"/>
+   <g class="bg5"><g transform="translate(-160 -760) scale(1.62)">${s.far}${s.left}${s.mark}</g></g>
+   ${R(-20, 1380, 1120, 560, c.road)}${R(-20, 1360, 1120, 26, c.deep)}${[0, 1, 2, 3, 4, 5, 6].map(i => R(-60 + i * 190, 1352, 186, 34, i % 2 ? CREAM : c.land, 3)).join("")}
+   ${P("M-20 1640H1100V1700H-20Z", c.mark)}
+   <g class="car5"><g transform="translate(-378 814) scale(2.12)">${t}<g class="body5"><g class="pitch">${head}${arm}${panel}</g></g></g></g>
+   ${R(-20, 1720, 1120, 220, c.land)}${[0, 1, 2, 3, 4].map(i => R(-80 + i * 262, 1712, 256, 42, i % 2 ? c.deep : c.mark, 4)).join("")}
+   ${P("M150 1740q-14 -78 26 -112l-8 -46l26 18h26l24 -20l-4 50q44 40 26 110z", INK)}<g class="tail">${L("M252 1732q60 6 84 -40q8 -18 22 -8", INK, 15, "round")}</g>
+  </svg><svg width="1080" height="1920" viewBox="0 0 1080 1920"><g class="bubble">${P("M80 204H930Q960 204 960 234V506Q960 536 930 536H800L752 604L706 536H80Q56 536 56 506V234Q56 204 80 204Z", INK)}${P("M72 192H930Q954 192 954 216V500Q954 524 930 524H792L746 588L704 524H72Q48 524 48 500V216Q48 192 72 192Z", CREAM)}</g></svg>
+  <div id="q5" style="position:absolute;inset:0"><div class="ar" style="top:186px;right:166px;font-size:188px;line-height:210px;color:${INK}" dir="rtl" lang="ar">فين غادي؟</div><div class="fr" style="top:420px;left:96px;font-size:62px;color:${c.shade}">Vous allez où&nbsp;?</div></div>`;
+})();
+
+/* ---------- shot 3: the dashboard ---------- */
+(() => { const c = C.casa, K = 770 / 390, px = 155, py = 455, s = SKY.casa(c);
+  const X = v => px + v * K, Y = v => py + v * K;
+  const coin = (x, y, r, f, g) => `<ellipse cx="${x + 5}" cy="${y + 7}" rx="${r}" ry="${r * .62}" fill="${INK}"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .62}" fill="${f}"/><ellipse cx="${x}" cy="${y}" rx="${r * .7}" ry="${r * .42}" fill="${g}"/>`;
+  const vent = (x, y, w) => R(x, y, w, 150, INK, 16) + [0, 1, 2, 3].map(i => R(x + 10, y + 18 + i * 32, w - 20, 14, c.land, 5)).join("");
+  let dash = P("M-40 1230Q300 1176 560 1180T1120 1220V2900H-40Z", c.deep) + P("M-40 1230Q300 1176 560 1180T1120 1220V1262Q820 1220 560 1220T-40 1272Z", c.shade) + vent(-30, 1360, 150) + vent(962, 1360, 150);
+  dash += R(-40, 2196, 1160, 30, c.land) + R(196, 2262, 700, 176, INK, 18) + R(360, 2292, 372, 70, c.shade, 8) + R(372, 2304, 120, 46, c.light, 4) + [0, 1, 2, 3, 4].map(i => R(364 + i * 74, 2380, 62, 34, i === 2 ? CREAM : "#4a4244", 6)).join("") + O(278, 2350, 54, "#4a4244") + O(278, 2350, 42, c.mark) + R(274, 2310, 8, 30, INK) + O(814, 2350, 54, "#4a4244") + O(814, 2350, 42, c.mark) + `<rect x="810" y="2310" width="8" height="30" fill="${INK}" transform="rotate(70 814 2350)"/>`;
+  dash += P("M210 2496H890L950 2700H150Z", INK) + P("M232 2514H868L916 2690H184Z", c.land) + coin(330, 2580, 50, YEL, "#D9A32A") + coin(430, 2624, 42, CREAM, c.mark) + coin(392, 2560, 36, c.mark, CREAM) + coin(560, 2590, 52, CREAM, YEL) + coin(660, 2640, 40, YEL, "#D9A32A") + P("M700 2540L850 2526L864 2590L716 2606Z", CREAM) + L("M724 2560L828 2550M728 2576L800 2569", c.mark, 6);
+  const wheelS = L("M-230 1330A430 430 0 1 1 -231 1330Z", INK, 74) + L("M-230 1312A448 448 0 0 1 200 1640", "#4a4244", 10) + P("M60 1690L190 1700V1810L60 1830Z", INK) + L("M168 1900q22 -40 26 -92M150 1950q8 -8 14 -24", c.mark, 7, "round"); // worn where the hand sits
+  const street = R(0, 0, 1080, 1300, c.sky) + `<g transform="translate(-120 130)">${s.far}${s.left}${s.mark}</g>` + P("M0 0H30L-10 1300H-40Z", c.deep) + P("M1080 0H1056L1100 1300Z", c.deep) + L("M60 1226L420 1130", INK, 12, "round");
+  const H = 844 * K;
+  const phone = R(px - 2, py + 14, 800, H + 26, INK, 74) + R(px - 18, py - 18, 806, H + 36, "#2b2627", 76) + R(px + 786, py + 330, 8, 130, INK, 3) +
+    `<clipPath id="scr"><rect x="${px}" y="${py}" width="770" height="${H}" rx="58"/></clipPath><g clip-path="url(#scr)"><image href="assets/app/yassine-job-empty.png" x="${px}" y="${py}" width="770" height="${H}"/><g id="pasted"><image href="assets/app/yassine-job.png" x="${px}" y="${py}" width="770" height="${H}"/></g><rect id="press" x="${X(123)}" y="${Y(782)}" width="${251 * K}" height="${50 * K}" rx="${14 * K}" fill="#003a78"/></g>`;
+  const clamp = P(`M${px + 250} ${py + H + 14}h290v44q0 18 -18 18h-254q-18 0 -18 -18z`, INK) + R(px + 340, py + H + 70, 110, 90, INK) + R(px - 34, 1480, 40, 170, INK, 12) + R(px + 764, 1480, 40, 170, INK, 12);
+  const tree = `<g id="fresh">${L("M1010 300V560", CREAM, 4)}${P("M1010 540L1062 616H1038L1082 684H1056L1098 752H1022V790H998V752H922L964 684H938L982 616H958Z", INK)}${P("M1004 534L1056 610H1032L1076 678H1050L1092 746H1016V784H992V746H916L958 678H932L976 610H952Z", c.light)}${R(968, 690, 76, 28, CREAM, 3)}</g>`;
+  const thumb = `<g id="thumb">${P("M0 0Q-20 -76 40 -104Q104 -126 150 -62L420 330L640 700H250L70 190Q20 80 0 0Z", c.deep)}${P("M-12 -14Q-32 -90 28 -118Q92 -140 138 -76L410 316L640 690H240L58 176Q8 66 -12 -14Z", SKIN)}${P("M4 -26Q-6 -84 40 -98Q86 -108 110 -58L128 -18Q96 24 40 34Q12 10 4 -26Z", "#F3C6A0")}${L("M92 120q34 -8 60 -34M104 146q30 -8 50 -28", "#b96f45", 6, "round")}</g>`;
+  const visor = P("M-20 -20H1100V372Q1100 410 1050 412L40 424Q-20 424 -20 380Z", INK) + P("M-20 -20H1100V356Q1100 396 1050 398L40 410Q-20 410 -20 366Z", c.shade) + `<path d="M-20 340Q0 380 50 380L1040 368Q1080 366 1084 330" fill="none" stroke="${c.light}" stroke-width="4" stroke-dasharray="18 12"/>`;
+  document.getElementById("dash").innerHTML = `<svg width="1080" height="1920" viewBox="0 0 1080 1920"><g id="cam">${street}${dash}${clamp}${phone}<g transform="translate(-78 0)">${wheelS}</g>${tree}<g transform="translate(${X(340)} ${Y(820)})">${thumb}</g></g>${visor}</svg><div class="fr" style="top:196px;font-size:136px;line-height:150px;letter-spacing:-.05em;color:${CREAM}">Collez l’offre</div>`;
+})();
+document.getElementById("edges").innerHTML = [0, 1, 2, 3, 4, 5, 6].map(i => `<div class="edge" id="edge${i}"></div>`).join("");
+
+/* ---------- time: 125 BPM, picture on the beat ---------- */
+const B = 60 / 125, tl = gsap.timeline({ paused: true }), V = 1150, DEG = 57.2958 / (78 * S);
+tl.set({}, {}, 18.6);
+
+// a hard edge crosses the frame, centred on its beat
+const W = .32;
+const wipe = (layer, edge, beat) => { const t = beat - W / 2;
+  tl.fromTo(layer, { clipPath: "inset(0px 0px 0px 1080px)" }, { clipPath: "inset(0px 0px 0px 0px)", duration: W, ease: "none" }, t);
+  tl.fromTo(edge, { x: 1080 }, { x: 0, duration: W, ease: "none" }, t); tl.set(edge, { x: -40 }, t + W + .001); };
+gsap.set(".edge", { x: 1080 });
+wipe("#s1b .layer", "#edge0", 3 * B); wipe("#s1c .layer", "#edge1", 5.5 * B); wipe("#s1d .layer", "#edge2", 8 * B); wipe("#s2 .layer", "#edge3", 10.5 * B);
+wipe("#s4b .layer", "#edge4", 22 * B); wipe("#s4c .layer", "#edge5", 24 * B); wipe("#s4d .layer", "#edge6", 26 * B);
+
+// driving: the world streams at one speed in every poster, so an edge only ever changes the ink
+const drive = (sel, from, to, dist0, dist1, ease) => { const d = to - from, o = { duration: d, ease, immediateRender: from === 0 || dist0 === 0 };
+  tl.fromTo(sel + " .road", { x: -dist0 }, { x: -dist1, ...o }, from);
+  tl.fromTo(sel + " .fore", { x: -dist0 * 1.35 }, { x: -dist1 * 1.35, ...o }, from);
+  tl.fromTo(sel + " .mid", { x: 14 - dist0 * .008 }, { x: 14 - dist1 * .008, ...o }, from);
+  tl.fromTo(sel + " .wheel", { rotation: dist0 * DEG, transformOrigin: "50% 50%" }, { rotation: dist1 * DEG, ...o }, from); };
+const bob = (sel, from, to) => { const half = B / 2, n = Math.floor((to - from) / half);
+  tl.fromTo(sel + " .bob", { y: 0 }, { y: -7, duration: half, ease: "sine.inOut", repeat: n - 1, yoyo: true }, from);
+  tl.fromTo(sel + " .ant", { rotation: -2.5, transformOrigin: "100% 100%" }, { rotation: 3, duration: .15, ease: "sine.inOut", repeat: Math.floor((to - from) / .15) - 1, yoyo: true }, from); };
+drive(".s1", 0, 5.3, 0, 5.3 * V, "none"); bob(".s1", 0, 5.28);
+tl.fromTo(".s1 .lugA, .s1 .lugC", { y: 0 }, { y: -4, duration: .12, ease: "sine.inOut", repeat: 43, yoyo: true }, 0);
+tl.fromTo(".s1 .lugB", { y: 0 }, { y: -5, duration: .16, ease: "sine.inOut", repeat: 31, yoyo: true }, .06);
+
+// shot 2: brakes
+const T2 = 5.04;
+drive(".s2", 4.8, T2, 4.8 * V, T2 * V, "none"); drive(".s2", T2, T2 + .5, T2 * V, T2 * V + 200, "power2.out");
+tl.fromTo(".s2 .pitch", { rotation: 0, svgOrigin: "770 300" }, { rotation: 2.6, duration: .3, ease: "power3.out" }, T2);
+tl.to(".s2 .pitch", { rotation: -.8, duration: .2, ease: "sine.inOut" }, T2 + .5); tl.to(".s2 .pitch", { rotation: 0, duration: .16, ease: "sine.out" }, T2 + .7);
+tl.fromTo(".s2 .lugC", { x: 0 }, { x: 12, duration: .2, ease: "power2.in" }, T2 + .06);
+tl.fromTo(".s2 .lugB", { x: 0 }, { x: 22, duration: .24, ease: "power2.in" }, T2 + .08);
+tl.fromTo(".s2 .lugA", { x: 0, rotation: 0, transformOrigin: "100% 100%" }, { x: 38, rotation: 6, duration: .28, ease: "power2.in" }, T2 + .1); tl.to(".s2 .lugA", { rotation: 0, duration: .16, ease: "power1.in" }, T2 + .4);
+tl.fromTo(".s2 .tilt", { y: 0 }, { y: 262, duration: .5, ease: "power3.inOut" }, T2 + .16);
+tl.fromTo(".s2 .cv2", { scaleY: .02, skewX: -30, opacity: 0, transformOrigin: "50% 100%" }, { scaleY: .02, skewX: -30, opacity: 1, duration: .02 }, 5.6);
+tl.to(".s2 .cv2", { scaleY: 1.03, skewX: 5, duration: .3, ease: "power2.out" }, 5.64); tl.to(".s2 .cv2", { scaleY: 1, skewX: -2.4, duration: .16, ease: "sine.inOut" }, 5.94); tl.to(".s2 .cv2", { skewX: 0, duration: .18, ease: "sine.out" }, 6.1);
+
+// shot 3: paste, push in, press
+gsap.set("#press", { opacity: 0 });
+tl.fromTo("#pasted", { opacity: 0 }, { opacity: 1, duration: .01, ease: "none" }, 16 * B);
+tl.fromTo("#fresh", { rotation: 7, svgOrigin: "1010 300" }, { rotation: -5, duration: .5, ease: "sine.inOut", repeat: 3, yoyo: true }, 7.2);
+tl.fromTo("#cam", { x: 0, y: 0, scale: 1, svgOrigin: "0 0" }, { x: -207, y: -1560, scale: 1.25, duration: .5, ease: "power3.inOut" }, 17.35 * B);
+tl.fromTo("#thumb", { x: 420, y: 560 }, { x: 14, y: 30, duration: .3, ease: "power2.out" }, 8.72);
+tl.to("#thumb", { x: 0, y: 8, duration: .08, ease: "power2.in" }, 9.04); tl.to("#thumb", { x: 14, y: 34, duration: .14, ease: "power2.out" }, 9.24);
+tl.set("#press", { opacity: .24 }, 9.12); tl.set("#press", { opacity: 0 }, 9.3);
+
+// shot 4: pull away, one CV per city
+drive(".s4", 9.6, 10.2, 0, 345, "power1.in"); drive(".s4", 10.2, 13.5, 345, 345 + 3.3 * V, "none"); bob(".s4", 10.08, 13.44);
+tl.fromTo(".s4 .pitch", { rotation: 0, svgOrigin: "165 300" }, { rotation: -2.2, duration: .22, ease: "power2.out" }, 9.6); tl.to(".s4 .pitch", { rotation: 0, duration: .34, ease: "sine.inOut" }, 9.84);
+tl.fromTo(".s4 .cv4", { skewX: 0, transformOrigin: "50% 100%" }, { skewX: 2.2, duration: .24, ease: "sine.out" }, 9.62);
+tl.fromTo(".s4 .cv4", { skewX: 2.2 }, { skewX: 1, duration: .24, ease: "sine.inOut", repeat: 14, yoyo: true, immediateRender: false }, 9.86);
+
+// shot 5: pulls up, leans out, asks; the board answers
+const Q = 13.44;
+tl.fromTo(".car5", { x: -300 }, { x: 0, duration: .42, ease: "power2.out" }, Q);
+tl.fromTo(".s5 .wheel", { rotation: -90, transformOrigin: "50% 50%" }, { rotation: 0, duration: .42, ease: "power2.out" }, Q);
+tl.fromTo(".s5 .pitch", { rotation: 1.2, svgOrigin: "770 300" }, { rotation: 1.6, duration: .36, ease: "power1.out" }, Q);
+tl.to(".s5 .pitch", { rotation: -.5, duration: .14, ease: "sine.inOut" }, Q + .4); tl.to(".s5 .pitch", { rotation: 0, duration: .12, ease: "sine.out" }, Q + .54);
+tl.fromTo(".tree", { rotation: 24, svgOrigin: "618 60" }, { rotation: -14, duration: .34, ease: "sine.inOut" }, Q + .3); tl.to(".tree", { rotation: 7, duration: .34, ease: "sine.inOut" }, Q + .64); tl.to(".tree", { rotation: 0, duration: .34, ease: "sine.inOut" }, Q + .98);
+tl.fromTo(".head", { x: -34, y: 16, rotation: -10, svgOrigin: "520 130" }, { x: 6, y: 0, rotation: 6, duration: .34, ease: "back.out(1.7)" }, Q + .42);
+tl.fromTo(".torso", { x: -16 }, { x: 0, duration: .3, ease: "power2.out" }, Q + .42);
+tl.fromTo(".bubble", { scale: 0, svgOrigin: "746 588" }, { scale: 1, duration: .22, ease: "back.out(1.3)" }, 14.16 - .16);
+tl.fromTo("#q5", { scale: 0, transformOrigin: "746px 588px" }, { scale: 1, duration: .22, ease: "back.out(1.3)" }, 14);
+// board flips to blank yellow, then on each half beat a strip is slammed on, then the word and the door panel together
+const F = 31 * B;
+gsap.set(".boardZ, .panel, .bar, .word", { opacity: 0 });
+tl.fromTo(".boardP", { scaleY: 1, svgOrigin: "405 -56" }, { scaleY: 0, duration: .08, ease: "power2.in" }, F);
+tl.set(".boardP", { opacity: 0 }, F + .08); tl.set(".boardZ", { opacity: 1 }, F + .08);
+tl.fromTo(".boardZ", { scaleY: 0, svgOrigin: "405 -56" }, { scaleY: 1, duration: .08, ease: "none" }, F + .08);
+[[44, 7], [65.5, 28.5], [44, 50], [22.5, 71.5], [44, 93]].forEach(([x, y], i) => { const hit = (31.5 + i / 2) * B;
+  tl.set(".bar" + i, { opacity: 1 }, hit - .1);
+  tl.fromTo(".bar" + i, { scale: 2.1, rotation: i % 2 ? 9 : -9, svgOrigin: x + " " + y }, { scale: 1, rotation: 0, duration: .1, ease: "power2.in" }, hit - .1); });
+tl.set(".word", { opacity: 1 }, 34 * B - .12);
+tl.fromTo(".word", { scale: 1.5, svgOrigin: "306 50" }, { scale: 1, duration: .12, ease: "power2.in" }, 34 * B - .12);
+tl.set(".panel", { opacity: 1 }, 34 * B - .14);
+tl.fromTo(".panel", { scaleY: 0, svgOrigin: "525 176" }, { scaleY: 1, duration: .14, ease: "power3.in" }, 34 * B - .14);
+tl.to(".head", { rotation: 1, duration: .16, ease: "sine.inOut" }, 16.7); tl.to(".head", { rotation: 7, duration: .2, ease: "sine.inOut" }, 16.88);
+tl.fromTo(".eyes", { scaleY: 1, svgOrigin: "525 83" }, { scaleY: .1, duration: .06, repeat: 1, yoyo: true }, 14.9); tl.to(".eyes", { scaleY: .1, duration: .06, repeat: 1, yoyo: true }, 17.5);
+tl.fromTo(".tail", { rotation: 0, svgOrigin: "252 1732" }, { rotation: -14, duration: .5, ease: "sine.inOut", repeat: 8, yoyo: true }, 13.9);
+
+window.__timelines = window.__timelines || {}; window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+.hyperframes/
+.media/
+.thumbnails/
+.queue/
+node_modules/
+snapshots/
+renders/
+# Music, sounds and Windows fonts are licensed for use in the videos, not for sharing in a public repo.
+bgm/
+sfx/
+*.wav
+*.mp3
+aldhabi.ttf
+andlso.ttf
+arabtype.ttf
+segoesc.ttf
+segoescb.ttf
+Inkfree.ttf
+DUBAI-BOLD.TTF

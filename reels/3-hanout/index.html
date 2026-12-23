@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>Hanout 3emmi</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:Aldhabi;src:url(assets/fonts/aldhabi.ttf)}
+@font-face{font-family:Marker;src:url(assets/fonts/segoescb.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#E9D3A8}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#E9D3A8}
+.scene{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}
+.cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+.s,.g{position:absolute;display:block}
+.g{left:0;top:0;width:1080px;height:1920px}
+.ar{font-family:Aldhabi,serif;color:#2A1A14;-webkit-text-stroke:.018em currentColor;white-space:nowrap;text-align:center;position:absolute}
+.fr{font-family:Marker,cursive;color:#2A1A14;white-space:nowrap;text-align:center;position:absolute}
+.tag,.face{position:absolute}
+.face{left:0;top:0;width:100%;height:100%}
+.face .s{left:0!important;top:0!important}
+.back .fr{color:#153F35;left:0;width:100%;line-height:1.16}
+.front .ar{left:0;width:100%}
+#signtxt{left:98px;top:166px;width:870px;height:144px;line-height:158px;font-size:152px;color:#F6E9CD}
+.string{position:absolute;background:#F6E9CD;width:3px}
+#shutclip{position:absolute;left:72px;top:432px;width:936px;height:1140px;overflow:hidden}
+#shut{position:absolute;left:0;top:0;width:936px;height:1140px}
+#shut .s{left:0!important;top:0!important}
+#adA{left:0;width:936px;top:88px;height:240px;line-height:250px;font-size:208px;color:#EDB841}
+.logo{position:absolute;left:22px;top:324.06px;width:864.44px;height:172.28px}
+#btn{position:absolute;left:24px;top:576px;width:596px;height:158px}
+#btn svg{position:absolute;left:0;top:0;width:596px;height:158px}
+#btn .fr{left:0;width:590px;top:0;height:150px;line-height:146px;font-size:62px;color:#FFF4DC}
+#lien{left:24px;width:596px;top:752px;height:100px;line-height:100px;font-size:66px;color:#F6E9CD}
+#armclip{position:absolute;left:0;top:0;width:1080px;height:1268px;overflow:hidden}
+#phone{position:absolute;left:206px;top:456px;width:668px;height:1390px}
+#phone .body{position:absolute;inset:0;border-radius:66px;background:#1d1b1c;box-shadow:16px 20px 0 rgba(10,35,29,.6)}
+#phone .scr{position:absolute;left:24px;top:24px;width:620px;height:1342px;border-radius:44px;overflow:hidden}
+#phone img{position:absolute;left:0;top:0;width:620px;height:1342px}
+#page{position:absolute;left:111px;top:150px;width:858px;height:1213px;background:#fff;box-shadow:12px 14px 0 rgba(10,35,29,.6)}
+#page img{position:absolute;left:0;top:0;width:858px;height:1213px}
+.cover{position:absolute;background:#fff}
+.hl{position:absolute;background:#F3D28C;mix-blend-mode:multiply;transform-origin:0 50%}
+.strip{position:absolute;left:0;top:0;width:410px;height:42px}
+.strip .s{left:0!important;top:0!important}
+.strip .fr{left:0;top:0;width:410px;height:42px;line-height:40px;font-size:24px;color:#153F35}
+#title{position:absolute;left:24px;top:174px;width:800px;height:270px}
+#title .s{left:0!important;top:0!important}
+#title .fr{left:0;width:800px;top:12px;font-size:92px;line-height:1.24}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="24.5" data-width="1080" data-height="1920">
+
+<div id="shop" class="scene clip" data-start="0" data-duration="24.5" data-track-index="0"><div id="shopbox" class="g">
+ <div id="world" class="cam" data-layout-allow-overflow>
+  <img class="s" data-layout-ignore src="assets/art/back.webp" alt="" style="left:60px;top:430px;width:960px;height:900px">
+  <img id="tin" class="s" data-layout-ignore src="assets/art/tin1.webp" alt="" style="left:768px;top:690px;width:68px;height:98px"><img id="tea" class="s" data-layout-ignore src="assets/art/tea1.webp" alt="" style="left:184px;top:672px;width:96px;height:120px">
+  <img class="s" data-layout-ignore src="assets/art/roll.webp" alt="" style="left:72px;top:436px;width:936px;height:60px"><img class="s" data-layout-ignore src="assets/art/hang.webp" alt="" style="left:80px;top:470px;width:930px;height:340px">
+  <img class="s" data-layout-ignore src="assets/art/till.webp" alt="" style="left:96px;top:978px;width:272px;height:242px"><img id="tray" class="s" data-layout-ignore src="assets/art/tray.webp" alt="" style="left:86px;top:1144px;width:290px;height:92px"><img id="drawer" class="s" data-layout-ignore src="assets/art/drawer.webp" alt="" style="left:88px;top:1142px;width:286px;height:76px">
+  <div id="boy" class="g"><img class="s" data-layout-ignore src="assets/art/torso.webp" alt="" style="left:350px;top:1040px;width:380px;height:280px">
+   <div id="head" class="g"><img id="h_bored" class="s" data-layout-ignore src="assets/art/head_bored.webp" alt="" style="left:420px;top:790px;width:240px;height:300px"><img id="h_stop" class="s" data-layout-ignore src="assets/art/head_stop.webp" alt="" style="left:420px;top:790px;width:240px;height:300px"><img id="h_right" class="s" data-layout-ignore src="assets/art/head_right.webp" alt="" style="left:420px;top:790px;width:240px;height:300px"><img id="h_left" class="s" data-layout-ignore src="assets/art/head_left.webp" alt="" style="left:420px;top:790px;width:240px;height:300px"><img id="h_down" class="s" data-layout-ignore src="assets/art/head_down.webp" alt="" style="left:420px;top:790px;width:240px;height:300px"><img id="h_smile" class="s" data-layout-ignore src="assets/art/head_smile.webp" alt="" style="left:420px;top:790px;width:240px;height:300px"><img id="h_blink" class="s" data-layout-ignore src="assets/art/head_blink.webp" alt="" style="left:420px;top:790px;width:240px;height:300px"></div>
+  </div>
+  <img id="a_chin" class="s" data-layout-ignore src="assets/art/arm_chin.webp" alt="" style="left:360px;top:1040px;width:230px;height:270px">
+  <img class="s" data-layout-ignore src="assets/art/counter.webp" alt="" style="left:74px;top:1090px;width:932px;height:486px">
+  <img id="coins" class="s" data-layout-ignore src="assets/art/coins.webp" alt="" style="left:398px;top:1262px;width:120px;height:60px"><img id="change" class="s" data-layout-ignore src="assets/art/change.webp" alt="" style="left:520px;top:1262px;width:80px;height:50px">
+  <img id="a_rest" class="s" data-layout-ignore src="assets/art/arm_rest.webp" alt="" style="left:540px;top:1090px;width:260px;height:240px"><img id="a_point" class="s" data-layout-ignore src="assets/art/arm_point.webp" alt="" style="left:150px;top:770px;width:280px;height:430px">
+  <div id="reachg" class="g"><img id="tinhand" class="s" data-layout-ignore src="assets/art/tin1.webp" alt="" style="left:768px;top:690px;width:68px;height:98px"><img class="s" data-layout-ignore src="assets/art/arm_reach.webp" alt="" style="left:640px;top:690px;width:220px;height:520px"></div>
+  <div id="nbg" class="g"><img class="s" data-layout-ignore src="assets/art/notebook.webp" alt="" style="left:366px;top:1104px;width:330px;height:234px">
+   <svg class="s" style="left:366px;top:1104px;width:330px;height:234px" viewBox="366 1104 330 234"><path id="tick" d="M560 1262L574 1280Q590 1240 622 1216" fill="none" stroke="#D2452D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100 200"/></svg></div>
+  <img id="a_pen" class="s" data-layout-ignore src="assets/art/arm_pen.webp" alt="" style="left:520px;top:1140px;width:250px;height:170px">
+  <div id="shutclip" data-layout-ignore><div id="shut"><img class="s" data-layout-ignore src="assets/art/shutter.webp" alt="" style="left:72px;top:432px;width:936px;height:1140px">
+    <div id="adA" class="ar" data-layout-allow-overlap dir="rtl" lang="ar">راه عندك التجربة</div>
+    <svg id="lgBars" class="logo" viewBox="0 -1.34 516.26 102.89"><path fill="#F6E9CD" d="M7 0h74a7 7 0 0 1 0 14h-74a7 7 0 0 1 0-14zM54 21.5h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14zM32.5 43h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14zM11 64.5h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14zM7 86h74a7 7 0 0 1 0 14h-74a7 7 0 0 1 0-14z"/></svg><svg id="lgWord" class="logo" viewBox="0 -1.34 516.26 102.89"><path fill="#F6E9CD" d="M133.44 101.54Q122.1 101.54 113.95 96.78Q105.79 92.01 101.4 83.36Q97 74.7 97 62.95Q97 51.34 101.33 42.62Q105.66 33.89 113.61 28.96Q121.56 24.03 132.3 24.03Q139.15 24.03 145.36 26.24Q151.56 28.46 156.36 33.09Q161.16 37.72 163.88 44.87Q166.6 52.01 166.6 61.88V67.38H105.26V55.5H157.94L149.75 58.99Q149.75 52.68 147.81 47.89Q145.86 43.09 142 40.4Q138.14 37.72 132.37 37.72Q126.6 37.72 122.57 40.44Q118.54 43.15 116.43 47.68Q114.32 52.21 114.32 57.79V65.97Q114.32 73.09 116.73 77.99Q119.15 82.89 123.51 85.37Q127.87 87.85 133.64 87.85Q137.47 87.85 140.59 86.74Q143.71 85.64 145.99 83.46Q148.28 81.28 149.42 78.12L165.46 81.41Q163.64 87.45 159.28 91.98Q154.92 96.51 148.38 99.03Q141.83 101.54 133.44 101.54ZM212.91 24.97V38.66H170.29V24.97ZM180.96 7.11H198.41V78.86Q198.41 82.95 200.15 84.87Q201.9 86.78 205.86 86.78Q207.07 86.78 209.05 86.48Q211.03 86.17 212.23 85.91L214.99 99.4Q212.1 100.27 209.08 100.64Q206.06 101.01 203.31 101.01Q192.5 101.01 186.73 95.64Q180.96 90.27 180.96 80.34ZM244.99 101.54Q237.87 101.54 232.17 98.96Q226.46 96.38 223.17 91.34Q219.89 86.31 219.89 78.93Q219.89 72.55 222.27 68.39Q224.65 64.23 228.71 61.74Q232.77 59.26 237.87 57.99Q242.97 56.71 248.48 56.17Q254.99 55.44 259.08 54.9Q263.17 54.36 265.09 53.15Q267 51.95 267 49.4V49.06Q267 45.37 265.52 42.79Q264.05 40.2 261.13 38.83Q258.21 37.45 253.91 37.45Q249.55 37.45 246.36 38.79Q243.17 40.13 241.16 42.28Q239.15 44.43 238.21 46.91L222.03 43.62Q224.25 36.98 228.88 32.65Q233.51 28.32 239.92 26.17Q246.33 24.03 253.85 24.03Q259.15 24.03 264.55 25.27Q269.95 26.51 274.45 29.46Q278.95 32.42 281.7 37.38Q284.45 42.35 284.45 49.87V100H267.74V89.66H267.07Q265.39 92.82 262.47 95.54Q259.55 98.26 255.22 99.9Q250.89 101.54 244.99 101.54ZM249.48 88.59Q254.92 88.59 258.85 86.44Q262.77 84.3 264.95 80.77Q267.13 77.25 267.13 73.09V64.23Q266.26 64.9 264.21 65.5Q262.17 66.11 259.65 66.58Q257.13 67.05 254.68 67.38Q252.23 67.72 250.56 67.92Q246.66 68.46 243.51 69.66Q240.36 70.87 238.58 73.05Q236.8 75.23 236.8 78.72Q236.8 81.95 238.44 84.13Q240.09 86.31 242.94 87.45Q245.79 88.59 249.48 88.59ZM374.32 101.34Q361.16 101.34 350.83 95.23Q340.49 89.13 334.52 77.65Q328.54 66.17 328.54 50.07Q328.54 33.89 334.55 22.38Q340.56 10.87 350.93 4.77Q361.3 -1.34 374.32 -1.34Q382.5 -1.34 389.65 0.97Q396.8 3.29 402.4 7.75Q408.01 12.21 411.63 18.66Q415.26 25.1 416.46 33.29H398.41Q397.54 28.79 395.42 25.37Q393.31 21.95 390.15 19.56Q387 17.18 383.04 15.94Q379.08 14.7 374.58 14.7Q366.4 14.7 360.05 18.83Q353.71 22.95 350.12 30.84Q346.53 38.72 346.53 50.07Q346.53 61.54 350.15 69.4Q353.78 77.25 360.12 81.28Q366.46 85.3 374.52 85.3Q379.01 85.3 382.97 84.06Q386.93 82.82 390.12 80.44Q393.31 78.05 395.46 74.6Q397.6 71.14 398.41 66.71H416.53Q415.52 73.89 412.13 80.17Q408.74 86.44 403.24 91.21Q397.74 95.97 390.46 98.66Q383.17 101.34 374.32 101.34ZM458.54 100 422.91 0H442.57L460.29 51.95Q462.77 59.73 465.66 69.9Q468.54 80.07 471.9 92.89H468.14Q471.5 79.87 474.28 69.8Q477.07 59.73 479.48 51.95L496.66 0H516.26L481.23 100Z"/></svg>
+    <div id="btn"><svg viewBox="0 0 596 158"><path d="M20 22Q160 12 300 17T584 20Q592 80 585 150Q440 158 290 152T16 151Q8 90 20 22Z" fill="#0f2f28"/><path d="M12 12Q150 3 292 8T576 10Q585 70 577 140Q430 149 282 143T10 141Q2 80 12 12Z" fill="#D2452D"/><path d="M26 25Q150 17 292 21T562 24Q568 70 563 127Q430 135 282 130T24 128Q18 80 26 25Z" fill="none" stroke="#F6E9CD" stroke-width="4"/></svg><div class="fr">Créer mon CV</div></div>
+    <div id="lien" class="fr">Lien en bio</div>
+    <img class="s" data-layout-ignore src="assets/art/slats.webp" alt="" style="left:72px;top:432px;width:936px;height:1140px">
+  </div></div>
+  <div id="armclip" data-layout-ignore><div id="armsup" class="g"><img class="s" data-layout-ignore src="assets/art/arm_upL.webp" alt="" style="left:280px;top:420px;width:170px;height:860px"><img class="s" data-layout-ignore src="assets/art/arm_upR.webp" alt="" style="left:630px;top:420px;width:170px;height:860px"></div></div>
+  <img class="s" data-layout-ignore src="assets/art/facade.webp" alt="" style="left:-100px;top:-140px;width:1280px;height:2200px"><img class="s" data-layout-ignore src="assets/art/awning.webp" alt="" style="left:10px;top:316px;width:1060px;height:170px">
+  <div id="signtxt" class="ar" data-layout-allow-overlap dir="rtl" lang="ar">حانوت عمي</div>
+  <div id="fg" class="g">
+   <img class="s" data-layout-ignore src="assets/art/butane.webp" alt="" style="left:90px;top:1420px;width:330px;height:330px"><img class="s" data-layout-ignore src="assets/art/stool.webp" alt="" style="left:686px;top:1376px;width:330px;height:372px">
+   <div id="catsleep" class="g"><img id="c_shut" class="s" data-layout-ignore src="assets/art/cat_shut.webp" alt="" style="left:690px;top:1262px;width:260px;height:144px"><img id="c_one" class="s" data-layout-ignore src="assets/art/cat_one.webp" alt="" style="left:690px;top:1262px;width:260px;height:144px"></div>
+   <div id="catsit" class="g"><img id="c_tail" class="s" data-layout-ignore src="assets/art/cat_tail.webp" alt="" style="left:860px;top:1270px;width:110px;height:130px"><img class="s" data-layout-ignore src="assets/art/cat_body.webp" alt="" style="left:740px;top:1220px;width:170px;height:186px"><div id="chead" class="g"><img id="ch_open" class="s" data-layout-ignore src="assets/art/cathead_open.webp" alt="" style="left:756px;top:1120px;width:130px;height:126px"><img id="ch_shut" class="s" data-layout-ignore src="assets/art/cathead_shut.webp" alt="" style="left:756px;top:1120px;width:130px;height:126px"></div></div>
+  </div>
+  <div id="tA" class="tag" style="left:78px;top:838px;width:306px;height:140px"><div class="string" style="left:150px;top:130px;height:24px;width:6px;background:#8b8f8c"></div>
+    <div class="face front"><img class="s" data-layout-ignore src="assets/art/tagA.webp" alt="" style="left:0px;top:0px;width:322px;height:158px"><div class="ar" data-layout-allow-overlap dir="rtl" lang="ar" style="top:7px;left:-5px;height:140px;line-height:146px;font-size:80px">كنشد الصندوق</div></div>
+    <div class="face back"><img class="s" data-layout-ignore src="assets/art/backA.webp" alt="" style="left:0px;top:0px;width:322px;height:158px"><div class="fr" style="top:12px;font-size:49px">Tenue de<br>la caisse</div></div></div>
+  <div id="tB" class="tag" style="left:640px;top:806px;width:326px;height:140px">
+    <div class="face front"><img class="s" data-layout-ignore src="assets/art/tagB.webp" alt="" style="left:0px;top:0px;width:342px;height:158px"><div class="ar" data-layout-allow-overlap dir="rtl" lang="ar" style="top:15px;left:-10px;height:140px;line-height:146px;font-size:88px">كنقاد السلعة</div></div>
+    <div class="face back"><img class="s" data-layout-ignore src="assets/art/backB.webp" alt="" style="left:0px;top:0px;width:342px;height:158px"><div class="fr" style="top:10px;font-size:50px">Gestion<br>du stock</div></div><img class="s" data-layout-ignore src="assets/art/clip.webp" alt="" style="left:146px;top:-34px;width:40px;height:64px"></div>
+  <div id="tC" class="tag" style="left:322px;top:556px;width:430px;height:166px"><div class="string" style="left:214px;top:-110px;height:116px"></div>
+    <div class="face front"><img class="s" data-layout-ignore src="assets/art/tagC.webp" alt="" style="left:0px;top:0px;width:446px;height:184px"><div class="ar" data-layout-allow-overlap dir="rtl" lang="ar" style="top:18px;left:-12px;height:166px;line-height:176px;font-size:94px">كنهضر مع الكليان</div></div>
+    <div class="face back"><img class="s" data-layout-ignore src="assets/art/backC.webp" alt="" style="left:0px;top:0px;width:446px;height:184px"><div class="fr" style="top:30px;font-size:41px">Accueil et conseil<br>des clients</div></div></div>
+  <div id="tD" class="tag" style="left:372px;top:1346px;width:320px;height:140px">
+    <div class="face front"><img class="s" data-layout-ignore src="assets/art/tagD.webp" alt="" style="left:0px;top:0px;width:336px;height:158px"><div class="ar" data-layout-allow-overlap dir="rtl" lang="ar" style="top:15px;left:-8px;height:140px;line-height:144px;font-size:74px">كنحسب الكارني</div></div>
+    <div class="face back"><img class="s" data-layout-ignore src="assets/art/backD.webp" alt="" style="left:0px;top:0px;width:336px;height:158px"><div class="fr" style="top:26px;font-size:36px">Suivi des<br>comptes clients</div></div><img class="s" data-layout-ignore src="assets/art/clip.webp" alt="" style="left:142px;top:-36px;width:40px;height:64px"></div>
+  <img id="customer" class="s" data-layout-ignore src="assets/art/customer.webp" alt="" style="left:540px;top:1040px;width:540px;height:1020px">
+  <img id="cust" class="s" data-layout-ignore src="assets/art/cust_hand.webp" alt="" style="left:240px;top:1290px;width:290px;height:810px">
+  <div id="card1" class="tag" style="left:105px;top:474px;width:870px;height:300px"><div class="s" style="left:0;top:0"><img class="s" data-layout-ignore src="assets/art/card1.webp" alt="" style="left:0px;top:0px;width:886px;height:344px"></div><img class="s" data-layout-ignore src="assets/art/clip.webp" alt="" style="left:96px;top:-26px;width:40px;height:64px"><img class="s" data-layout-ignore src="assets/art/clip.webp" alt="" style="left:740px;top:-26px;width:40px;height:64px">
+    <div class="ar" data-layout-allow-overlap dir="rtl" lang="ar" style="left:0;width:870px;top:14px;height:210px;line-height:196px;font-size:208px">ما عندي حتى تجربة</div>
+    <div class="fr" data-layout-allow-overlap style="left:0;width:870px;top:212px;font-size:50px;line-height:70px">« Je n’ai aucune expérience »</div></div>
+  <div id="card2" class="tag" style="left:366px;top:566px;width:400px;height:216px"><img class="s" data-layout-ignore src="assets/art/card2.webp" alt="" style="left:0px;top:0px;width:416px;height:234px">
+    <div class="ar" data-layout-allow-overlap dir="rtl" lang="ar" style="left:0;width:390px;top:2px;height:150px;line-height:160px;font-size:150px">بصّح؟</div>
+    <div class="fr" style="left:0;width:390px;top:138px;font-size:44px;line-height:60px">Vraiment ?</div>
+    <img class="s" data-layout-ignore src="assets/art/hand_card.webp" alt="" style="left:366px;top:62px;width:440px;height:200px"></div>
+ </div>
+</div></div>
+
+<div id="over" class="scene clip" data-start="15.15" data-duration="4.75" data-track-index="1"><div id="sheet" class="scene">
+ <div id="ow" class="cam" data-layout-allow-overflow>
+  <img class="s" data-layout-ignore src="assets/art/table.webp" alt="" style="left:-160px;top:-160px;width:1400px;height:2700px">
+  <div id="page"><img src="assets/cv-ayoub.png" alt="" data-layout-ignore><div id="hl1" class="hl" style="left:72.4px;top:553.3px;width:323.1px;height:19.5px"></div><div id="cv1" class="cover" style="left:72.4px;top:550.0px;width:345.8px;height:25.9px"></div><div id="hl2" class="hl" style="left:72.4px;top:583.5px;width:152.4px;height:19.5px"></div><div id="cv2" class="cover" style="left:72.4px;top:580.3px;width:345.8px;height:25.9px"></div><div id="hl3" class="hl" style="left:72.4px;top:614.9px;width:349.0px;height:19.5px"></div><div id="cv3" class="cover" style="left:72.4px;top:611.6px;width:348.0px;height:25.9px"></div><div id="hl4" class="hl" style="left:72.4px;top:645.1px;width:205.3px;height:19.5px"></div><div id="cv4" class="cover" style="left:72.4px;top:641.9px;width:345.8px;height:25.9px"></div></div>
+  <div id="phone" data-layout-ignore><div class="body"></div><div class="scr"><img src="assets/ayoub-details.png" alt=""></div></div>
+  <div id="s1" class="strip"><img class="s" data-layout-ignore src="assets/art/strip.webp" alt="" style="left:0px;top:0px;width:426px;height:60px"><div class="fr">Accueil et conseil des clients</div></div><div id="s2" class="strip"><img class="s" data-layout-ignore src="assets/art/strip.webp" alt="" style="left:0px;top:0px;width:426px;height:60px"><div class="fr">Tenue de la caisse</div></div><div id="s3" class="strip"><img class="s" data-layout-ignore src="assets/art/strip.webp" alt="" style="left:0px;top:0px;width:426px;height:60px"><div class="fr">Gestion du stock</div></div><div id="s4" class="strip"><img class="s" data-layout-ignore src="assets/art/strip.webp" alt="" style="left:0px;top:0px;width:426px;height:60px"><div class="fr">Suivi des comptes clients</div></div>
+ </div>
+ <div id="title"><img class="s" data-layout-ignore src="assets/art/title.webp" alt="" style="left:0px;top:0px;width:816px;height:288px"><div class="fr">Les jobs d’été<br>comptent aussi</div></div>
+ <div id="grab" class="g" data-layout-ignore style="left:300px;top:1180px;width:374px;height:1892px"><img class="s" src="assets/art/arm_upL.webp" alt="" style="left:0;top:0;width:374px;height:1892px"></div>
+</div></div>
+
+<audio id="mus" src="assets/oud.mp3" data-start="0" data-duration="24.5" data-volume="0.6" data-fade-out="0.6" data-track-index="10"></audio>
+<audio id="fx1" src="assets/sfx/coins-scatter.mp3" data-start="0.40" data-media-start="0.3" data-duration="1.7" data-volume="0.55" data-track-index="21"></audio>
+<audio id="fx2" src="assets/sfx/cash-register.mp3" data-start="4.45" data-duration="1.8" data-volume="0.6" data-track-index="22"></audio>
+<audio id="fx3" src="assets/sfx/page-turn.mp3" data-start="7.70" data-duration="1" data-volume="0.6" data-track-index="23"></audio>
+<audio id="fx4" src="assets/sfx/shop-bell.mp3" data-start="9.25" data-duration="1.49" data-volume="0.5" data-track-index="24"></audio>
+<audio id="fx5" src="assets/sfx/pen-click.mp3" data-start="12.70" data-duration="0.45" data-volume="0.6" data-track-index="25"></audio>
+<audio id="fx6" src="assets/sfx/page-turn.mp3" data-start="13.15" data-duration="0.84" data-playback-rate="1.2" data-volume="0.6" data-track-index="26"></audio>
+<audio id="fx7" src="assets/sfx/heavy-clack.mp3" data-start="20.26" data-duration="0.70" data-playback-rate="1.4" data-volume="0.3" data-track-index="27"></audio>
+<audio id="fx8" src="assets/sfx/heavy-clack.mp3" data-start="20.43" data-duration="0.54" data-playback-rate="1.8" data-volume="0.22" data-track-index="28"></audio>
+<audio id="fx9" src="assets/sfx/heavy-clack.mp3" data-start="20.56" data-duration="0.53" data-playback-rate="1.85" data-volume="0.22" data-track-index="29"></audio>
+<audio id="fx10" src="assets/sfx/heavy-clack.mp3" data-start="20.69" data-duration="0.52" data-playback-rate="1.9000000000000001" data-volume="0.22" data-track-index="30"></audio>
+<audio id="fx11" src="assets/sfx/heavy-clack.mp3" data-start="20.82" data-duration="0.50" data-playback-rate="1.9500000000000002" data-volume="0.22" data-track-index="31"></audio>
+<audio id="fx12" src="assets/sfx/heavy-clack.mp3" data-start="20.95" data-duration="0.49" data-playback-rate="2.0" data-volume="0.22" data-track-index="32"></audio>
+<audio id="fx13" src="assets/sfx/heavy-clack.mp3" data-start="21.32" data-duration="0.98" data-volume="0.9" data-track-index="33"></audio>
+</div>
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+gsap.config({ force3D: false });
+const $ = (s, v) => gsap.set(s, v);
+// camera: put world point (wx,wy) at frame point (fx,fy) with zoom z
+const cam = (z, wx, wy, fx = 512, fy = 790) => ({ x: fx - wx * z, y: fy - wy * z, scale: z });
+const show = (s, t, on = 1) => tl.set(s, { opacity: on }, t);
+const heads = ["bored", "stop", "right", "left", "down", "smile", "blink"];
+const face = (n, t) => heads.forEach(h => show("#h_" + h, t, h === n ? 1 : 0));
+
+/* ---- start state ---- */
+const wide1 = cam(1.05, 540, 960, 540, 945);
+$("#world", wide1);
+heads.forEach(h => $("#h_" + h, { opacity: h === "bored" ? 1 : 0 }));
+$("#head", { transformOrigin: "540px 1079px", rotation: -6, y: 6 });
+$("#tin,#c_one,#catsit,#nbg,#a_pen,#a_point,#reachg,#customer,#armsup,#card2,#tA,#tB,#tC,#tD,#ch_shut", { opacity: 0 });
+$("#coins", { opacity: 0 });
+$("#tray", { transformOrigin: "50% 0%", scaleY: 0 });
+$("#shut", { y: -1140 });
+$(".back", { rotationX: 0, opacity: 0 });
+$("#cust", { x: -20, y: 330 });
+$("#tick", { strokeDashoffset: 100.5, opacity: 0 });
+
+/* ---- 1. ma 3andi 7tta tajriba ---- */
+tl.to("#cust", { x: 0, y: 0, duration: .36, ease: "power3.out" }, .1)
+  .set("#coins", { opacity: 1 }, .5).fromTo("#coins", { y: -26 }, { y: 0, duration: .14, ease: "bounce.out" }, .5)
+  .to("#cust", { x: -60, y: 760, duration: .4, ease: "power2.in" }, .85)
+  .to("#a_rest", { x: -64, y: 10, duration: .34, ease: "power2.inOut" }, 1.25)
+  .to("#change", { x: -64, y: 14, duration: .34, ease: "power2.inOut" }, 1.25)
+  .to("#a_rest", { x: 0, y: 0, duration: .4, ease: "power2.inOut" }, 1.72)
+  .set("#cust", { x: 80, y: 760 }, 1.7)
+  .to("#cust", { x: 42, y: -8, duration: .34, ease: "power3.out" }, 1.86)
+  .to("#cust", { x: 60, y: 760, duration: .42, ease: "power2.in" }, 2.3)
+  .to("#change", { x: -46, y: 782, duration: .42, ease: "power2.in" }, 2.3);
+// the card loses its left peg and drops
+tl.to("#card1", { rotation: -17, transformOrigin: "754px 6px", duration: .2, ease: "power2.in" }, 2.74)
+  .to("#card1", { y: 1500, rotation: -34, duration: .36, ease: "power2.in" }, 2.94);
+
+/* ---- 2. bssa7 ? ---- */
+tl.to("#world", { ...cam(1.42, 640, 566, 540, 214), duration: .42, ease: "power3.inOut" }, 2.8);
+face("stop", 2.88);
+tl.to("#head", { rotation: 0, y: -4, duration: .2, ease: "back.out(2)" }, 2.86)
+  .to("#a_chin", { y: 250, duration: .26, ease: "power2.in" }, 2.88)
+  .set("#card2", { opacity: 1 }, 2.95)
+  .fromTo("#card2", { x: 720, rotation: 9 }, { x: 0, rotation: -2, duration: .3, ease: "back.out(1.1)" }, 2.95);
+show("#c_shut", 3.5, 0); show("#c_one", 3.5);
+tl.to("#card2", { x: 760, duration: .3, ease: "power2.in" }, 4.0);
+
+/* ---- flips: each face turns through 90 degrees, so the text is flat when it is read ---- */
+const flip = (id, t, ax, origin, dir = 1, out = .15, back = .34) => {
+  const f = id + " .front", b = id + " .back";
+  tl.fromTo(f, { [ax]: 0, transformOrigin: origin, transformPerspective: 700 }, { [ax]: 90 * dir, duration: out, ease: "power2.in" }, t)
+    .set(f, { opacity: 0 }, t + out).set(b, { opacity: 1 }, t + out)
+    .fromTo(b, { [ax]: -90 * dir, transformOrigin: origin, transformPerspective: 700 }, { [ax]: 0, duration: back, ease: "back.out(1.7)", immediateRender: false }, t + out);
+};
+
+/* ---- 3a. the till ---- */
+tl.to("#world", { ...cam(2.32, 231, 1034), duration: .46, ease: "power3.inOut" }, 4.0);
+face("down", 4.2); show("#coins", 4.3, 0); show("#a_rest", 4.4, 0); show("#c_shut", 4.5); show("#c_one", 4.5, 0);
+tl.to("#tray", { scaleY: 1, duration: .13, ease: "none" }, 4.44)
+  .to("#drawer", { y: 66, scaleX: 1.07, duration: .13, ease: "none" }, 4.44)
+  .to("#drawer", { y: 60, duration: .1, ease: "power1.out" }, 4.57)
+  .set("#tA", { opacity: 1 }, 4.46)
+  .fromTo("#tA", { scaleY: 0, transformOrigin: "50% 108%" }, { scaleY: 1, duration: .26, ease: "back.out(2.2)" }, 4.46);
+flip("#tA", 5.42, "rotationX", "50% 50%");
+
+/* ---- 3b. the tin ---- */
+tl.to("#world", { ...cam(2.1, 803, 806), duration: .5, ease: "power2.inOut" }, 6.3);
+face("right", 6.35);
+tl.set("#reachg", { opacity: 1 }, 6.4).set("#tB", { opacity: 1 }, 6.5)
+  .fromTo("#tB", { rotation: 26, transformOrigin: "50% -8%" }, { rotation: 0, duration: .5, ease: "elastic.out(1,.55)" }, 6.5)
+  .fromTo("#reachg", { x: 0, y: -6, rotation: -30, transformOrigin: "700px 1160px" }, { y: -14, rotation: 0, duration: .5, ease: "power2.inOut" }, 6.62)
+  .to("#reachg", { y: 0, duration: .1, ease: "power2.in" }, 7.14)
+  .set("#tin", { opacity: 1 }, 7.26).set("#tinhand", { opacity: 0 }, 7.26)
+  .to("#reachg", { x: 40, y: 330, duration: .32, ease: "power2.in" }, 7.32)
+  .set("#reachg", { opacity: 0 }, 7.66);
+flip("#tB", 7.68, "rotationY", "50% 50%", -1);
+
+/* ---- 3c. the customer ---- */
+tl.to("#world", { ...cam(1.45, 500, 556, 540, 214), duration: .55, ease: "power2.inOut" }, 8.6);
+face("left", 8.7); show("#catsleep", 8.8, 0); show("#catsleep", 11.4, 1);
+tl.set("#customer", { opacity: 1 }, 8.6)
+  .fromTo("#customer", { x: 420, y: 30 }, { x: 0, y: 0, duration: .55, ease: "power2.out" }, 8.72)
+  .to("#customer", { y: 14, duration: .16, yoyo: true, repeat: 1, ease: "power1.inOut" }, 9.75)
+  .set("#a_point", { opacity: 1 }, 8.9)
+  .fromTo("#a_point", { rotation: -52, y: 120, transformOrigin: "88% 88%" }, { rotation: 0, y: 0, duration: .32, ease: "back.out(1.6)" }, 8.95)
+  .to("#tea", { rotation: -7, y: -5, scale: 1.12, transformOrigin: "20% 100%", duration: .2, ease: "back.out(2)" }, 9.22)
+  .set("#tC", { opacity: 1 }, 8.75)
+  .fromTo("#tC", { y: -330 }, { y: 0, duration: .34, ease: "back.out(1.3)" }, 8.86);
+face("blink", 9.6); face("left", 9.7);
+{ // spins one and a half turns on its string
+  const f = "#tC .front", b = "#tC .back", t = 9.98, o = { transformOrigin: "50% 50%", transformPerspective: 900 };
+  tl.fromTo(f, { rotationY: 0, ...o }, { rotationY: 90, duration: .13, ease: "power2.in" }, t)
+    .set(f, { opacity: 0 }, t + .13).set(b, { opacity: 1 }, t + .13)
+    .fromTo(b, { rotationY: -90, ...o }, { rotationY: 90, duration: .13, ease: "none", immediateRender: false }, t + .13)
+    .set(b, { opacity: 0 }, t + .26).set(f, { opacity: 1 }, t + .26)
+    .fromTo(f, { rotationY: -90 }, { rotationY: 90, duration: .15, ease: "none", immediateRender: false }, t + .26)
+    .set(f, { opacity: 0 }, t + .41).set(b, { opacity: 1 }, t + .41)
+    .fromTo(b, { rotationY: -90 }, { rotationY: 0, duration: .3, ease: "back.out(1.4)", immediateRender: false }, t + .41);
+}
+
+/* ---- 3d. the credit notebook ---- */
+tl.to("#world", { ...cam(2.25, 531, 1296), duration: .5, ease: "power2.inOut" }, 11.15)
+  .to("#customer", { x: 620, duration: .4, ease: "power2.in" }, 11.05)
+  .to("#a_point", { rotation: -40, y: 260, duration: .22, ease: "power2.in" }, 11.15);
+show("#a_point", 11.37, 0); show("#customer", 11.5, 0); face("down", 11.2);
+tl.to("#tea", { rotation: 0, y: 0, scale: 1, duration: .15 }, 11.3)
+  .set("#nbg", { opacity: 1 }, 11.15)
+  .fromTo("#nbg", { y: 260, rotation: 5, transformOrigin: "531px 1330px" }, { y: 0, rotation: 0, duration: .34, ease: "back.out(1.2)" }, 11.15)
+  .set("#tD", { opacity: 1 }, 11.42)
+  .fromTo("#tD", { scale: 1.35, rotation: -7, transformOrigin: "50% 0%" }, { scale: 1, rotation: 0, duration: .18, ease: "power3.in" }, 11.42)
+  .set("#a_pen", { opacity: 1 }, 11.4)
+  .fromTo("#a_pen", { x: 190, y: 120 }, { x: 14, y: 76, duration: .34, ease: "power2.out" }, 11.4)
+  .to("#a_pen", { x: 28, y: 92, duration: .07, ease: "none" }, 11.8)
+  .to("#a_pen", { x: 76, y: 30, duration: .14, ease: "power1.out" }, 11.87)
+  .set("#tick", { opacity: 1 }, 11.8)
+  .to("#tick", { strokeDashoffset: 72, duration: .07, ease: "none" }, 11.8)
+  .to("#tick", { strokeDashoffset: 0, duration: .14, ease: "power1.out" }, 11.87)
+  .to("#a_pen", { x: 200, y: 150, duration: .3, ease: "power2.in" }, 12.16);
+show("#a_pen", 12.47, 0);
+flip("#tD", 12.42, "rotationX", "50% 0%", -1, .16, .36);
+
+/* ---- 4. everything comes off its peg and lands on the counter ---- */
+tl.to("#world", { ...cam(1, 540, 960, 540, 960), duration: .42, ease: "power3.inOut" }, 13.4);
+face("smile", 13.5);
+[["#tC", 13.86, 14], ["#tA", 13.9, -22], ["#tB", 13.94, 18], ["#tD", 13.98, -12]].forEach(([s, t, r]) =>
+  tl.to(s, { y: 1500, rotation: r, duration: .42, ease: "power2.in" }, t));
+["#tA", "#tB", "#tC", "#tD"].forEach(s => show(s, 14.5, 0));
+
+$("#ow", cam(1.61, 540, 1211, 540, 440));
+$("#phone", { rotation: -1.5 });
+$("#page", { y: 520, scale: .72, transformOrigin: "50% 0%" });
+$("#title", { y: -620, rotation: -7 });
+$("#grab", { y: 1000 });
+$(".hl", { scaleX: 0 });
+// [strip, resting place, tilt, line centre on the page]
+const P = 858 / 794, rows = [["#s2", 470, 1078, -4, 539], ["#s3", 596, 1150, 2.5, 568], ["#s1", 500, 1640, 2, 511], ["#s4", 600, 1722, -4, 596]];
+rows.forEach(([s, x, y, r, ly], i) => {
+  const at = { x: x - 205, y: y - 21 }, d = [0, .07, .13, .2][i], n = +s[2];
+  tl.fromTo(s, { x: at.x, y: at.y - 260, rotation: r * -3, scale: 1.75, transformOrigin: "50% 50%" }, { x: at.x, y: at.y, rotation: r, scale: 1.22, duration: .2, ease: "power2.in" }, 14.25 + d);
+  const go = 15.42 + (n - 1) * .13;
+  tl.to(s, { x: 111 + 68 * P - 205 * (1 - .8), y: 150 + (ly + 9.5) * P - 21, rotation: 0, scale: .8, duration: .44, ease: "power2.inOut" }, go)
+    .fromTo("#cv" + n, { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 100%)", duration: .26, ease: "none" }, 16.75 + (n - 1) * .16)
+    .to(s, { clipPath: "inset(-10% 0% -20% 104%)", duration: .26, ease: "none" }, 16.75 + (n - 1) * .16)
+    .to("#hl" + n, { scaleX: 1, duration: .26, ease: "none" }, 16.75 + (n - 1) * .16);
+  $(s, { clipPath: "inset(-10% -5% -20% 0%)" });
+});
+tl.to("#ow", { x: 0, y: 0, scale: 1, duration: .55, ease: "power2.inOut" }, 15.2)
+  .to("#phone", { y: 1500, rotation: -6, duration: .5, ease: "power2.in" }, 15.22)
+  .to("#page", { y: 0, scale: 1, duration: .5, ease: "power3.out" }, 15.28)
+  .to("#ow", { ...cam(2.546, 186.6, 758, 100, 914), duration: .75, ease: "power2.inOut" }, 15.8)
+  .to("#title", { y: 0, rotation: -1.5, duration: .3, ease: "power3.in" }, 16.2)
+  .to("#title", { y: -8, duration: .06, yoyo: true, repeat: 1, ease: "power1.out" }, 16.5);
+
+/* ---- 5. he pulls the sheet away, then the shutter ---- */
+show("#shopbox", 14.4, 0); show("#shopbox", 18.4);
+tl.to("#grab", { y: 0, duration: .22, ease: "power3.out" }, 18.24)
+  .to("#sheet", { y: 1960, duration: .4, ease: "power3.in" }, 18.5)
+  .set("#nbg,#tray", { opacity: 0 }, 14.6).set("#drawer", { y: 0, scaleX: 1 }, 14.6)
+  .set("#catsleep", { opacity: 0 }, 14.6).set("#catsit", { opacity: 1 }, 14.6)
+  .set("#armsup", { opacity: 1 }, 14.6)
+  .set("#shut", { y: -1040 }, 14.6).set("#armsup", { y: 48 }, 14.6);
+tl.fromTo("#head", { rotation: -3, y: 0 }, { rotation: 3, duration: .3, ease: "power1.inOut", immediateRender: false }, 18.8);
+// one long pull, then five clicks of exactly one slat: each click brings out one bar of the Z, then the last pull lands
+[[19.15, .25, -456], [19.52, .05, -420], [19.65, .05, -384], [19.78, .05, -348], [19.91, .05, -312], [20.04, .05, -276], [20.24, .22, 0]].forEach(([t, d, y]) => {
+  tl.to("#shut", { y, duration: d, ease: d < .1 ? "none" : "power2.in" }, t).to("#armsup", { y: 1088 + y, duration: d, ease: d < .1 ? "none" : "power2.in" }, t);
+});
+tl.to("#boy", { y: 26, duration: .25, ease: "power2.in" }, 19.15)
+  .to("#shut", { y: -9, duration: .05, yoyo: true, repeat: 1, ease: "power1.out" }, 20.46)
+  .fromTo("#lgWord", { clipPath: "inset(0% 82% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: .36, ease: "none" }, 20.56)
+  .fromTo("#btn", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: .22, ease: "none" }, 20.94)
+  .fromTo("#lien", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: .16, ease: "none" }, 21.14)
+  // the cat jumps at the noise, then goes back to looking at us
+  .to("#catsit", { y: -34, duration: .1, yoyo: true, repeat: 1, ease: "power2.out" }, 20.49)
+  .to("#c_tail", { rotation: 16, transformOrigin: "12% 92%", duration: .45, yoyo: true, repeat: 3, ease: "sine.inOut" }, 21)
+  .to("#chead", { rotation: -9, transformOrigin: "821px 1236px", duration: .3, ease: "power2.inOut" }, 21.5);
+[22.0, 22.9].forEach(t => { show("#ch_open", t, 0); show("#ch_shut", t); show("#ch_open", t + .13); show("#ch_shut", t + .13, 0); });
+show("#tA", 8, 0); show("#tA", 13.42);
+tl.set({}, {}, 23.6);
+// reading time: three short holds, added after the French side has landed
+const holds = [[5.95, .3], [8.3, .1], [10.8, .5]];
+tl.getChildren(false).forEach(c => { const t = c.startTime(); c.startTime(t + holds.reduce((a, [p, d]) => a + (t > p ? d : 0), 0)); });
+window.__timelines["main"] = tl;
+</script>
+</body>
+</html>
