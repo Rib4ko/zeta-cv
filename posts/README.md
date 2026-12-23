@@ -1,6 +1,6 @@
 # Instagram posts for Zeta CV
 
-Two sets: [five simple posts with one look](#set-2-comment-on-fait) (`6-comment-on-fait`), and the five below, each with its own idea.
+Three sets: [three posts on AI and one CV per offer](#set-3-lia-un-cv-par-offre) (`7-ia-chaque-offre`), [five simple posts with one look](#set-2-comment-on-fait) (`6-comment-on-fait`), and the five below, each with its own idea.
 
 # Set 1: five different ideas
 
@@ -197,11 +197,76 @@ Alt text : Trois versions du CV de la même personne : conseiller de vente, cais
 
 ---
 
+# Set 3: L'IA, un CV par offre
+
+Folder `7-ia-chaque-offre`: three separate posts with the same look as Set 2. The angle is what people want: AI that makes a CV for each job, so they can apply to more of them. Post them in this order.
+
+| Image | Job | Says |
+| --- | --- | --- |
+| `1.png` | The promise | 20 offres ? L'IA te fait 20 CV. |
+| `2.png` | The proof | Un CV par offre, plus de réponses. 10 % → 18 % |
+| `3.png` | The feeling | Le message que tu attends. |
+
+**1. 20 offres ? L'IA te fait 20 CV**
+
+> Tu envoies le même CV partout ? L'IA peut en faire un pour chaque offre.
+>
+> Colle l'offre, attends une minute, relis, envoie. Et tu passes à la suivante.
+>
+> Ch7al mn offre katsift f simana ? Kteb ra9m.
+>
+> Lien en bio.
+>
+> #cvia #intelligenceartificielle #emploimaroc #cvmaroc
+
+First comment: « Envoie-le à quelqu'un qui cherche du travail en ce moment. »
+
+Alt text : Vingt CV de la même personne, chacun avec un titre de poste différent surligné en jaune.
+
+**2. Un CV par offre, plus de réponses**
+
+> Un test publié en 2026 par Kickresume : le même CV envoyé partout a eu 10 % de réponses positives. Adapté à chaque offre, 18 %.
+>
+> C'est un petit test, fait aux États-Unis. Mais l'idée est simple : un recruteur répond plus quand le CV parle de son poste.
+>
+> Adapter à la main, ça prend du temps. L'IA de Zeta CV le fait en une minute environ, et tu relis.
+>
+> Nta/nti, le même CV partout, wla wa7ed l kol offre ?
+>
+> #cvia #emploimaroc #rechercheemploi #cvmaroc
+
+First comment: « Source : kickresume.com, "job application experiment", 204 candidatures en tout. »
+
+Alt text : Deux grilles de 100 cases. Même CV partout : 10 % de réponses positives. CV adapté à l'offre : 18 %.
+
+**3. Le message que tu attends**
+
+> « Êtes-vous disponible jeudi à 10h pour un entretien ? »
+>
+> Pour l'avoir, il faut d'abord un CV qui parle du poste. Colle l'offre, l'IA adapte le tien.
+>
+> Chkoun awel wa7ed ghadi t3eyet lih mlli twesslek ? Tagih hna.
+>
+> (Ce message est inventé. On te souhaite le vrai.)
+>
+> #cvia #entretien #emploimaroc #khdma
+
+First comment: « Nous, c'est Mama. ❤️ »
+
+Alt text : Un recruteur propose un entretien jeudi à 10h, puis un message à Mama et sa réponse : « Tbarkellah 3lik a weldi ».
+
+**About the numbers.** The [Kickresume test](https://www.kickresume.com/en/press/job-application-experiment/) compared two CVs written by AI, one sent unchanged and one adapted to each job, 51 applications each. It tested Kickresume's CVs, not Zeta CV's, so never write that Zeta CV gives 18 %. The best CV of the whole test was written by a person (31 %), which is one more reason to tell people to reread.
+
+**What not to promise.** Not "trouve un travail", not "des centaines par jour", and not that the app applies for people: it writes the CV, they send it.
+
+---
+
 ## What is real and what is invented
 
 - The app screens and the before/after sentences come from the app.
 - Mehdi Alaoui, Comptoir du Port, Boutique Nour and Maison Atlas are invented.
 - In `6-comment-on-fait`, the sentences in images 1, 2 and 4 come from the app. The "Caissier" and "Magasinier" versions in image 5 were typed by hand to show the idea.
+- In `7-ia-chaque-offre`, the 20 job titles and the messages in image 3 are invented to show the idea.
 - The six dictionary entries and the ready-made answers were written by hand, not by the app.
 
 ## Changing an image
