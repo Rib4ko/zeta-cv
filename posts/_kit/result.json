@@ -1,0 +1,372 @@
+{
+ "cvId": "cv-post",
+ "step": "job",
+ "doc": {
+  "language": "fr",
+  "direction": "ltr",
+  "basics": {
+   "name": "Mehdi Alaoui",
+   "headline": "Conseiller de vente",
+   "location": "Casablanca",
+   "phone": "+212 6 00 00 00 00",
+   "email": "mehdi@example.com",
+   "links": []
+  },
+  "summary": "Vendeur avec une expérience en accueil client, tenue de caisse et gestion des stocks. Titulaire d'une licence en gestion, à la recherche d'un poste de conseiller de vente au sein d'une boutique.",
+  "experience": [
+   {
+    "id": "e0",
+    "role": "Employé polyvalent",
+    "company": "Comptoir du Port",
+    "location": "Casablanca",
+    "period": "2022 – 2026",
+    "bullets": [
+     "Accueil et conseil des clients sur les produits",
+     "Tenue de la caisse en fin de journée",
+     "Suivi du stock et réception des livraisons"
+    ]
+   },
+   {
+    "id": "e1",
+    "role": "Vendeur",
+    "company": "Boutique Nour",
+    "location": "Casablanca",
+    "period": "2020 – 2022",
+    "bullets": [
+     "travail avec les clients",
+     "Mise en rayon des produits"
+    ]
+   }
+  ],
+  "projects": [],
+  "education": [
+   {
+    "id": "d0",
+    "degree": "Licence en gestion",
+    "school": "Université Hassan II",
+    "location": "Casablanca",
+    "period": "2017 – 2020",
+    "details": ""
+   }
+  ],
+  "skills": [
+   {
+    "group": "Vente et gestion",
+    "items": [
+     "Accueil client",
+     "Conseil client",
+     "Tenue de caisse",
+     "Gestion des stocks",
+     "Motivé",
+     "Dynamique"
+    ]
+   },
+   {
+    "group": "Outils",
+    "items": [
+     "Excel",
+     "Word"
+    ]
+   }
+  ],
+  "languages": [
+   "Arabe (langue maternelle)",
+   "Français (courant)",
+   "Anglais (intermédiaire)"
+  ],
+  "certifications": [],
+  "targetKeywordsMatched": [],
+  "aiChanges": [
+   {
+    "section": "basics",
+    "target": "",
+    "original": "Recherche emploi",
+    "revised": "Conseiller de vente",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   },
+   {
+    "section": "summary",
+    "target": "",
+    "original": "Personne motivée et dynamique, je cherche un poste dans votre entreprise.",
+    "revised": "Vendeur avec une expérience en accueil client, tenue de caisse et gestion des stocks. Titulaire d'une licence en gestion, à la recherche d'un poste de conseiller de vente au sein d'une boutique.",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   },
+   {
+    "section": "experience",
+    "target": "Employé polyvalent",
+    "original": "Je parle avec les clients et je leur montre les produits",
+    "revised": "Accueil et conseil des clients sur les produits",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   },
+   {
+    "section": "experience",
+    "target": "Employé polyvalent",
+    "original": "je fais la caisse le soir",
+    "revised": "Tenue de la caisse en fin de journée",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   },
+   {
+    "section": "experience",
+    "target": "Employé polyvalent",
+    "original": "Ranger le stock et recevoir les livraisons",
+    "revised": "Suivi du stock et réception des livraisons",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   },
+   {
+    "section": "experience",
+    "target": "Vendeur",
+    "original": "mettre les produits dans les rayons",
+    "revised": "Mise en rayon des produits",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   },
+   {
+    "section": "skills",
+    "target": "",
+    "original": "",
+    "revised": "Accueil client, Conseil client, Tenue de caisse, Gestion des stocks",
+    "changeType": "added",
+    "reason": "",
+    "ungroundedClaim": false
+   }
+  ]
+ },
+ "template": "classic",
+ "accent": null,
+ "pageMode": "single",
+ "overrides": {
+  "fontScale": 1,
+  "density": 0.5,
+  "marginMm": 12
+ },
+ "useManualLayout": false,
+ "sourceText": "",
+ "jobDescription": "Conseiller de vente (H/F)\nMaison Atlas · Casablanca\n\nVous accueillez et conseillez les clients, tenez la caisse et suivez le stock du magasin. Expérience en vente souhaitée. Maîtrise d’Excel. Français courant.",
+ "jobLanguage": null,
+ "chosenLevel": 5,
+ "improvement": {
+  "before": {
+   "language": "fr",
+   "direction": "ltr",
+   "basics": {
+    "name": "Mehdi Alaoui",
+    "headline": "Recherche emploi",
+    "location": "Casablanca",
+    "phone": "+212 6 00 00 00 00",
+    "email": "mehdi@example.com",
+    "links": []
+   },
+   "summary": "Personne motivée et dynamique, je cherche un poste dans votre entreprise.",
+   "experience": [
+    {
+     "id": "e0",
+     "role": "Employé polyvalent",
+     "company": "Comptoir du Port",
+     "location": "Casablanca",
+     "period": "2022 – 2026",
+     "bullets": [
+      "Je parle avec les clients et je leur montre les produits",
+      "je fais la caisse le soir",
+      "Ranger le stock et recevoir les livraisons"
+     ]
+    },
+    {
+     "id": "e1",
+     "role": "Vendeur",
+     "company": "Boutique Nour",
+     "location": "Casablanca",
+     "period": "2020 – 2022",
+     "bullets": [
+      "travail avec les clients",
+      "mettre les produits dans les rayons"
+     ]
+    }
+   ],
+   "projects": [],
+   "education": [
+    {
+     "id": "d0",
+     "degree": "Licence en gestion",
+     "school": "Université Hassan II",
+     "location": "Casablanca",
+     "period": "2017 – 2020",
+     "details": ""
+    }
+   ],
+   "skills": [
+    {
+     "group": "Divers",
+     "items": [
+      "Word",
+      "Excel",
+      "Motivé",
+      "Dynamique"
+     ]
+    }
+   ],
+   "languages": [
+    "Arabe (langue maternelle)",
+    "Français (courant)",
+    "Anglais (intermédiaire)"
+   ],
+   "certifications": [],
+   "targetKeywordsMatched": [],
+   "aiChanges": []
+  },
+  "after": {
+   "language": "fr",
+   "direction": "ltr",
+   "basics": {
+    "name": "Mehdi Alaoui",
+    "headline": "Conseiller de vente",
+    "location": "Casablanca",
+    "phone": "+212 6 00 00 00 00",
+    "email": "mehdi@example.com",
+    "links": []
+   },
+   "summary": "Vendeur avec une expérience en accueil client, tenue de caisse et gestion des stocks. Titulaire d'une licence en gestion, à la recherche d'un poste de conseiller de vente au sein d'une boutique.",
+   "experience": [
+    {
+     "id": "e0",
+     "role": "Employé polyvalent",
+     "company": "Comptoir du Port",
+     "location": "Casablanca",
+     "period": "2022 – 2026",
+     "bullets": [
+      "Accueil et conseil des clients sur les produits",
+      "Tenue de la caisse en fin de journée",
+      "Suivi du stock et réception des livraisons"
+     ]
+    },
+    {
+     "id": "e1",
+     "role": "Vendeur",
+     "company": "Boutique Nour",
+     "location": "Casablanca",
+     "period": "2020 – 2022",
+     "bullets": [
+      "travail avec les clients",
+      "Mise en rayon des produits"
+     ]
+    }
+   ],
+   "projects": [],
+   "education": [
+    {
+     "id": "d0",
+     "degree": "Licence en gestion",
+     "school": "Université Hassan II",
+     "location": "Casablanca",
+     "period": "2017 – 2020",
+     "details": ""
+    }
+   ],
+   "skills": [
+    {
+     "group": "Vente et gestion",
+     "items": [
+      "Accueil client",
+      "Conseil client",
+      "Tenue de caisse",
+      "Gestion des stocks",
+      "Motivé",
+      "Dynamique"
+     ]
+    },
+    {
+     "group": "Outils",
+     "items": [
+      "Excel",
+      "Word"
+     ]
+    }
+   ],
+   "languages": [
+    "Arabe (langue maternelle)",
+    "Français (courant)",
+    "Anglais (intermédiaire)"
+   ],
+   "certifications": [],
+   "targetKeywordsMatched": [],
+   "aiChanges": [
+    {
+     "section": "basics",
+     "target": "",
+     "original": "Recherche emploi",
+     "revised": "Conseiller de vente",
+     "changeType": "rewritten",
+     "reason": "",
+     "ungroundedClaim": false
+    },
+    {
+     "section": "summary",
+     "target": "",
+     "original": "Personne motivée et dynamique, je cherche un poste dans votre entreprise.",
+     "revised": "Vendeur avec une expérience en accueil client, tenue de caisse et gestion des stocks. Titulaire d'une licence en gestion, à la recherche d'un poste de conseiller de vente au sein d'une boutique.",
+     "changeType": "rewritten",
+     "reason": "",
+     "ungroundedClaim": false
+    },
+    {
+     "section": "experience",
+     "target": "Employé polyvalent",
+     "original": "Je parle avec les clients et je leur montre les produits",
+     "revised": "Accueil et conseil des clients sur les produits",
+     "changeType": "rewritten",
+     "reason": "",
+     "ungroundedClaim": false
+    },
+    {
+     "section": "experience",
+     "target": "Employé polyvalent",
+     "original": "je fais la caisse le soir",
+     "revised": "Tenue de la caisse en fin de journée",
+     "changeType": "rewritten",
+     "reason": "",
+     "ungroundedClaim": false
+    },
+    {
+     "section": "experience",
+     "target": "Employé polyvalent",
+     "original": "Ranger le stock et recevoir les livraisons",
+     "revised": "Suivi du stock et réception des livraisons",
+     "changeType": "rewritten",
+     "reason": "",
+     "ungroundedClaim": false
+    },
+    {
+     "section": "experience",
+     "target": "Vendeur",
+     "original": "mettre les produits dans les rayons",
+     "revised": "Mise en rayon des produits",
+     "changeType": "rewritten",
+     "reason": "",
+     "ungroundedClaim": false
+    },
+    {
+     "section": "skills",
+     "target": "",
+     "original": "",
+     "revised": "Accueil client, Conseil client, Tenue de caisse, Gestion des stocks",
+     "changeType": "added",
+     "reason": "",
+     "ungroundedClaim": false
+    }
+   ]
+  },
+  "missing": [],
+  "level": 5
+ },
+ "photoSource": null
+}

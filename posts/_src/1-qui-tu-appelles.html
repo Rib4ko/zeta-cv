@@ -1,0 +1,64 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+.slide { background: #D9472B; color: #FFF1D6; font-family: Rockwell; }
+.big { font-family: GillUltra; text-transform: uppercase; line-height: .93; letter-spacing: -.005em; }
+.sub { font-family: Rockwell; font-weight: 700; }
+.cv { overflow: hidden; background: #fff; }
+.cv img { position: absolute; }
+.mk { position: absolute; background: #17130F; }
+.tag { position: absolute; background: #E9C98D; color: #241308; }
+</style><body><script src="logo.js"></script><script src="base.js"></script><script src="../_kit/cv/boxes.js"></script><script>
+const INK = "#241308", BR = "#C98A1B", BL = "#F0C04A", BD = "#8A5A0C";
+// ---- a souk beam scale. t > 0: the right side is heavier.
+const scale = (t, H = 640) => {
+  const a = (t * Math.PI) / 180, R = 292, cx = 540, cy = 470, L = [cx - R * Math.cos(a), cy - R * Math.sin(a)], Q = [cx + R * Math.cos(a), cy + R * Math.sin(a)];
+  const pan = ([x, y]) => { const p = y + H; const ch = (dx) => { let s = ""; const n = 26; for (let i = 0; i < n; i++) { const k = (i + .5) / n; s += `<ellipse cx="${x + dx * k}" cy="${y + 26 + (p - y - 30) * k}" rx="${i % 2 ? 3 : 6}" ry="13" fill="none" stroke="${i % 2 ? BD : BL}" stroke-width="4" transform="rotate(${-Math.atan2(dx, 610) * 57.3} ${x + dx * k} ${y + 26 + (p - y - 30) * k})"/>`; } return s; };
+    return { back: `<ellipse cx="${x}" cy="${p}" rx="232" ry="34" fill="${BD}"/>`, chain: ch(-226) + ch(226), front: `<path d="M${x - 236} ${p}a236 36 0 0 0 472 0c-16 62-96 92-236 92s-220-30-236-92z" fill="${BR}"/><path d="M${x - 236} ${p}a236 36 0 0 0 472 0l-3 12a236 36 0 0 1-466 0z" fill="${BL}"/><path d="M${x - 150} ${p + 62}q60 22 130 22" stroke="${BL}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="${x}" cy="${y + 12}" r="17" fill="none" stroke="${BL}" stroke-width="8"/>`, p }; };
+  const l = pan(L), r = pan(Q);
+  const beam = `<g transform="rotate(${t} ${cx} ${cy})"><path d="M${cx - R - 26} ${cy}q14-16 40-12Q${cx - 120} ${cy - 40} ${cx} ${cy - 46}T${cx + R - 14} ${cy - 12}q26-4 40 12-14 14-40 10Q${cx + 120} ${cy + 14} ${cx} ${cy + 26}T${cx - R + 14} ${cy + 10}q-26 4-40-10z" fill="${BR}"/><path d="M${cx - R} ${cy - 8}Q${cx - 120} ${cy - 34} ${cx} ${cy - 40}T${cx + R} ${cy - 8}" stroke="${BL}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M${cx - 9} ${cy - 40}L${cx} ${cy - 128}L${cx + 9} ${cy - 40}z" fill="${INK}"/></g>`;
+  const post = `<path d="M${cx - 15} ${cy}h30l8 740h-46z" fill="${BD}"/><path d="M${cx - 15} ${cy}h13l-2 740h-19z" fill="${BR}"/><path d="M${cx - 58} ${cy - 20}q0-112 58-112t58 112" stroke="${BD}" stroke-width="13" fill="none"/><path d="M${cx - 96} 1210q8-46 96-52 88 6 96 52z" fill="${BR}"/><path d="M${cx - 78} 1192q18-22 78-25" stroke="${BL}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  return { l, r, L, Q, post, beam: beam + `<circle cx="${cx}" cy="${cy}" r="19" fill="${BL}"/><circle cx="${cx}" cy="${cy}" r="8" fill="${BD}"/>` };
+};
+// ---- a CV sheet cut from the app's own page (794 x 1123)
+const sheet = (f, x, y, w, h, s, ox, oy, rot, marks = [], z = "") => `<div class="cv" style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${rot}deg);${z}"><img data-prop src="../_kit/cv/${f}.png" style="width:${794 * s}px;left:${-ox * s}px;top:${-oy * s}px">${marks.map(([a, b, c, d, r = 0]) => `<i class="mk" style="left:${(a - ox) * s}px;top:${(b - oy) * s}px;width:${c * s}px;height:${d * s}px;transform:rotate(${r}deg);border-radius:${3 * s}px ${7 * s}px ${4 * s}px ${8 * s}px"></i>`).join("")}</div>`;
+const HA = [[36, 42, 300, 46, -.7], [672, 66, 86, 26, -2], [674, 90, 82, 26, 1.5], [676, 114, 80, 25, -1]], HB = [[166, 36, 300, 46, -.8], [38, 72, 122, 28, -2], [40, 99, 118, 27, 1.5], [42, 125, 116, 27, -1]];
+const tag = (x, y, l, t, rot, w = 330) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:150px;transform:rotate(${rot}deg)"><svg width="${w}" height="150" style="position:absolute"><polygon points="${rough(5, 8, w - 4, 140, 3)}" fill="#7A2413" opacity=".55"/><polygon points="${rough(0, 0, w - 4, 140, 3)}" fill="#EBCB90"/></svg><div class="big" style="position:absolute;left:22px;top:18px;font-size:124px;color:${INK}">${l}</div><div class="sub" style="position:absolute;left:112px;top:38px;font-size:36px;line-height:1.02;color:${INK}">${t}</div></div>`;
+const counter = (txt) => `<svg width="1080" height="1350"><rect y="1206" width="1080" height="144" fill="#164B3C"/><rect y="1196" width="1080" height="20" fill="#0E3329"/><path d="M0 1262h1080M0 1312h1080" stroke="#0E3329" stroke-width="4" opacity=".6"/></svg><div class="sub" style="left:0;width:1080px;top:1240px;text-align:center;font-size:52px;color:#FFE3A3">${txt}</div>`;
+const weight = (x, w, h) => `<path d="M${x} 1206v-${h}q0-10 12-10h${w - 24}q12 0 12 10v${h}z" fill="${BR}"/><path d="M${x + 7} 1200v-${h - 6}" stroke="${BL}" stroke-width="7" stroke-linecap="round"/><rect x="${x + w / 2 - 9}" y="${1206 - h - 26}" width="18" height="18" fill="${BD}"/><ellipse cx="${x + w / 2}" cy="${1206 - h - 30}" rx="17" ry="13" fill="${BR}"/>`;
+const S = (h) => document.write(`<section class="slide">${h}${grain(.07)}</section>`);
+const stripes = `<svg width="1080" height="1350">${[...Array(9)].map((_, i) => `<path d="M${i * 120} 0h60v1350h-60z" fill="#C93C22" opacity=".55"/>`).join("")}</svg>`;
+
+{ // 1. the vote
+  const s = scale(0);
+  S(stripes + `<svg width="1080" height="1350">${s.post}${s.l.back}${s.r.back}${s.l.chain}${s.r.chain}</svg>`
+    + sheet("avant-xl", s.L[0] - 205, s.l.p - 520, 404, 520, 1, 26, 26, -1.6, HA)
+    + sheet("apres-xl", s.Q[0] - 200, s.r.p - 526, 408, 526, 1, 26, 8, 1.4, HB)
+    + `<svg width="1080" height="1350">${s.beam}${s.l.front}${s.r.front}</svg>`
+    + tag(s.L[0] - 172, s.l.p - 108, "A", "Recherche<br>emploi", -2.5) + tag(s.Q[0] - 172, s.r.p - 104, "B", "Conseiller<br>de vente", 2)
+    + counter("Kteb <b>A</b> wla <b>B</b> f commentaire")
+    + `<div class="sub" style="left:60px;top:54px;font-size:54px">Tu cherches un vendeur.</div><div class="big" data-w="956" style="left:58px;top:134px;font-size:204px">Tu appelles qui&nbsp;?</div>`);
+}
+// 2-3. each CV, close enough to read
+[["avant-xl", "A", HA, 20, 808, "Lis-le comme<br>si tu recrutais.", "Tu l’appelles&nbsp;?"], ["apres-xl", "B", HB, 0, 762, "Noms cachés.<br>Pas de triche.", "Kteb jwabek 9bel ma tkemmel."]].forEach(([f, l, m, oy, end, t, b], i) => {
+  const k = 1.215, h = (end - oy) * k, y = 226;
+  S(stripes + sheet(f, 58, y, 794 * k, h, k, 0, oy, i ? .4 : -.4, m, "box-shadow:14px 16px 0 #8E2614")
+    + `<div class="big" style="left:60px;top:34px;font-size:190px">${l}</div><div class="sub" style="left:${i ? 192 : 212}px;top:84px;font-size:46px;line-height:1.1">${t}</div><div class="sub" style="left:60px;top:${i ? 1212 : 1232}px;font-size:50px;color:#FFD978">${b}</div>`);
+});
+{ // 4. the twist: the lines are cut out of the two real pages
+  const cut = (f, x, y, ox, oy, w, h, s, r) => `<div style="left:${x + 8}px;top:${y + 9}px;width:${w * s}px;height:${h * s}px;background:#8E2614;transform:rotate(${r}deg)"></div>` + sheet(f, x, y, w * s, h * s, s, ox, oy, r);
+  const at = (f, t) => BOXES[f].find((b) => b[0] === t), line = (f, t, x, y, r, s = 1.5) => { const [, a, b, w, h] = at(f, t); return cut(f, x, y, a - 9, b - 3, w + 22, h + 8, s, r); };
+  S(stripes + `<div class="sub" style="left:60px;top:54px;font-size:54px">A et B&nbsp;?</div><div class="big" data-w="956" style="left:58px;top:126px;font-size:180px">C’est Mehdi.</div><div class="big" data-w="956" style="left:58px;top:292px;font-size:180px;color:#FFD978">Deux fois.</div>`
+    + cut("avant-xl", 60, 516, 30, 34, 326, 104, 1.25, -1.2) + cut("apres-xl", 390, 606, 26, 20, 504, 142, 1.25, .8)
+    + [["Je parle avec les clients et je leur montre les produits", "Accueil et conseil des clients sur les produits"], ["je fais la caisse le soir", "Tenue de la caisse en fin de journée"], ["Ranger le stock et recevoir les livraisons", "Suivi du stock et réception des livraisons"]].map(([a, b], i) =>
+        line("avant-xl", a, 60, 850 + i * 148, -.4 + i * .3) + line("apres-xl", b, 262, 912 + i * 148, .5 - i * .35)).join("")
+    + `<svg width="1080" height="1350">${[0, 1, 2].map((i) => `<path d="M168 ${914 + i * 148}q4 28 66 26m-18-17l20 17-18 18" stroke="#FFE3A3" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}</svg>`);
+}
+{ // 5. the scale has tipped
+  const s = scale(9, 560), g = "translate(150 246) scale(.76)";
+  S(stripes + `<svg width="1080" height="1350"><g transform="${g}">${s.post}${s.l.back}${s.r.back}${s.l.chain}${s.r.chain}</g></svg>`
+    + `<div style="left:0;top:0;transform-origin:0 0;transform:translate(150px,246px) scale(.76)">` + sheet("avant-xl", s.L[0] - 182, s.l.p - 440, 364, 440, .9, 24, 24, -2.2) + sheet("apres-xl", s.Q[0] - 182, s.r.p - 446, 364, 446, .9, 24, 6, 1.8) + `</div>`
+    + `<svg width="1080" height="1350"><g transform="${g}">${s.beam}${s.l.front}${s.r.front}</g></svg>`
+    + `<div class="big" data-w="956" style="left:58px;top:54px;font-size:138px">Même parcours.</div><div class="big" data-w="956" style="left:58px;top:188px;font-size:138px;color:#FFD978">Mieux dit.</div><div class="sub" style="left:60px;top:340px;font-size:40px;line-height:1.16">Colle l’offre. Zeta CV<br>réécrit ton CV pour elle.</div>`
+    + `<svg width="1080" height="1350"><rect y="1176" width="1080" height="174" fill="#164B3C"/><rect y="1164" width="1080" height="18" fill="#0E3329"/></svg>` + logo(390, "#FFF1D6", "left:60px;top:1226px") + `<div class="sub" style="right:60px;top:1236px;font-size:52px;color:#FFE3A3">Lien en bio</div>`);
+}
+</script></body></html>

@@ -1,0 +1,54 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+.slide { background: #BFE6D0; color: #10231B; font-family: Inter, sans-serif; }
+.h { font-weight: 700; letter-spacing: -.045em; line-height: .98; }
+.sec { position: absolute; left: 118px; width: 844px; }
+.sec b.t { display: block; color: #00784A; font-size: 50px; letter-spacing: -.03em; line-height: 1.1; margin-bottom: 8px; }
+.sec p { text-wrap: pretty; font-size: 46px; line-height: 1.24; letter-spacing: -.015em; }
+</style><body><script src="logo.js"></script><script src="base.js"></script><script>
+const G = "#00915A", GD = "#006B42", K = "#10231B";
+const S = (h, g = .05) => document.write(`<section class="slide">${h}${grain(g)}</section>`);
+const cross = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s})" d="M34 0h32v34h34v32H66v34H34V66H0V34h34z" fill="${c}"/>`;
+// a tiny CV in each blister pocket
+const pill = (x, y, k) => `<g transform="translate(${x} ${y})"><rect x="-6" y="-4" width="104" height="124" rx="26" fill="#9DB4BC"/><rect width="96" height="116" rx="24" fill="#EAF3F5"/><path d="M14 10q-6 6-6 18v40" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="22" y="18" width="54" height="78" fill="#fff" stroke="#B9CDD3" stroke-width="2"/><rect x="22" y="18" width="54" height="${k % 3 ? 16 : 5}" fill="${["#0C7489", "#9D2449", "#1C6E5A", "#E09A1C"][k % 4]}"/><path d="M29 ${k % 3 ? 44 : 34}h40m-40 10h32m-32 10h38m-38 10h26" stroke="#8FA0A6" stroke-width="4"/></g>`;
+const blister = `<g><rect x="0" y="0" width="500" height="308" rx="26" fill="#C5D5DA"/><rect x="0" y="0" width="500" height="308" rx="26" fill="none" stroke="#A9BEC5" stroke-width="5"/>${[0, 1].map((r) => [0, 1, 2, 3].map((c) => pill(26 + c * 118, 26 + r * 140, r * 4 + c)).join("")).join("")}</g>`;
+
+// 1. the box, and the admission
+{
+  const F = "M96 806L884 740V1172L96 1252z", T = "M96 806L230 706L1000 650L884 740z", R = "M884 740L1000 650V1062L884 1172z";
+  // the front face is drawn flat, then sheared onto the box (788 x 446)
+  const face = `matrix(1 ${(-66 / 788).toFixed(4)} 0 1 96 806)`;
+  S(`<svg width="1080" height="1350">
+    <path d="M60 1262L884 1182L1040 1050V1090L900 1236L96 1310z" fill="#7DBE9C"/>
+    <g transform="translate(566 478) rotate(15)">${blister}</g>
+    <path d="${T}" fill="#F4FBF7"/><path d="M230 706L1000 650L986 661L246 716z" fill="#CFE3D8"/><path d="${R}" fill="#D5E6DC"/><path d="M884 1026L1000 930V1062L884 1172z" fill="${GD}"/>
+    <path d="${F}" fill="#fff"/>
+    <g transform="${face}"><rect y="286" width="788" height="160" fill="${G}"/><rect y="268" width="788" height="10" fill="${G}"/>${cross(676, 34, .72, G)}
+      <g transform="translate(44 38) scale(1.06)"><path fill="${K}" d="${LOGO_PATH}"/></g>
+      <text x="44" y="224" font-family="Inter" font-weight="600" font-size="46" letter-spacing="-1.4" fill="${K}">1 CV par offre</text>
+      <text x="744" y="224" text-anchor="end" font-family="Inter" font-weight="500" font-size="36" letter-spacing="-.8" fill="${K}">Voie professionnelle</text>
+      <text x="44" y="352" font-family="Inter" font-weight="700" font-size="50" letter-spacing="-1.6" fill="#fff">Sans diplôme inventé</text><text x="44" y="412" font-family="Inter" font-weight="700" font-size="50" letter-spacing="-1.6" fill="#fff">Sans piston</text>
+      <g fill="#0A7F50">${[[0, 0], [0, 1], [1, 1], [3, 0], [3, 2], [4, 1], [6, 0], [7, 0], [6, 2]].map(([a, b]) => `<circle cx="${590 + a * 18}" cy="${376 + b * 18}" r="5.5"/>`).join("")}</g></g>
+    </svg>
+    <div class="h" style="left:58px;top:60px;font-size:130px">Zeta CV ne te<br>trouvera pas<br>de travail.</div><div style="left:64px;top:466px;font-size:46px;font-weight:500;letter-spacing:-.02em">On préfère te le dire.</div>`);
+}
+// the leaflet: thin paper that has been folded in eight
+const leaf = (h) => `<svg width="1080" height="1350"><rect width="1080" height="1350" fill="${G}"/><path d="M62 74L1040 62L1034 1306L50 1316z" fill="${GD}"/><path d="M48 52L1026 44L1022 1288L40 1296z" fill="#FFFEFA"/>
+  <path d="M48 52L1026 44L1025 356L46 362z" fill="#F1F3EC" opacity=".75"/><path d="M45 674L1024 668L1023 978L42 986z" fill="#F1F3EC" opacity=".75"/>
+  <path d="M46 362L1025 356M45 674L1024 668M42 986L1023 978M536 48L532 1292" stroke="#D5DACB" stroke-width="4"/><path d="M46 366L1025 360M45 678L1024 672M42 990L1023 982M541 48L537 1292" stroke="#fff" stroke-width="4"/></svg>` + h;
+const head = (t, s = 86) => `<div class="h" style="left:114px;top:100px;font-size:${s}px">${t}</div><svg width="1080" height="1350">${cross(876, 96, .84, G)}</svg>`;
+S(leaf(head("Notice") + `<div style="left:118px;top:196px;font-size:42px;font-weight:500;letter-spacing:-.02em">À lire avant de postuler.</div><svg width="1080" height="1350"><path d="M118 280H962" stroke="${K}" stroke-width="5"/></svg>
+  <div class="sec" style="top:318px"><b class="t">À quoi ça sert&nbsp;?</b><p>À réécrire ton CV pour une offre précise. Tu colles l’offre, puis tu relis.</p></div>
+  <div class="sec" style="top:576px"><b class="t">Composition</b><p>Ta vraie expérience, en mieux dit. Tes postes, tes dates et tes diplômes restent les tiens.</p></div>
+  <div class="sec" style="top:892px"><b class="t">Posologie</b><p>1 CV par offre. Ne pas envoyer le même à 40 entreprises.</p></div>
+  <div style="left:118px;top:1172px;font-size:36px;font-weight:600;color:${GD}">Suite de la notice</div><svg width="1080" height="1350"><path d="M448 1194h96m-26-24l26 24-26 24" stroke="${GD}" stroke-width="8" fill="none"/></svg>`));
+// 3. what it does, straight from the app's own result screen
+S(leaf(head("Effet constaté") + `<div style="left:118px;top:200px;width:830px;font-size:42px;line-height:1.2;font-weight:500;letter-spacing:-.02em">La même personne, avant et après. Capture de l’app, sur un CV d’exemple.</div>
+  <div style="left:84px;top:356px;width:906px;height:${Math.round(270 * 2.53)}px;overflow:hidden;border:5px solid ${K};border-radius:22px;background:#fff"><img data-prop src="../_kit/app/4-result-tall.png" style="position:absolute;width:${390 * 2.53}px;left:${-16 * 2.53}px;top:${-474 * 2.53}px"></div>
+  <div class="sec" style="top:1090px"><p style="font-weight:700;font-size:50px;line-height:1.14;letter-spacing:-.03em">«&nbsp;Motivé et dynamique&nbsp;»<br>ne soigne rien.</p></div>`));
+// 4. side effects, then the question
+S(leaf(head("Effets indésirables", 78) + `<svg width="1080" height="1350"><path d="M118 214H962" stroke="${K}" stroke-width="5"/>${[258, 382, 506].map((y) => `<path d="M118 ${y + 26}h26" stroke="${G}" stroke-width="14"/>`).join("")}</svg>
+  <div class="sec" style="top:248px;left:174px;width:790px"><p style="font-size:48px;font-weight:600">Envie de postuler ailleurs.</p></div><div class="sec" style="top:372px;left:174px;width:790px"><p style="font-size:48px;font-weight:600">«&nbsp;Chkoun kteb lik l CV&nbsp;?&nbsp;»</p></div><div class="sec" style="top:496px;left:174px;width:790px"><p style="font-size:48px;font-weight:600">Une relecture à faire&nbsp;:<br>c’est toi qui signes.</p></div>
+  <svg width="1080" height="1350"><path d="M43 690L1024 684L1022 1288L40 1296z" fill="${GD}"/></svg>
+  <div class="h" style="left:114px;top:742px;font-size:92px;color:#fff">3andek chi<br>so2al&nbsp;?</div><div style="left:118px;top:942px;width:850px;font-size:46px;line-height:1.22;font-weight:500;letter-spacing:-.02em;color:#fff">Kteb lina f commentaire.<br>On répond franchement, même quand c’est non.</div>${logo(400, "#fff", "left:118px;top:1168px")}<div style="right:118px;top:1184px;font-size:46px;font-weight:700;color:#fff">Lien en bio</div>`));
+</script></body></html>

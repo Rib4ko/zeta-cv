@@ -1,0 +1,12 @@
+@font-face { font-family: Inter; font-weight: 400; src: url(../../public/fonts/Inter-Regular.ttf); }
+@font-face { font-family: Inter; font-weight: 500; src: url(../../public/fonts/Inter-Medium.ttf); }
+@font-face { font-family: Inter; font-weight: 600; src: url(../../public/fonts/Inter-SemiBold.ttf); }
+@font-face { font-family: Inter; font-weight: 700; src: url(../../public/fonts/Inter-Bold.ttf); }
+/* Windows fonts, used only to draw the images. They are not copied into the project. */
+@font-face { font-family: GillUltra; src: url(../_kit/fonts/gill-ultra-condensed.ttf); }
+@font-face { font-family: RockX; src: url(file:///C:/Windows/Fonts/ROCKEB.TTF); }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1080px; background: #777; }
+.slide { position: relative; width: 1080px; height: 1350px; overflow: hidden; }
+.slide > * { position: absolute; }
+svg { display: block; overflow: visible; }

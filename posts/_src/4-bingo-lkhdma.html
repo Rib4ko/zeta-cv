@@ -1,0 +1,21 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+.slide { background: #F59DB0; color: #1F2A6D; font-family: Rockwell, serif; }
+.c { display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; font-size: 38px; line-height: 1.08; letter-spacing: -.015em; padding: 0 14px; }
+</style><body><script src="logo.js"></script><script src="base.js"></script><script>
+const I = "#1F2A6D", O = "#FF5B35", X0 = 60, Y0 = 232, CW = 320, CH = 178;
+const cells = ["«&nbsp;W l’khdma&nbsp;?&nbsp;»<br>kol jem3a", "Débutant,<br>avec 5 ans<br>d’expérience", "«&nbsp;Ghadi<br>n3eytou lik&nbsp;»", "«&nbsp;3andek chi<br>7ed temma&nbsp;?&nbsp;»", "Numéro masqué.<br>Ma jawebtich.", "Costume<br>dyal khouya", "Salaire&nbsp;:<br>«&nbsp;à discuter&nbsp;»", null, "Stage&nbsp;:<br>6 mois, 0 DH", "«&nbsp;Ravi de vous annoncer…&nbsp;»<br>(LinkedIn)", "«&nbsp;Sift l CV<br>w nchoufou&nbsp;»", "3 entretiens pour un stage", "L’imprimante 7bsat nhar l’entretien", "Candidature envoyée.<br>Walou.", "Le même CV,<br>40 offres"];
+// printed slightly out of register, like a cheap two-colour print
+const ball = (x, l) => `<circle cx="${x + 5}" cy="131" r="58" fill="${O}"/><circle cx="${x}" cy="126" r="58" fill="none" stroke="${I}" stroke-width="7"/>`;
+const chick = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><ellipse cx="6" cy="9" rx="27" ry="23" fill="#8C3B57" opacity=".55"/><path d="M-26 2c-2-18 12-26 27-24 6-7 13-5 12 2 13 6 15 24 5 34-13 12-42 8-44-12z" fill="#EBC27A"/><path d="M-20-2q6-12 18-12M2-20q2 14-4 24" stroke="#B98538" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M-14-8q5-6 11-6" stroke="#FFEBC0" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+let g = `<svg width="1080" height="1350"><g fill="none" stroke="#C4607A" opacity=".5"><path d="M930 1180a118 118 0 1 1-60 40" stroke-width="11"/><path d="M944 1196a108 108 0 1 1-70 34" stroke-width="3"/></g>`;
+g += "BINGO".split("").map((l, i) => ball(118 + i * 122, l)).join("");
+g += `<rect x="${X0 + 7}" y="${Y0 + 7}" width="${CW * 3}" height="${CH * 5}" fill="#FFE3E1"/><rect x="${X0 + CW + 5}" y="${Y0 + CH * 2 + 5}" width="${CW}" height="${CH}" fill="${O}"/><rect x="${X0}" y="${Y0}" width="${CW * 3}" height="${CH * 5}" fill="none" stroke="${I}" stroke-width="9"/>`;
+for (let i = 1; i < 3; i++) g += `<path d="M${X0 + CW * i} ${Y0}v${CH * 5}" stroke="${I}" stroke-width="5"/>`;
+for (let i = 1; i < 5; i++) g += `<path d="M${X0} ${Y0 + CH * i}h${CW * 3}" stroke="${I}" stroke-width="5"/>`;
+g += `</svg>`;
+const txt = cells.map((t, i) => { const x = X0 + (i % 3) * CW, y = Y0 + Math.floor(i / 3) * CH; return t ? `<div class="c" style="left:${x}px;top:${y}px;width:${CW}px;height:${CH}px"><span>${t}</span></div>` : logo(236, "#FFF4E8", `left:${x + 42}px;top:${y + 38}px`) + `<div style="left:${x}px;top:${y + 104}px;width:${CW}px;text-align:center;font-size:33px;font-weight:700;color:#FFF4E8">case offerte</div>`; }).join("");
+const dabs = `<svg width="1080" height="1350">${chick(100, 384, 12)}${chick(984, 268, -40)}${chick(352, 912, 70)}${chick(660, 916, 150)}${chick(1004, 1096, 20)}${chick(708, 1270, -20)}${chick(774, 1296, 60)}</svg>`;
+document.write(`<section class="slide">${g}${"BINGO".split("").map((l, i) => `<div style="left:${60 + i * 122}px;top:88px;width:116px;text-align:center;font-family:RockX;font-size:76px;line-height:1;color:#FFF4E8;-webkit-text-stroke:0">${l}</div>`).join("")}<div style="left:692px;top:80px;font-family:RockX;font-size:71px;line-height:1;letter-spacing:-.05em;white-space:nowrap">l’khdma</div><div style="left:694px;top:158px;font-size:33px;font-weight:700">chkoun li rbe7&nbsp;?</div>${txt}${dabs}
+  <div style="left:60px;top:1152px;font-family:RockX;font-size:54px;letter-spacing:-.03em">Chhal 3andek mn case&nbsp;?</div><div style="left:60px;top:1228px;font-size:38px;line-height:1.2;font-weight:700">Kteb score dyalk f commentaire<br>w tagi li 3andou kter mennek.</div>${grain(.12)}</section>`);
+</script></body></html>

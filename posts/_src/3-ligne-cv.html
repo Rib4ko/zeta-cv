@@ -1,0 +1,67 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+.slide { font-family: Bahnschrift, sans-serif; color: #2B1C55; background: #FFD3A8; }
+.pano { left: 0; top: 0; }
+.board { background: #fff; border: 8px solid #2B1C55; border-radius: 10px; padding: 26px 30px 30px; }
+.nm { font-size: 92px; font-weight: 700; line-height: .95; letter-spacing: -.02em; }
+.tx { text-wrap: balance; font-size: 46px; line-height: 1.16; font-weight: 500; }
+.led { font-family: Consolas, monospace; font-weight: 700; background: #17120F; color: #FFB52B; border-radius: 6px; padding: 10px 18px; font-size: 35px; white-space: nowrap; }
+.tot { background: #2B1C55; border-radius: 34px; }
+.tot img { position: absolute; left: 14px; top: 14px; width: 432px; border-radius: 22px; }
+</style><body><script src="logo.js"></script><script src="base.js"></script><script>
+const V = "#5A3BA6", VD = "#432A83", VL = "#8A6BD8", W = 6480, N = "#2B1C55";
+const st = ["Début", "Infos", "Offre", "Modèle", "PDF"], sx = (i) => 1080 * (i + 1) + 150;
+// ---- one picture, 6 slides wide
+let s = `<rect width="${W}" height="1350" fill="#FFD3A8"/><circle cx="838" cy="560" r="128" fill="#FFF0D6"/>`;
+// far roofs
+for (let x = -40; x < W; ) { const w = 150 + rnd() * 170, h = (x < 1080 ? 340 : 360) + rnd() * (x < 1080 ? 60 : 190); s += `<path d="M${x} ${1000 - h}h${w}v${h}h-${w}z" fill="#F7BC8E"/>`; x += w - 4; }
+// the white city: flat roofs, balconies, dishes, water tanks, washing
+for (let x = -60; x < W; ) {
+  const w = 260 + Math.floor(rnd() * 5) * 44, h = x < 1080 ? 300 + rnd() * 50 : 250 + rnd() * 260, y = 1000 - h, c = ["#FFF8EC", "#FFF1DE", "#FBE8D2"][Math.floor(rnd() * 3)];
+  s += `<path d="M${x} ${y}h${w}v${h}h-${w}z" fill="${c}"/><path d="M${x + w - 30} ${y}h30v${h}h-30z" fill="#EFD2B4"/><path d="M${x - 6} ${y - 12}h${w + 12}v16h-${w + 12}z" fill="#E9C6A3"/>`;
+  for (let r = 0; r < 4; r++) for (let k = 0; k * 78 + 60 < w - 40; k++) { const X = x + 28 + k * 78, Y = y + 34 + r * 96; if (Y > 960) continue; const open = rnd() > .5;
+    s += `<rect x="${X}" y="${Y}" width="42" height="52" fill="${open ? "#7C6AA8" : "#5F8F86"}"/>` + (open ? `<path d="M${X} ${Y}h42v14h-42z" fill="#4A3A78"/>` : `<path d="M${X + 4} ${Y + 10}h34M${X + 4} ${Y + 20}h34M${X + 4} ${Y + 30}h34M${X + 4} ${Y + 40}h34" stroke="#44716A" stroke-width="3"/>`)
+      + (rnd() > .72 ? `<path d="M${X - 10} ${Y + 52}h62v26h-62z" fill="none" stroke="${N}" stroke-width="3"/><path d="M${X} ${Y + 52}v26m10-26v26m10-26v26m10-26v26m10-26v26" stroke="${N}" stroke-width="2.4"/>` : ""); }
+  const d = (X, k) => `<path d="M${X} ${y - 12}v-26" stroke="${N}" stroke-width="5"/><path d="M${X - 22 * k} ${y - 62}q${10 * k} 40 ${46 * k} 30z" fill="#B9AECB"/><path d="M${X} ${y - 38}l${18 * k}-26" stroke="${N}" stroke-width="3"/>`;
+  s += d(x + 60, 1); if (rnd() > .4) s += d(x + 124, 1); if (rnd() > .5) s += `<path d="M${x + w - 100} ${y - 62}h56v50h-56z" fill="#6FA39A"/><path d="M${x + w - 104} ${y - 68}h64v10h-64z" fill="#4E7F77"/>`;
+  else s += `<path d="M${x + 170} ${y - 50}v38M${x + w - 50} ${y - 50}v38M${x + 170} ${y - 46}q${(w - 220) / 2} 10 ${w - 220} 0" stroke="${N}" stroke-width="3" fill="none"/>` + [0, 1].map((i) => `<path d="M${x + 184 + i * 40} ${y - 43}h26v26h-26z" fill="${["#E8604C", "#fff"][i]}"/>`).join("");
+  x += w + (rnd() > .7 ? 26 : 0);
+}
+// wires
+s += `<path d="M0 640${[...Array(12)].map((_, i) => `Q${i * 540 + 270} 664 ${(i + 1) * 540} 640`).join("")}" stroke="${N}" stroke-width="4" fill="none"/>`;
+// platform and rail
+s += `<rect y="1000" width="${W}" height="350" fill="#CDB9C4"/><rect y="1086" width="${W}" height="16" fill="#8C7B94"/><rect y="1122" width="${W}" height="228" fill="#B7A5BC"/><rect y="1122" width="${W}" height="12" fill="#EFE3EC"/><rect y="1148" width="${W}" height="30" fill="#F3B53A"/>`;
+for (let x = 8; x < W; x += 24) s += `<circle cx="${x}" cy="1163" r="6" fill="#D79A22"/>`;
+// the tram: tail on slide 1, cab on slide 6
+const T0 = 96, T1 = 6400;
+s += `<path d="M${T0} 1070L${T0 + 26} 742q4-26 34-26H${T1 - 190}q70 0 104 66l78 170q14 34 14 72v46z" fill="${V}"/><path d="M${T0 + 30} 716H${T1 - 190}q40 0 66 22H${T0 + 26}q0-22 4-22z" fill="${VL}"/><path d="M${T0 + 2} 1034H${T1 + 34}v36H${T0}z" fill="${VD}"/><path d="M${T0 + 9} 958H${T1}v14H${T0 + 8}z" fill="#FFB52B"/>`;
+for (let x = 180; x < 6060; x += 1080) {
+  s += `<path d="M${x + 940} 716v354h26V716z" fill="${VD}"/><path d="M${x + 946} 716v354m7-354v354m7-354v354" stroke="${V}" stroke-width="2"/>`;
+  [0, 1, 2].forEach((k) => { const X = x + 20 + k * 312; s += `<rect x="${X}" y="776" width="200" height="146" rx="14" fill="#CFE6EC"/><path d="M${X + 14} 908l74-118h30l-74 118z" fill="#fff" opacity=".6"/>`; // window
+    s += `<rect x="${X + 216}" y="770" width="80" height="266" rx="8" fill="${VD}"/><rect x="${X + 222}" y="778" width="31" height="150" rx="5" fill="#CFE6EC"/><rect x="${X + 259}" y="778" width="31" height="150" rx="5" fill="#CFE6EC"/>`;
+    const heads = [["#C98B63", "#241712", 0], ["#E2AC84", "#E8604C", 1], ["#B97A52", "#241712", 0], ["#D59A72", "#3F7F74", 1], ["#E2AC84", "#5B3A1E", 0]], q = Math.floor(rnd() * 5);
+    [0, 1].forEach((j) => { if (rnd() < .28) return; const [sk, hr, scarf] = heads[(q + j * 2) % 5], cx = X + 58 + j * 84, cy = 862; s += `<g><path d="M${cx - 38} 922q2-34 38-34t38 34z" fill="${["#E8604C", "#3F7F74", "#F3B53A", "#2B1C55"][(q + j) % 4]}"/>` + (scarf ? `<path d="M${cx - 29} 912q-8-72 29-74t29 74z" fill="${hr}"/><ellipse cx="${cx}" cy="${cy}" rx="17" ry="20" fill="${sk}"/>` : `<ellipse cx="${cx}" cy="${cy}" rx="21" ry="25" fill="${sk}"/><path d="M${cx - 23} ${cy - 2}q-4-30 23-30t23 30q-8-16-23-16t-23 16z" fill="${hr}"/>`) + `</g>`; }); });
+}
+s += `<path d="M6196 776h34q34 0 52 40l52 106h-138z" fill="#CFE6EC"/><circle cx="6392" cy="1000" r="16" fill="#FFF0D6"/>`;
+for (let x = 300; x < 6300; x += 540) s += `<circle cx="${x}" cy="1078" r="30" fill="#241A3D"/><circle cx="${x}" cy="1078" r="11" fill="#8C7B94"/><circle cx="${x + 92}" cy="1078" r="30" fill="#241A3D"/><circle cx="${x + 92}" cy="1078" r="11" fill="#8C7B94"/>`;
+s += `<rect y="1098" width="${W}" height="26" fill="#A08FA8"/><rect y="1120" width="${W}" height="6" fill="#EFE3EC"/>`;
+// the line map runs over all six
+s += `<rect width="${W}" height="206" fill="#fff"/><rect y="206" width="${W}" height="8" fill="${N}"/><path d="M300 78H${sx(4)}" stroke="${V}" stroke-width="26" stroke-linecap="round"/>`;
+const pano = (i) => `<svg class="pano" width="1080" height="1350" viewBox="${i * 1080} 0 1080 1350">${s}</svg>`;
+const strip = (i) => st.map((n, k) => { const x = sx(k) - i * 1080; if (x < -300 || x > 1300) return ""; const on = k === i - 1; return `<svg width="1080" height="210"><circle cx="${x}" cy="78" r="${on ? 38 : 26}" fill="#fff" stroke="${V}" stroke-width="${on ? 15 : 11}"/>${on ? `<circle cx="${x}" cy="78" r="15" fill="#E8604C"/>` : ""}</svg>`; }).join("");
+const S = (h) => document.write(`<section class="slide">${h}${grain(.035)}</section>`);
+const totem = (f) => `<svg width="1080" height="1350"><path d="M704 1160h196v56h-196z" fill="#1D123D"/><path d="M640 1210h324l22 26H618z" fill="#1D123D"/><path d="M610 1236h384v14H610z" fill="#8C7B94"/></svg><div class="tot" style="left:572px;top:238px;width:460px;height:963px"><img src="../_kit/app/${f}.png"></div>`;
+const stop = (i, name, txt, f, led = "", foot = "") => S(pano(i) + strip(i) + `<div style="left:206px;top:38px;font-size:60px;font-weight:700;background:#fff;padding:4px 18px;line-height:1.1">${name}</div><div style="left:60px;top:142px;font-size:32px;font-weight:600;color:${V}">Arrêt ${i} sur 5</div>` + `<svg width="1080" height="1350"><path d="M112 640v500M456 640v500" stroke="${N}" stroke-width="16"/></svg><div class="board" style="left:44px;top:262px;width:498px"><div class="tx">${txt}</div>${led ? `<div class="led" style="margin-top:24px;text-align:center">${led}</div>` : ""}</div>` + totem(f) + foot);
+
+// 1. the hook
+S(pano(0) + `<svg width="1080" height="210"><circle cx="112" cy="78" r="50" fill="${V}"/><circle cx="300" cy="78" r="26" fill="#fff" stroke="${V}" stroke-width="11"/></svg><div style="left:66px;top:51px;width:92px;text-align:center;font-size:48px;font-weight:700;color:#fff">CV</div><div style="left:60px;top:142px;font-size:34px;font-weight:600;color:${V}">Ligne CV, direction PDF</div>
+  <div style="left:52px;top:256px;font-size:132px;font-weight:700;letter-spacing:-.04em;line-height:.96;white-space:nowrap">«&nbsp;Ma3endich CV&nbsp;»</div>
+  <div style="left:58px;top:412px;font-size:70px;font-weight:600;letter-spacing:-.02em;line-height:1.05">5 arrêts plus tard,<br>il est en PDF.</div>
+  <div class="led" style="left:432px;top:984px;font-size:32px;padding:4px 16px">DIRECTION PDF</div>
+  <div style="left:60px;top:1212px;font-size:66px;font-weight:700;letter-spacing:-.02em">Tla3 m3ana</div><svg width="1080" height="1350"><path d="M436 1254h560m-46-42l46 42-46 42" stroke="${N}" stroke-width="16" fill="none"/></svg>`);
+stop(1, "Début", "Tu as déjà un CV&nbsp;? Importe-le. Sinon, pars de zéro.<br><br><b>Aucun compte à créer.</b>", "1-start");
+stop(2, "Infos", "Remplis ce que tu peux.<br><br><b>Les stages et les jobs d’été comptent aussi.</b>", "2-details");
+stop(3, "Offre", "Colle l’offre d’emploi. Zeta CV réécrit ton CV pour elle.<br><br><b>Tes postes et tes dates ne changent pas.</b>", "3-job", "ATTENTE : ~1 MIN");
+stop(4, "Modèle", "7 modèles.<br>Avec ou sans photo.<br><br><b>Change d’avis quand tu veux, ton texte reste.</b>", "5-design");
+stop(5, "PDF", "<b>Terminus&nbsp;!</b> Télécharge, envoie.<br>Nouvelle offre&nbsp;? Reprends la ligne.<br><br><b>Fin waslti&nbsp;?<br>Kteb ra9m l’arrêt.</b>", "6-done", "", logo(340, N, "left:60px;top:1186px") + `<div style="left:62px;top:1266px;font-size:42px;font-weight:700">Lien en bio</div>`);
+</script></body></html>
