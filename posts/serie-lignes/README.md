@@ -19,7 +19,7 @@ Ten images, 1080 × 1350, ready to upload. Everything is drawn with the round ba
 | 9 | `09-langues` | How it works: French, Arabic, English | Write a language |
 | 10 | `10-cinq` | Engagement: a checklist to keep | Save it |
 
-Posted in this order, the profile shows yellow, violet and black columns. One post every two days leaves time to answer comments. After the ten, compare sends, saves and comments, and make more of the kind that did best.
+Posted in this order, the profile shows yellow, black and violet columns. One post every two days leaves time to answer comments. After the ten, compare sends, saves and comments, and make more of the kind that did best.
 
 ---
 

@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Zeta CV reel 7: 3essas</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+html,body{margin:0;background:#6E7480}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#6E7480;font-family:"Archivo Black",Inter,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+#src{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0}
+</style></head><body>
+<!-- built by build.mjs from src/*.js: edit those, then run: node build.mjs -->
+<div id="root" data-composition-id="main" data-start="0" data-duration="23.2" data-width="1080" data-height="1920">
+<div id="src" data-layout-ignore aria-hidden="true"><img id="im-long" src="assets/parking-long.png" alt=""><img id="im-fit" src="assets/parking-fit.png" alt=""><img id="im-off" src="assets/sara-onepage-off.png" alt=""><img id="im-on" src="assets/sara-onepage-on.png" alt=""></div>
+<canvas id="stage" width="1080" height="1920" role="img" aria-label="Un gardien de parking en gilet jaune gare un CV géant dans une place d’une page"></canvas>
+<audio id="bgm" class="clip" src="assets/street-brass.wav" data-start="0" data-duration="23.2" data-volume="0.55" data-track-index="2" data-fade-out="0.6"></audio>
+<audio id="motor" class="clip" src="assets/motor-tricycle.mp3" data-start="0" data-duration="2.8" data-volume="0.5" data-track-index="3"></audio>
+<audio id="beep1" class="clip" src="assets/reverse-beep.wav" data-start="0.15" data-duration="0.32" data-volume="0.32" data-track-index="4"></audio>
+<audio id="beep2" class="clip" src="assets/reverse-beep.wav" data-start="1.06" data-duration="0.32" data-volume="0.32" data-track-index="5" data-playback-rate="1.03"></audio>
+<audio id="beep3" class="clip" src="assets/reverse-beep.wav" data-start="1.99" data-duration="0.32" data-volume="0.32" data-track-index="6" data-playback-rate="0.98"></audio>
+<audio id="brake" class="clip" src="assets/brake-squeak.mp3" data-start="2.64" data-duration="1.2" data-volume="0.55" data-track-index="7"></audio>
+<audio id="whistle" class="clip" src="assets/whistle.wav" data-start="2.98" data-duration="0.35" data-volume="0.3" data-track-index="8" data-media-start="0.2"></audio>
+<audio id="click" class="clip" src="assets/click.mp3" data-start="10.94" data-duration="0.36" data-volume="0.5" data-track-index="9"></audio>
+<audio id="clack" class="clip" src="assets/heavy-clack.mp3" data-start="14.82" data-duration="0.95" data-volume="0.7" data-track-index="10"></audio>
+</div>
+<script>
+const LOGO = "M7 0h74a7 7 0 0 1 0 14h-74a7 7 0 0 1 0-14zM54 21.5h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14zM32.5 43h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14zM11 64.5h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14zM7 86h74a7 7 0 0 1 0 14h-74a7 7 0 0 1 0-14zM133.44 101.54Q122.1 101.54 113.95 96.78Q105.79 92.01 101.4 83.36Q97 74.7 97 62.95Q97 51.34 101.33 42.62Q105.66 33.89 113.61 28.96Q121.56 24.03 132.3 24.03Q139.15 24.03 145.36 26.24Q151.56 28.46 156.36 33.09Q161.16 37.72 163.88 44.87Q166.6 52.01 166.6 61.88V67.38H105.26V55.5H157.94L149.75 58.99Q149.75 52.68 147.81 47.89Q145.86 43.09 142 40.4Q138.14 37.72 132.37 37.72Q126.6 37.72 122.57 40.44Q118.54 43.15 116.43 47.68Q114.32 52.21 114.32 57.79V65.97Q114.32 73.09 116.73 77.99Q119.15 82.89 123.51 85.37Q127.87 87.85 133.64 87.85Q137.47 87.85 140.59 86.74Q143.71 85.64 145.99 83.46Q148.28 81.28 149.42 78.12L165.46 81.41Q163.64 87.45 159.28 91.98Q154.92 96.51 148.38 99.03Q141.83 101.54 133.44 101.54ZM212.91 24.97V38.66H170.29V24.97ZM180.96 7.11H198.41V78.86Q198.41 82.95 200.15 84.87Q201.9 86.78 205.86 86.78Q207.07 86.78 209.05 86.48Q211.03 86.17 212.23 85.91L214.99 99.4Q212.1 100.27 209.08 100.64Q206.06 101.01 203.31 101.01Q192.5 101.01 186.73 95.64Q180.96 90.27 180.96 80.34ZM244.99 101.54Q237.87 101.54 232.17 98.96Q226.46 96.38 223.17 91.34Q219.89 86.31 219.89 78.93Q219.89 72.55 222.27 68.39Q224.65 64.23 228.71 61.74Q232.77 59.26 237.87 57.99Q242.97 56.71 248.48 56.17Q254.99 55.44 259.08 54.9Q263.17 54.36 265.09 53.15Q267 51.95 267 49.4V49.06Q267 45.37 265.52 42.79Q264.05 40.2 261.13 38.83Q258.21 37.45 253.91 37.45Q249.55 37.45 246.36 38.79Q243.17 40.13 241.16 42.28Q239.15 44.43 238.21 46.91L222.03 43.62Q224.25 36.98 228.88 32.65Q233.51 28.32 239.92 26.17Q246.33 24.03 253.85 24.03Q259.15 24.03 264.55 25.27Q269.95 26.51 274.45 29.46Q278.95 32.42 281.7 37.38Q284.45 42.35 284.45 49.87V100H267.74V89.66H267.07Q265.39 92.82 262.47 95.54Q259.55 98.26 255.22 99.9Q250.89 101.54 244.99 101.54ZM249.48 88.59Q254.92 88.59 258.85 86.44Q262.77 84.3 264.95 80.77Q267.13 77.25 267.13 73.09V64.23Q266.26 64.9 264.21 65.5Q262.17 66.11 259.65 66.58Q257.13 67.05 254.68 67.38Q252.23 67.72 250.56 67.92Q246.66 68.46 243.51 69.66Q240.36 70.87 238.58 73.05Q236.8 75.23 236.8 78.72Q236.8 81.95 238.44 84.13Q240.09 86.31 242.94 87.45Q245.79 88.59 249.48 88.59ZM374.32 101.34Q361.16 101.34 350.83 95.23Q340.49 89.13 334.52 77.65Q328.54 66.17 328.54 50.07Q328.54 33.89 334.55 22.38Q340.56 10.87 350.93 4.77Q361.3 -1.34 374.32 -1.34Q382.5 -1.34 389.65 0.97Q396.8 3.29 402.4 7.75Q408.01 12.21 411.63 18.66Q415.26 25.1 416.46 33.29H398.41Q397.54 28.79 395.42 25.37Q393.31 21.95 390.15 19.56Q387 17.18 383.04 15.94Q379.08 14.7 374.58 14.7Q366.4 14.7 360.05 18.83Q353.71 22.95 350.12 30.84Q346.53 38.72 346.53 50.07Q346.53 61.54 350.15 69.4Q353.78 77.25 360.12 81.28Q366.46 85.3 374.52 85.3Q379.01 85.3 382.97 84.06Q386.93 82.82 390.12 80.44Q393.31 78.05 395.46 74.6Q397.6 71.14 398.41 66.71H416.53Q415.52 73.89 412.13 80.17Q408.74 86.44 403.24 91.21Q397.74 95.97 390.46 98.66Q383.17 101.34 374.32 101.34ZM458.54 100 422.91 0H442.57L460.29 51.95Q462.77 59.73 465.66 69.9Q468.54 80.07 471.9 92.89H468.14Q471.5 79.87 474.28 69.8Q477.07 59.73 479.48 51.95L496.66 0H516.26L481.23 100Z";
+const ROWS = {"parking-long":[["Sara Mernissi",184,54,207,39],["Assistante de direction",184,97,190,21],["Casablanca",204,129,74,16],["+212 6 00 00 00 00",310,129,124,16],["sara@example.com",467,129,124,16],["Profil",78,227,45,21],["Assistante de direction avec six ans d’expérience : agendas, courrier, réunions et déplacements. À l’aise en arabe, en français et en anglais.",53,259,586,43],["Expériences professionnelles",78,327,248,21],["Assistante de direction",53,359,176,19],["·",230,359,5,19],["Groupe Al Bahr",235,359,113,19],["2023 – 2026",660,361,81,16],["Casablanca",53,385,74,16],["Gestion de l’agenda de deux directeurs",70,408,283,19],["Organisation des réunions et rédaction des comptes rendus",70,437,432,19],["Réservation des voyages et suivi des frais",70,465,304,19],["Classement des contrats et des factures",70,493,292,19],["Accueil des visiteurs et des fournisseurs",70,522,293,19],["Assistante administrative",53,559,195,19],["·",249,559,5,19],["Cabinet Ennakhil",254,559,125,19],["2021 – 2023",663,561,78,16],["Casablanca",53,585,74,16],["Rédaction du courrier en arabe et en français",70,608,328,19],["Prise de rendez-vous et accueil téléphonique",70,636,328,19],["Suivi des dossiers des clients",70,665,213,19],["Commande des fournitures",70,693,197,19],["Hôtesse d’accueil",53,730,136,19],["·",189,730,5,19],["Clinique Anfa Nord",195,730,141,19],["2020 – 2021",663,732,78,16],["Casablanca",53,756,74,16],["Accueil et orientation des visiteurs",70,779,250,19],["Saisie des dossiers",70,807,139,19],["Gestion du standard",70,836,146,19],["Formation",78,881,85,21],["Licence professionnelle en assistanat",53,913,288,19],["Université Hassan II — Casablanca",53,937,255,19],["2019 – 2020",662,915,78,16],["Technicien spécialisé en secrétariat",53,969,274,19],["OFPPT — Casablanca",53,993,160,19],["2017 – 2019",666,971,75,16],["Compétences",78,1038,117,21],["Bureau",53,1070,53,19],["Agenda",61,1097,52,17],["Comptes rendus",133,1097,111,17],["Classement",264,1097,79,17],["Accueil",364,1097,50,17],["Outils",53,1125,44,19],["Excel",61,1151,36,17],["Word",117,1151,36,17],["Outlook",173,1151,53,17],["PowerPoint",245,1151,77,17],["Langues",78,1195,72,21],["Arabe (langue maternelle) · Français (courant) · Anglais (intermédiaire)",53,1227,509,19]],"parking-fit":[["Sara Mernissi",181,52,183,34],["Assistante de direction",181,88,168,19],["Casablanca",198,116,65,14],["+212 6 00 00 00 00",295,116,110,14],["sara@example.com",436,116,110,14],["Profil",72,200,39,19],["Assistante de direction avec six ans d’expérience : agendas, courrier, réunions et déplacements. À l’aise en arabe, en français et en anglais.",49,227,687,35],["Expériences professionnelles",72,281,220,19],["Assistante de direction",49,308,156,16],["·",206,308,4,16],["Groupe Al Bahr",211,308,100,16],["2023 – 2026",673,309,72,15],["Casablanca",49,329,65,14],["Gestion de l’agenda de deux directeurs",66,349,251,16],["Organisation des réunions et rédaction des comptes rendus",66,371,383,16],["Réservation des voyages et suivi des frais",66,394,270,16],["Classement des contrats et des factures",66,416,259,16],["Accueil des visiteurs et des fournisseurs",66,439,260,16],["Assistante administrative",49,468,173,16],["·",223,468,4,16],["Cabinet Ennakhil",228,468,111,16],["2021 – 2023",675,469,69,15],["Casablanca",49,489,65,14],["Rédaction du courrier en arabe et en français",66,508,291,16],["Prise de rendez-vous et accueil téléphonique",66,531,291,16],["Suivi des dossiers des clients",66,553,189,16],["Commande des fournitures",66,576,175,16],["Hôtesse d’accueil",49,605,120,16],["·",170,605,4,16],["Clinique Anfa Nord",175,605,125,16],["2020 – 2021",675,606,69,15],["Casablanca",49,626,65,14],["Accueil et orientation des visiteurs",66,646,221,16],["Saisie des dossiers",66,668,124,16],["Gestion du standard",66,691,130,16],["Formation",72,725,75,19],["Licence professionnelle en assistanat",49,752,255,16],["Université Hassan II — Casablanca",49,772,226,16],["2019 – 2020",675,753,70,15],["Technicien spécialisé en secrétariat",49,797,243,16],["OFPPT — Casablanca",49,817,142,16],["2017 – 2019",678,798,66,15],["Compétences",72,852,104,19],["Bureau",49,879,47,16],["Agenda",57,902,46,15],["Comptes rendus",123,902,99,15],["Classement",242,902,71,15],["Accueil",332,902,44,15],["Outils",49,925,39,16],["Excel",57,948,32,15],["Word",109,948,32,15],["Outlook",161,948,47,15],["PowerPoint",228,948,68,15],["Langues",72,982,64,19],["Arabe (langue maternelle) · Français (courant) · Anglais (intermédiaire)",49,1009,452,16]]};
+/* ---------- one world, one projection: P(x,y,z) -> screen ---------- */
+const W = 1080, H = 1920;
+const cv = document.getElementById("stage"), g = cv.getContext("2d");
+const cam = { x: 0, y: 0, z: 0, k: 60, az: 45, el: 35.264, cx: 540, cy: 900 };
+let cA, sA, cE, sE;
+function setCam(o) { Object.assign(cam, o); const a = cam.az * Math.PI / 180, e = cam.el * Math.PI / 180; cA = Math.cos(a); sA = Math.sin(a); cE = Math.cos(e); sE = Math.sin(e); }
+function P(p) {
+  const X = p[0] - cam.x, Y = p[1] - cam.y, Z = p[2] - cam.z;
+  return [cam.cx + cam.k * (X * cA - Y * sA), cam.cy + cam.k * ((X * sA + Y * cA) * sE - Z * cE)];
+}
+const depth = p => (p[0] * sA + p[1] * cA) * cE + p[2] * sE;           // towards the camera
+const facing = n => (n[0] * sA + n[1] * cA) * cE + n[2] * sE;           // >0 = seen
+/* light: from the upper left, high noon */
+const SUN = [0.42, 0.1];
+const SH = (p, gz = 0) => [p[0] + (p[2] - gz) * SUN[0], p[1] + (p[2] - gz) * SUN[1], gz];
+
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, p) => a + (b - a) * p;
+const lerp3 = (a, b, p) => [lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const len = a => Math.hypot(a[0], a[1], a[2]);
+const nrm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const io = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const out = p => 1 - Math.pow(1 - p, 3);
+const back = p => 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2);
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+function hex(c) { return [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)); }
+function shade(c, f) { const h = hex(c), to = f < 0 ? [38, 44, 66] : [255, 255, 255], a = Math.abs(f); return "#" + h.map((v, i) => Math.round(lerp(v, to[i], a)).toString(16).padStart(2, "0")).join(""); }
+/* tone of a face by its normal */
+const tone = (c, n) => { const l = -0.78 * n[0] + 0.12 * n[1] + 0.62 * n[2]; return shade(c, clamp(l > .35 ? (l - .35) * .35 : (l - .35) * .42, -.42, .3)); };
+
+function path2(pts, close = true) { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); if (close) g.closePath(); }
+function poly(pts3, fill, stroke, lw) { path2(pts3.map(P)); if (fill) { g.fillStyle = fill; g.fill(); g.strokeStyle = fill; g.lineWidth = .8; if (!stroke) g.stroke(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw * cam.k; g.lineJoin = "round"; g.stroke(); } }
+function line3(pts3, col, w, cap = "round") { path2(pts3.map(P), false); g.strokeStyle = col; g.lineWidth = w * cam.k; g.lineCap = cap; g.lineJoin = "round"; g.stroke(); }
+const quadXY = (x0, y0, x1, y1, z = 0) => [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]];
+const quadXZ = (x0, z0, x1, z1, y) => [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]];
+const quadYZ = (y0, z0, y1, z1, x) => [[x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1]];
+
+function hull(pts) {
+  pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const c = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const p of pts) { while (lo.length > 1 && c(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of pts.reverse()) { while (up.length > 1 && c(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  lo.pop(); up.pop(); return lo.concat(up);
+}
+
+/* shadows of a group go in one path, so they never stack */
+let shp = null, shGz = 0;
+const shBegin = (gz = 0) => { shp = new Path2D(); shGz = gz; };
+function shAdd(pts3) { const h = hull(pts3.map(p => P(SH(p, shGz)))); if (h.length < 3) return; h.forEach((p, i) => i ? shp.lineTo(p[0], p[1]) : shp.moveTo(p[0], p[1])); shp.closePath(); }
+function shEnd(col = "rgba(36,44,66,.30)") { g.fillStyle = col; g.fill(shp); shp = null; }
+
+/* box: only faces turned to the camera are drawn */
+function box(x0, y0, z0, x1, y1, z1, c, o = {}) {
+  if (shp) { shAdd([...quadXY(x0, y0, x1, y1, z0), ...quadXY(x0, y0, x1, y1, z1)]); return; }
+  const F = [[[1, 0, 0], quadYZ(y0, z0, y1, z1, x1)], [[-1, 0, 0], quadYZ(y0, z0, y1, z1, x0)], [[0, 1, 0], quadXZ(x0, z0, x1, z1, y1)], [[0, -1, 0], quadXZ(x0, z0, x1, z1, y0)], [[0, 0, 1], quadXY(x0, y0, x1, y1, z1)]];
+  for (const [n, q] of F) if (facing(n) > 0.001) poly(q, (n[2] && o.top) || tone(c, n));
+}
+/* extrude a (y,z) side profile along x; profile counter-clockwise seen from +x */
+function extr(pr, x0, x1, c, o = {}) {
+  if (shp) { for (let i = 0; i < pr.length; i++) { const a = pr[i], b = pr[(i + 1) % pr.length]; shAdd([[x0, a[0], a[1]], [x1, a[0], a[1]], [x0, b[0], b[1]], [x1, b[0], b[1]], [x0, a[0], shGz], [x1, b[0], shGz]]); } return; }
+  const fs = [];
+  let area = 0; pr.forEach((a, i) => { const b = pr[(i + 1) % pr.length]; area += a[0] * b[1] - b[0] * a[1]; }); const sg = area > 0 ? 1 : -1;
+  pr.forEach((a, i) => { const b = pr[(i + 1) % pr.length], n = nrm([0, sg * (b[1] - a[1]), -sg * (b[0] - a[0])]); if (facing(n) > 0.001) fs.push([depth([(x0 + x1) / 2, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), n, [[x0, a[0], a[1]], [x1, a[0], a[1]], [x1, b[0], b[1]], [x0, b[0], b[1]]], i]); });
+  fs.sort((a, b) => a[0] - b[0]).forEach(f => poly(f[2], (o.faces && o.faces[f[3]]) || tone(c, f[1])));
+  const side = facing([1, 0, 0]) > 0 ? x1 : x0; if (facing([1, 0, 0]) > .001) poly(pr.map(p => [side, p[0], p[1]]), o.side || tone(c, [1, 0, 0]));
+}
+/* wheel / disc with its axle along unit vector ax */
+function circ3(c, r, ax, n = 40) { const u = Math.abs(ax[2]) > .9 ? [1, 0, 0] : nrm(cross(ax, [0, 0, 1])), v = cross(ax, u), o = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; o.push(add(c, add(mul(u, r * Math.cos(a)), mul(v, r * Math.sin(a))))); } return o; }
+function cyl(a, b, r, c, capc, r2 = r) {
+  const ax = nrm(sub(b, a)), A = circ3(a, r, ax), B = circ3(b, r2, ax);
+  if (shp) { shAdd(A.concat(B)); return; }
+  path2(hull(A.concat(B).map(P))); g.fillStyle = c; g.fill();
+  const f = facing(ax); if (Math.abs(f) > .01) poly(f > 0 ? B : A, capc || shade(c, .12));
+}
+function wheel(c, r, w, ax = [1, 0, 0], spin = 0, hub = "#C9CED4") {
+  const a = add(c, mul(ax, -w / 2)), b = add(c, mul(ax, w / 2)); cyl(a, b, r, "#23262F", "#2F333D"); if (shp) return;
+  const f = facing(ax) > 0 ? b : a; poly(circ3(f, r * .6, ax), hub); poly(circ3(f, r * .2, ax), "#6F7782");
+  const u = nrm(cross(ax, [0, 0, 1])), v = cross(ax, u);
+  for (let i = 0; i < 3; i++) { const q = spin + i * Math.PI / 3, d = add(mul(u, Math.cos(q) * r * .55), mul(v, Math.sin(q) * r * .55)); line3([add(f, d), sub(f, d)], "#8B929C", .07); }
+}
+/* soft solids: hull of spheres. col may shade its own dark side */
+function sph(p, r, n = 24) { const s = P(p), o = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; o.push([s[0] + Math.cos(a) * r * cam.k, s[1] + Math.sin(a) * r * cam.k]); } return o; }
+function blob(list, c, o = {}) {
+  if (shp) { let pts = []; for (const [p, r] of list) { const q = SH(p, shGz); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; pts.push(P([q[0] + Math.cos(a) * r, q[1] + Math.sin(a) * r, shGz])); } } const h = hull(pts); h.forEach((p, i) => i ? shp.lineTo(p[0], p[1]) : shp.moveTo(p[0], p[1])); shp.closePath(); return; }
+  let pts = []; for (const [p, r] of list) pts = pts.concat(sph(p, r)); const h = hull(pts); path2(h);
+  if (o.flat) { g.fillStyle = c; g.fill(); return h; }
+  const R = Math.max(...list.map(l => l[1])) * cam.k; g.fillStyle = shade(c, o.dark || -.2); g.fill();
+  g.save(); g.clip(); path2(h.map(p => [p[0] - R * (o.off || .42), p[1] - R * .12])); g.fillStyle = c; g.fill(); if (o.inside) o.inside(); g.restore(); return h;
+}
+/* image piece on a plane: src rect -> origin + u (src right) + v (src down), as an affine map */
+function img3(im, sx, sy, sw, sh, o, u, v, over = 0) {
+  const a = P(o), b = P(add(o, u)), c = P(add(o, v));
+  g.save(); g.transform((b[0] - a[0]) / sw, (b[1] - a[1]) / sw, (c[0] - a[0]) / sh, (c[1] - a[1]) / sh, a[0], a[1]);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(im, sx, sy, sw, Math.min(sh + over, im.naturalHeight ? im.naturalHeight - sy : sh), 0, 0, sw, Math.min(sh + over, im.naturalHeight ? im.naturalHeight - sy : sh)); g.restore();
+}
+/* draw flat vector art on a plane: 1 art unit = 1 world unit */
+function onPlane(o, u, v, fn) { const a = P(o), b = P(add(o, u)), c = P(add(o, v)); g.save(); g.transform(b[0] - a[0], b[1] - a[1], c[0] - a[0], c[1] - a[1], a[0], a[1]); fn(g); g.restore(); }
+
+/* ---------- people: a jointed figure in world space. Local axes: r (his right), f (forward), z (up) ---------- */
+function ik(a, b, l1, l2, hint) {
+  let d = sub(b, a), L = len(d); const M = (l1 + l2) * .995; if (L > M) { b = add(a, mul(d, M / L)); d = sub(b, a); L = M; }
+  const x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)), n = nrm(d);
+  let q = sub(hint, mul(n, hint[0] * n[0] + hint[1] * n[1] + hint[2] * n[2])); q = nrm(q); return [add(add(a, mul(n, x)), mul(q, h)), b];
+}
+const POSE0 = { hz: 4.75, lean: 0, side: 0, twist: 0, hr: [1.7, .3, 5], hl: [-1.7, .3, 5], gr: "fist", gl: "fist", dr: [0, .2, -1], dl: [0, .2, -1], nr: [-1, 0, 0], nl: [1, 0, 0], fr: [.7, 0, 0], fl: [-.7, 0, 0], hy: 0, hp: 0, cap: "head", er: [.8, -.6, -.6], el: [-.8, -.6, -.6], mouth: 0, blink: 0, worry: 0, tu: [0, 0, 1] };
+function mixPose(a, b, p) { const o = {}; for (const k in POSE0) { const A = a[k] ?? POSE0[k], B = b[k] ?? POSE0[k]; o[k] = typeof A === "number" ? lerp(A, B, p) : Array.isArray(A) ? lerp3(A, B, p) : (p < .5 ? A : B); } return o; }
+function posesAt(t, K) { // [[t, pose, easeName?]...] each pose is reached AT its time, over dur
+  let i = 0; while (i < K.length - 1 && t >= K[i + 1][0]) i++; if (i === K.length - 1) return mixPose(K[i][1], K[i][1], 0);
+  const n = K[i + 1], d = n[2] || .3, p = seg(t, n[0] - d, n[0]); return mixPose(K[i][1], n[1], n[3] ? n[3](p) : io(p));
+}
+const SKIN = "#C98A5E";
+function person(root, yaw, q, S = 1, st = {}) {
+  const f = [Math.cos(yaw), Math.sin(yaw), 0], r = [-f[1], f[0], 0];
+  const L = (a) => add(root, [(r[0] * a[0] + f[0] * a[1]) * S, (r[1] * a[0] + f[1] * a[1]) * S, a[2] * S]);
+  const D = (a) => [r[0] * a[0] + f[0] * a[1], r[1] * a[0] + f[1] * a[1], a[2]];
+  const skin = st.skin || SKIN, vest = st.vest, shirt = st.shirt || "#3E6F9C", pants = st.pants || "#34405C", shoe = st.shoe || "#EDE7DA";
+  const parts = []; const put = (p, fn, b = 0) => parts.push([depth(p) + b, fn]);
+  const hz = q.hz, sz = hz + 3.35, sh = [q.side, q.lean, sz], tw = q.twist;
+  const sR = [sh[0] + 1.18 * Math.cos(tw), sh[1] + 1.18 * Math.sin(tw), sz], sL = [sh[0] - 1.18 * Math.cos(tw), sh[1] - 1.18 * Math.sin(tw), sz];
+  // legs
+  for (const [hx, ft] of [[.58, q.fr], [-.58, q.fl]]) {
+    const hip = L([hx, 0, hz]), an = L([ft[0], ft[1] - .1, ft[2] + .75]);
+    const [kn, foot] = ik(hip, an, 2.25 * S, 2.25 * S, D([hx * .4, 1, .1]));
+    put(lerp3(hip, foot, .5), () => { blob([[hip, .78 * S], [kn, .56 * S]], pants); blob([[kn, .56 * S], [foot, .47 * S]], pants);
+      blob([[add(foot, D([0, -.12 * S, -.42 * S])), .36 * S], [add(foot, D([0, .85 * S, -.47 * S])), .32 * S], [add(foot, [0, 0, 0]), .34 * S]], shoe); }, -.6);
+  }
+  // torso
+  const ch = L([sh[0] * .8, sh[1] * .8 + .12, sz - .55]), pel = L([0, 0, hz + .1]), bel = L([sh[0] * .4, sh[1] * .4 + .32, hz + 1.25]);
+  put(ch, () => {
+    const col = vest || shirt; const tl = [[L([.55, 0, hz + .1]), .8 * S], [L([-.55, 0, hz + .1]), .8 * S], [bel, 1.12 * S], [L([sR[0] * .72 + sh[0] * .28, sR[1] * .72 + sh[1] * .28, sz - .32]), .78 * S], [L([sL[0] * .72 + sh[0] * .28, sL[1] * .72 + sh[1] * .28, sz - .32]), .78 * S]];
+    blob(tl, col, { off: .55, dark: vest ? -.24 : -.2, inside: () => {
+      if (!vest) return;
+      const ring = (z0, z1, fill) => { const c = (z) => { const u = (z - hz) / 3.35; return [sh[0] * u, sh[1] * u + .16, z]; }, A = [], B = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2; const n = D([Math.cos(a), Math.sin(a), 0]); if (facing(n) < -.02) { if (A.length) A.push(null); continue; } const k = (z) => { const m = c(z); return P(L([m[0] + Math.cos(a) * 1.95, m[1] + Math.sin(a) * 1.4, z])); }; A.push([a, k(z0), k(z1)]); }
+        let runs = [[]]; A.forEach(e => e ? runs[runs.length - 1].push(e) : runs[runs.length - 1].length && runs.push([])); runs = runs.filter(x => x.length > 1); if (runs.length === 2) runs = [runs[1].concat(runs[0])];
+        runs.forEach(R => { path2(R.map(e => e[1]).concat(R.map(e => e[2]).reverse())); g.fillStyle = fill; g.fill(); }); };
+      ring(hz + 1.0, hz + 1.5, "#E9ECEF"); ring(hz + 2.05, hz + 2.5, "#E9ECEF");
+      if (facing(D([0, 1, .2])) > 0) { const u = (x, z) => { const k = (z - hz) / 3.35; return L([sh[0] * k + x, sh[1] * k + 1.45, z]); };
+        poly([u(-.42, sz + .5), u(.42, sz + .5), u(.0, sz - 1.0)], shirt); line3([u(0, sz - 1), u(0, hz - .6)], shade(vest, -.35), .06);
+        poly([u(.55, hz + 1.65), u(1.05, hz + 1.65), u(1.05, hz + 2.0), u(.55, hz + 2.0)], "#FFFFFF"); }
+    } });
+    if (st.bag && facing(D([-.4, 1, 0])) > -.3) { line3([L([1.0 + sh[0], sh[1] + .55, sz + .25]), L([.2, 1.25 + sh[1] * .5, hz + 1.6]), L([-1.15, .75, hz + .2])], "#4A3527", .15); }
+  });
+  if (st.bag) { const b = L([-1.45, .5, hz - .35]); put(b, () => blob([[add(b, D([0, -.45, .35])), .3], [add(b, D([0, .45, .35])), .3], [add(b, D([0, -.45, -.35])), .3], [add(b, D([0, .45, -.35])), .3]], "#5A4130"), .9); }
+  // arms
+  for (const [s, hnd, hint, grip, dir, nor, right] of [[sR, q.hr, q.er, q.gr, q.dr, q.nr, 1], [sL, q.hl, q.el, q.gl, q.dl, q.nl, 0]]) {
+    const a = L(s), [el, w] = ik(a, L(hnd), 1.95 * S, 1.95 * S, D(hint));
+    put(lerp3(el, w, .35), () => { blob([[a, .56 * S], [el, .46 * S]], shirt, { dark: -.24 }); blob([[lerp3(el, a, .05), .4 * S], [w, .31 * S]], st.long ? shirt : skin); blob([[el, .47 * S], [lerp3(el, w, .12), .46 * S]], shirt); }, .15);
+    const d = nrm(D(dir)), n = nrm(D(nor)), sd = nrm(cross(d, n)), pc = add(w, mul(d, .42 * S)), hs = skin; const at = (x, y, z = 0) => add(pc, add(add(mul(sd, x * S), mul(d, y * S)), mul(n, z * S)));
+    const th = right ? -1 : 1;
+    put(pc, () => {
+      const thumbSide = st.flipThumb ? -th : th;
+      if (grip === "open") {
+        for (const [x, l] of [[-.36, .72], [-.12, .92], [.13, .88], [.37, .66]]) blob([[at(x, .35), .17 * S], [at(x * 1.35, .35 + l), .145 * S]], hs, { dark: -.12 });
+        blob([[at(-.26, -.1), .27 * S], [at(.26, -.1), .27 * S], [at(-.28, .36), .24 * S], [at(.28, .36), .24 * S]], hs, { dark: -.12 });
+        blob([[at(.3 * thumbSide, .02), .2 * S], [at(.78 * thumbSide, .5), .15 * S]], hs, { dark: -.12 });
+      } else if (grip === "point") {
+        blob([[at(-.05, .1), .4 * S], [at(.05, .3), .36 * S]], hs); blob([[at(0, .4), .18 * S], [at(0, 1.35), .14 * S]], hs, { dark: -.12 });
+      } else if (grip === "thumb") {
+        blob([[at(-.12, .1), .42 * S], [at(.12, .22), .42 * S]], hs); const b = pc; blob([[add(b, mul(nrm(D(q.tu)), .25 * S)), .22 * S], [add(b, mul(nrm(D(q.tu)), 1.12 * S)), .2 * S]], hs, { dark: -.1 });
+        for (const z of [-.12, .08, .27]) line3([at(-.28, .28 + z, .38), at(.2, .28 + z, .38)], shade(hs, -.3), .05);
+      } else if (grip === "pinch") {
+        for (const x of [-.2, 0, .2]) blob([[at(x, .2), .2 * S], [at(x * .2, .85), .14 * S]], hs, { dark: -.12 }); blob([[at(0, 0), .38 * S]], hs);
+      } else { blob([[at(-.1, .1), .37 * S], [at(.1, .2), .36 * S]], hs); }
+    }, .3);
+    if (right ? q.cap === "handR" : q.cap === "handL") { put(pc, () => cap(at(0, .75), nrm(add(mul(d, .3), [0, 0, 1])), nrm(d), S, st), .2); }
+  }
+  // head
+  const hy = q.hy, hp = q.hp + (vest ? .16 : 0), hf0 = [Math.sin(hy), Math.cos(hy), 0], hr = D([Math.cos(hy), -Math.sin(hy), 0]);
+  const hf = nrm(D([hf0[0] * Math.cos(hp), hf0[1] * Math.cos(hp), Math.sin(hp)])), hu = nrm(D([-hf0[0] * Math.sin(hp), -hf0[1] * Math.sin(hp), Math.cos(hp)]));
+  const hc = L([sh[0] * 1.15 + hf0[0] * .12, sh[1] * 1.15 + .16 + hf0[1] * .12, sz + 1.72]), R = 1.08 * S;
+  const hp3 = (x, y, z, k = 1) => add(hc, add(add(mul(hr, x * R * k), mul(hf, y * R * k)), mul(hu, z * R * k)));
+  put(hc, () => {
+    if (shp) { blob([[hc, R * 1.08]], skin); return; }
+    blob([[L([sh[0], sh[1], sz + .1]), .5 * S], [hc, .5 * S]], skin, { dark: -.3 });
+    const hair = st.hair || "#8E8A86", behind = facing(hf) < 0;
+    const back1 = () => blob([[hp3(0, -.22, .06), R * .97], [hp3(0, -.3, -.3), R * .78]], hair, { dark: -.16 });
+    if (!behind) back1();
+    const ears = [[1], [-1]].map(([s]) => hp3(s * 1.0, -.02, -.1)); ears.forEach(e => blob([[e, .24 * S]], skin));
+    blob([[hp3(0, .06, .05), R], [hp3(0, .2, -.5), R * .74]], skin, { dark: -.17, off: .5 });
+    const vis = (x, y, z) => facing(add(add(mul(hr, x), mul(hf, y)), mul(hu, z))) > .12;
+    const on = (x, z) => { const y = Math.sqrt(Math.max(0, 1 - x * x - z * z * .8)); return [hp3(x, y + .07, z, 1.0), vis(x, y, z)]; };
+    if (st.stubble) { }
+    for (const s of [1, -1]) { const [e, v] = on(s * .4, .08); if (v) { if (q.blink > .5) line3([on(s * .52, .05)[0], on(s * .28, .05)[0]], "#3A2A22", .09); else { blob([[add(e, mul(hu, .03 * S)), .165 * S], [add(e, mul(hu, -.04 * S)), .165 * S]], "#FFFFFF", { flat: 1 }); const pu = add(e, mul(hf, .03)); blob([[add(pu, mul(hu, .02)), .125 * S]], "#2A211E", { flat: 1 }); line3([add(on(s * .57, .17)[0], mul(hf, .03)), add(on(s * .4, .27)[0], mul(hf, .05)), add(on(s * .24, .17)[0], mul(hf, .03))], shade(skin, -.2), .11 * S); } }
+      const b0 = on(s * .2, .37 + q.worry * .14 + (q.mouth > .5 ? .07 : 0)), b1 = on(s * .62, .38 - q.worry * .06 + (q.mouth > .5 ? .06 : 0)); if (b0[1] && b1[1]) line3([b0[0], b1[0]], st.brow || "#6B6460", .16 * S); }
+    const nz = hp3(0, 1.16, -.12); blob([[hp3(0, .98, .1), .14 * S], [nz, .23 * S]], shade(skin, -.06), { dark: -.14 });
+    if (vis(0, 1, -.3)) {
+      const mo = on(0, -.62)[0];
+      if (q.mouth > .5) blob([[add(mo, mul(hr, .16 * S)), .17 * S], [add(mo, mul(hr, -.16 * S)), .17 * S], [add(mo, mul(hu, -.12 * S)), .15 * S]], "#6B2A20", { flat: 1 });
+      else line3([on(-.24, -.6)[0], add(on(0, -.68)[0], mul(hu, .0)), on(.24, -.6)[0]], "#7B3B2B", .085 * S);
+    }
+    if (st.mous) for (const s of [1, -1]) { const a = on(s * .08, -.36), b = on(s * .5, -.47); if (a[1] || b[1]) blob([[a[0], .19 * S], [b[0], .11 * S]], st.mous, { dark: -.15 }); }
+    if (behind) back1();
+    if (st.helmet) { const pts = []; for (let i = 0; i < 24; i++) for (const z of [0, .35, .7, .95, 1.1]) { const a = i / 24 * 6.283, k = Math.sqrt(Math.max(0, 1.21 - z * z)); pts.push([Math.cos(a) * k * 1.06, Math.sin(a) * k * 1.06 - .06, z * 1.05 + .2]); } const h = hull(pts.map(p => P(hp3(...p)))); path2(h); g.fillStyle = shade(st.helmet, -.22); g.fill(); g.save(); g.clip(); path2(h.map(p => [p[0] - R * cam.k * .4, p[1] - 6])); g.fillStyle = st.helmet; g.fill(); g.restore(); }
+    else if (st.mop) blob([[hp3(0, -.12, .42), R * .92], [hp3(.35, .35, .72), R * .42], [hp3(-.35, .35, .72), R * .42]], st.mop);
+    else if (q.cap === "head") cap(hp3(0, -.06, .36), nrm(add(hu, mul(hf, -.42))), hf, S, st);
+    else blob([[hp3(0, .02, .5), R * .62]], shade(skin, .1), { dark: -.05 });
+  }, 1.1);
+  parts.sort((a, b) => a[0] - b[0]).forEach(p => p[1]());
+  return hp3(0, 1.1, -.5);
+}
+function cap(c, up, fw, S, st) { // six-panel cap: dome + visor
+  if (shp) { blob([[c, 1.1 * S]], "#000000"); return; }
+  const col = st.capc || "#2F6C97", sd = nrm(cross(up, fw)); fw = nrm(cross(sd, up)); const at = (x, y, z) => add(c, add(add(mul(sd, x * S), mul(fw, y * S)), mul(up, z * S)));
+  const vis = [], n = 14; for (let i = 0; i <= n; i++) { const a = -1.15 + 2.3 * i / n; vis.push(at(Math.sin(a) * 1.08, Math.cos(a) * 1.02 + .72, -.12)); } for (let i = n; i >= 0; i--) { const a = -1.15 + 2.3 * i / n; vis.push(at(Math.sin(a) * 1.12, Math.cos(a) * 1.05, .06)); }
+  const dome = []; for (let i = 0; i < 24; i++) for (const e of [0, .35, .7, 1.05, 1.5]) { const a = i / 24 * 6.283; dome.push(at(Math.cos(a) * 1.17 * Math.cos(e), Math.sin(a) * 1.17 * Math.cos(e), Math.sin(e) * .98)); }
+  const visor = () => { path2(hull(vis.map(P))); g.fillStyle = shade(col, -.28); g.fill(); };
+  const crown = () => { const h = hull(dome.map(P)); path2(h); g.fillStyle = shade(col, -.2); g.fill(); g.save(); g.clip(); path2(h.map(p => [p[0] - .5 * S * cam.k, p[1] - .1 * S * cam.k])); g.fillStyle = col; g.fill();
+    if (facing(fw) > -.1) { const a = at(0, 1.1, .42); blob([[a, .3 * S]], "#F4EFE6", { flat: 1 }); } g.restore(); line3([at(0, 0, 1.0)], col, .2); };
+  if (facing(fw) > 0) { crown(); visor(); } else { visor(); crown(); }
+}
+
+/* ---------- the street ---------- */
+const C = { wall: "#F4EFE6", asphalt: "#6E7480", sky: "#9CC9DE", yel: "#FFD21F", brick: "#C4552D", paint: "#F7F6F1", ink: "#262B3A", walk: "#D9D2C5" };
+const KY = -4.2, FY = -10.2, CX = 11, RR = 5; // kerb line, facade line, building corner, corner radius
+const PW = 7.94, PH = 11.23, LT = .56;
+const R1 = rng(7), specks = [], cracks = [], patches = [];
+for (let i = 0; i < 950; i++) specks.push([-34 + R1() * 80, KY + .2 + R1() * 62, .04 + R1() * .1, R1()]);
+for (let i = 0; i < 9; i++) { let x = -10 + R1() * 36, y = 14 + R1() * 26; const c = [[x, y]]; let a = R1() * 6; for (let j = 0; j < 7; j++) { a += (R1() - .5) * 1.5; x += Math.cos(a) * 1.1; y += Math.sin(a) * 1.1; c.push([x, y]); } cracks.push(c); }
+
+function ground(t) {
+  g.fillStyle = C.asphalt; g.fillRect(0, 0, W, H);
+  poly([[-26, 27, 0], [-13, 26.2, 0], [-12.4, 33, 0], [-25, 34, 0]], "#666C78"); poly([[9.4, 21, 0], [16.6, 20.4, 0], [17, 27.6, 0], [9.8, 28, 0]], "#666C78");
+  poly([[12.5, -30, 0], [15.5, -30, 0], [15.8, -3, 0], [12.4, -2, 0]], "#676D79");
+  for (const [x, y, r, v] of specks) { const p = P([x, y, 0]); if (p[0] < -9 || p[0] > W + 9 || p[1] < -9 || p[1] > H + 9) continue; g.fillStyle = v > .55 ? "#7B818D" : "#626874"; const s = r * cam.k; g.fillRect(p[0], p[1], s * 1.5, s); }
+  for (const c of cracks) line3(c.map(p => [p[0], p[1], 0]), "#5A606C", .07);
+  // oil under the other cars, manhole
+  poly(circ3([14.2, 17.4, 0], 1.5, [0, 0, 1], 30), "#565C68"); poly(circ3([14.2, 17.4, 0], 1.25, [0, 0, 1], 30), "#646A76"); for (let i = -2; i < 3; i++) line3([[13.4, 17.4 + i * .42, 0], [15, 17.4 + i * .42, 0]], "#565C68", .1, "butt");
+  // centre line of the road, worn
+  for (let i = -5; i < 9; i++) { const x = i * 9 - 2; poly(quadXY(x, 37, x + 5, 37.7), "#C9CCD0"); }
+  // the spot
+  spot();
+}
+const wear = []; for (let i = 0; i < 44; i++) wear.push([R1(), R1(), R1()]);
+function spot() {
+  const c = C.paint, a = LT;
+  poly(quadXY(-a, -a, PW + a, 0), c); poly(quadXY(-a - 1.1, PH, PW + a + 1.1, PH + a), c); poly(quadXY(-a, -a, 0, PH + a), c); poly(quadXY(PW, -a, PW + a, PH + a), c);
+  for (const [u, v, w] of wear) { const s = .05 + w * .16, L = 2 * (PW + PH), d = u * L; let x, y; if (d < PW) { x = d; y = -a * v; } else if (d < 2 * PW) { x = d - PW; y = PH + a * v; } else if (d < 2 * PW + PH) { x = -a * v; y = d - 2 * PW; } else { x = PW + a * v; y = d - 2 * PW - PH; } poly([[x, y, 0], [x + s * .9, y + s * .15, 0], [x + s * 1.2, y + s * .6, 0], [x + s * .3, y + s * .75, 0]], C.asphalt); }
+  if (tex.page) onPlane([0, -3.35, 0], [PW, 0, 0], [0, 2.4, 0], () => g.drawImage(tex.page, 0, 0, 1, 1));
+}
+function kerb(x0, x1, y, dir) { // painted kerb, brick / white, vertical face towards the road
+  for (let x = Math.floor(x0 / 3) * 3; x < x1; x += 3) { const a = Math.max(x, x0), b = Math.min(x + 3, x1), c = (Math.round(x / 3) & 1) ? C.brick : "#F1ECE2"; poly(quadXZ(a, 0, b, .8, y), c); poly(quadXY(a, y - .75, b, y, .8), shade(c, .1)); line3([[b, y, 0], [b, y, .8], [b, y - .75, .8]], "rgba(60,50,50,.35)", .05); }
+}
+function sidewalk() {
+  // pavement with the rounded street corner
+  const far = -70, top = []; top.push([far, KY, .8]); const cx = CX + 2.6 - 4, cy = KY - 4; for (let i = 0; i <= 12; i++) { const a = Math.PI / 2 - i / 12 * Math.PI / 2; top.push([cx + Math.cos(a) * 4, cy + Math.sin(a) * 4, .8]); } top.push([CX + 2.6, -80, .8], [far, -80, .8]);
+  const low = top.map(p => [p[0], p[1], 0]);
+  poly(top, C.walk);
+  for (let x = -60; x < CX + 2; x += 2.4) line3([[x, KY - .8, .8], [x, FY, .8]], "#C8C0B1", .05); line3([[far, KY - 3.2, .8], [cx + 3, KY - 3.2, .8]], "#C8C0B1", .05);
+  kerb(-60, cx, KY);
+  for (let i = 1; i < 13; i++) { const a = top[i], b = top[i + 1], c = (i >> 1) & 1 ? C.brick : "#F1ECE2"; poly([low[i], low[i + 1], b, a], shade(c, -.06 * i / 3)); }
+  for (let y = cy; y > -60; y -= 3) { const c = (Math.round(y / 3) & 1) ? C.brick : "#F1ECE2"; poly(quadYZ(y - 3, 0, y, .8, CX + 2.6), shade(c, -.28)); }
+}
+/* the wall path: along +y face, round the corner, along +x face. u = distance */
+function wallPt(u, off = 0) { // u<0: on the front (x = CX-RR+u); 0..arc: corner; after: side street
+  const arc = RR * Math.PI / 2, ox = CX - RR, oy = FY - RR, r = RR + off;
+  if (u <= 0) return [ox + u, FY + off, [0, 1, 0]]; if (u >= arc) return [CX + off, oy - (u - arc), [1, 0, 0]];
+  const a = Math.PI / 2 - u / RR; return [ox + Math.cos(a) * r, oy + Math.sin(a) * r, [Math.cos(a), Math.sin(a), 0]];
+}
+function wallQuad(u0, u1, z0, z1, c, off = 0, raw) { const n = (u1 <= 0 || u0 >= RR * 1.571) ? 1 : Math.max(1, Math.ceil((u1 - u0) / .55)); for (let i = 0; i < n; i++) { const a = wallPt(lerp(u0, u1, i / n), off), b = wallPt(lerp(u0, u1, (i + 1) / n), off), m = wallPt(lerp(u0, u1, (i + .5) / n), off)[2]; if (facing(m) > 0) poly([[a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1], [a[0], a[1], z1]], raw ? c : tone(c, m)); } }
+function wallTop(u0, u1, z, off0, off1, c) { const n = Math.max(1, Math.ceil((u1 - u0) / .7)), A = [], B = []; for (let i = 0; i <= n; i++) { const a = wallPt(lerp(u0, u1, i / n), off0), b = wallPt(lerp(u0, u1, i / n), off1); A.push([a[0], a[1], z]); B.push([b[0], b[1], z]); } if (facing([0, 0, 1]) > 0) poly(A.concat(B.reverse()), c); }
+const ARC = RR * Math.PI / 2;
+function win(u0, u1, z0, z1, open) {
+  wallQuad(u0 - .25, u1 + .25, z0 - .25, z1 + .25, "#E2DACB", .02); wallQuad(u0, u1, z0, z1, "#4E6377", .03);
+  const m = (u0 + u1) / 2; wallQuad(m - .1, m + .1, z0, z1, "#F4EFE6", .04);
+  const w = (u1 - u0) / 2; wallQuad(u0 - (open ? w * .9 : 0), u0 + (open ? 0 : w * .94), z0, z1, C.sky, .06); if (open !== 2) wallQuad(u1 - (open ? 0 : w * .94), u1 + (open ? w * .9 : 0), z0, z1, C.sky, .06);
+  const n = Math.round((z1 - z0) / .45); for (let i = 1; i < n; i++) { const z = z0 + i * (z1 - z0) / n; wallQuad(u0 - (open ? w * .9 : 0) + .12, u0 + (open ? -.12 : w * .82), z, z + .08, "#7FAFC7", .07); if (open !== 2) wallQuad(u1 + (open ? .12 : -w * .82), u1 + (open ? w * .9 - .12 : -.12), z, z + .08, "#7FAFC7", .07); }
+}
+function building() {
+  wallQuad(-75, ARC + 60, .8, 48, C.wall);
+  // plinth and streamline grooves
+  wallQuad(-75, ARC + 60, .8, 2, "#CDBFA9", .04);
+  for (const z of [12.6, 13.2, 13.8]) wallQuad(-75, ARC + 60, z, z + .16, "#D8CFBE", .03);
+  for (const z of [24.6, 25.2]) wallQuad(-75, ARC + 60, z, z + .16, "#D8CFBE", .03);
+  // water stain under a balcony, patched plaster
+  wallQuad(-15.4, -14.9, 14, 18, "#E3DBCB", .02); wallQuad(-14.6, -14.3, 14, 16.5, "#E3DBCB", .02);
+  // mechanic's roller shutter, half up
+  wallQuad(-33, -21, .8, 11, "#2C3140", .03); wallQuad(-33, -21, 5.6, 11, "#7E9AA8", .06); for (let i = 0; i < 11; i++) wallQuad(-33, -21, 5.7 + i * .48, 5.82 + i * .48, "#6A8694", .08);
+  wallQuad(-33.5, -20.5, 11, 12, "#5B7686", .3); wallQuad(-31.5, -27, .8, 4.2, "#3D4356", .05);
+  // small wooden door + electricity box
+  wallQuad(-17.5, -13.5, .8, 9.6, "#8A5B3C", .04); wallQuad(-17.1, -15.7, 5.2, 9.1, "#A06D49", .06); wallQuad(-15.3, -13.9, 5.2, 9.1, "#A06D49", .06); wallQuad(-17.1, -15.7, 1.4, 4.7, "#A06D49", .06); wallQuad(-15.3, -13.9, 1.4, 4.7, "#A06D49", .06);
+  wallQuad(-19.8, -18.6, 5, 7, "#B9BDC2", .3);
+  // pharmacy: glass front round the corner
+  wallQuad(-4.6, ARC + 9, 2, 9.4, "#54788A", .04); for (let u = -4.6; u <= ARC + 9; u += 2.6) wallQuad(u, u + .22, 2, 9.4, "#F2F5F4", .08);
+  wallQuad(-4.6, ARC + 9, 6.9, 7.1, "#F2F5F4", .08); wallQuad(-3.6, -2.4, 2.2, 4.6, "#DDE9EA", .06); wallQuad(-1, .4, 2.2, 5.2, "#C5DBE0", .06); wallQuad(1.6, 3, 2.2, 4, "#EFD9CF", .06);
+  wallQuad(-5, ARC + 9.4, 9.6, 11.8, "#2F8C57", .35); wallTop(-5, ARC + 9.4, 11.8, 0, .35, "#46A56E");
+  // upper windows
+  win(-32, -28.5, 16, 22, 1); win(-23.5, -20, 16, 22, 1); win(-10.5, -7, 16, 22, 2); win(ARC + 8, ARC + 11, 16, 22, 1); win(ARC + 16, ARC + 19, 16, 22, 0);
+  win(-32, -28.5, 28, 34, 0); win(-23.5, -20, 28, 34, 1); win(-10.5, -7, 28, 34, 1);
+  // rounded balcony
+  for (const z of [14.4, 26.6]) {
+    wallQuad(-1.2, ARC + 3, z + .8, z + 8, "#4E6377", .04); for (let u = -1.2; u < ARC + 3; u += 2) wallQuad(u, u + .3, z + .8, z + 8, "#F4EFE6", .08);
+    wallTop(-4, ARC + 4.5, z + .6, 0, 2.6, "#E4DCCD"); wallQuad(-4, ARC + 4.5, z - .4, z + 2.4, C.wall, 2.6); for (const k of [.3, .9, 1.5]) wallQuad(-4, ARC + 4.5, z + k, z + k + .2, "#D3C8B4", 2.63); wallTop(-4, ARC + 4.5, z + 2.4, 2.3, 2.6, "#FFFDF8");
+    if (facing([-1, 0, 0]) > 0) 0;
+  }
+  // washing on the balcony rail
+  const cl = [["#C4552D", -3.4, 1.5], ["#9CC9DE", -1.6, 1.1], ["#F7F6F1", -.1, 1.7]]; for (const [c, u, w] of cl) wallQuad(u, u + w, 14.6, 17, c, 2.72);
+  // pharmacy cross
+  const X = CX - RR - 6.4, y = FY; if (facing([0, 1, 0]) > 0) { box(X - .15, y, 13.4, X + .15, y + 1.2, 13.7, "#8C949C"); }
+  const cr = (d, c) => { const o = wallPt(-6.4, d); const q = (a, b, e, f) => poly(quadXZ(o[0] + a, b, o[0] + e, f, o[1]), c); q(-.75, 11.6, .75, 16); q(-2.2, 13, 2.2, 14.6); };
+  cr(1.0, "#1F6B41"); cr(1.25, "#2FA463");
+}
+function palm(x, y) {
+  if (!shp) { poly(quadXY(x - 1.8, y - 1.8, x + 1.8, y + 1.8, .82), "#7A5238"); line3([...quadXY(x - 1.8, y - 1.8, x + 1.8, y + 1.8, .85), [x - 1.8, y - 1.8, .85]], "#F1ECE2", .22); }
+  const top = [x + 1.1, y - .5, 27]; const tr = []; for (let i = 0; i <= 9; i++) tr.push([lerp(x, top[0], Math.pow(i / 9, 1.6)), lerp(y, top[1], i / 9), .8 + i * 2.9]);
+  if (!shp) { for (let i = 0; i < 9; i++) blob([[tr[i], .78 - i * .025], [tr[i + 1], .6 - i * .02]], i & 1 ? "#A98A6A" : "#9C7E5F", { dark: -.25 }); }
+  const fr = [[0, 9.5, 2.4], [40, 9, 3.6], [85, 9.6, 1.6], [130, 9, 3], [175, 9.8, 2.2], [215, 9, 3.4], [262, 9.6, 2], [310, 9.2, 3.2]].map(([a, l, u]) => [a * Math.PI / 180, l, u]);
+  fr.sort((a, b) => (Math.cos(a[0]) + Math.sin(a[0])) - (Math.cos(b[0]) + Math.sin(b[0]))).forEach(([a, l, u], k) => {
+    const sp = (p) => [top[0] + Math.cos(a) * l * p, top[1] + Math.sin(a) * l * p, top[2] + u * 4 * p * (1 - p) - 5.5 * p * p]; const A = [], B = [], nx = -Math.sin(a), ny = Math.cos(a);
+    for (let i = 0; i <= 11; i++) { const p = i / 11, w = 1.9 * Math.sin(Math.PI * Math.min(1, p * .9 + .1)) * (i & 1 ? .55 : 1.1), c = sp(p); A.push([c[0] + nx * w, c[1] + ny * w, c[2] - w * .5]); B.push([c[0] - nx * w, c[1] - ny * w, c[2] - w * .5]); }
+    const mid = Array.from({ length: 12 }, (_, i) => sp(i / 11)); poly(mid.concat(A.slice().reverse()), k & 1 ? "#4F8A57" : "#477F50"); poly(mid.concat(B.slice().reverse()), k & 1 ? "#3C6F47" : "#376842");
+  });
+}
+/* palm shadow thrown on the road by a tree behind us: only the shadow is in frame */
+function palmShadow(cx, cy, z) { g.save(); path2(quadXY(z ? 17.5 : -60, 3, z ? 90 : 17.5, 90, z).map(P)); g.clip(); g.beginPath(); for (let k = 0; k < 9; k++) { const a = k * .7 + .25, l = 9 + (k * 37 % 5) * .7, A = [], B = [], nx = -Math.sin(a), ny = Math.cos(a); for (let i = 0; i <= 34; i++) { const p = i / 34, e = !(i & 1), w = 2.1 * Math.sin(Math.PI * Math.min(1, p * .82 + .16)) * (e ? 1 : .22), q0 = p + (e ? .11 : 0), x = cx + Math.cos(a) * l * q0, y = cy + Math.sin(a) * l * q0; A.push(P([x + nx * w, y + ny * w, z])); B.push(P([x - nx * w, y - ny * w, z])); } const q = hull([A[0]]).concat(A, B.reverse()); let ar = 0; q.forEach((p, i) => { const r = q[(i + 1) % q.length]; ar += p[0] * r[1] - r[0] * p[1]; }); if (ar < 0) q.reverse(); q.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); } g.fillStyle = "rgba(36,44,66,.26)"; g.fill("nonzero"); g.restore(); }
+
+function car(x0, y0, c, o = {}) { // small city car, nose towards +y
+  const w = 9.4, x1 = x0 + w, y = v => y0 + v;
+  const pr = [[0, 1.3], [0, 4.6], [.8, 5.2], [2.2, 8.3], [3.4, 8.9], [10.5, 9], [12, 8.6], [16, 5.6], [21.6, 4.9], [23, 4.1], [23.3, 1.3]].map(p => [y(p[0]), p[1]]);
+  if (shp) { extr(pr, x0, x1, c); return; }
+  for (const yy of [4.6, 18.6]) wheel([x0 + .8, y(yy), 1.75], 1.75, 1.3);
+  extr(pr, x0, x1, c);
+  const s = x1 + .02, glass = "#40566A";
+  poly([[s, y(3), 5.4], [s, y(3.9), 8.1], [s, y(7), 8.3], [s, y(7), 5.3]], shade(glass, -.1)); poly([[s, y(7.5), 5.3], [s, y(7.5), 8.3], [s, y(11), 8.2], [s, y(14.6), 5.4]], shade(glass, -.1));
+  line3([[s, y(7.2), 8.4], [s, y(7.2), 2.2]], shade(c, -.45), .07); line3([[s, y(14.4), 5.2], [s, y(13.6), 2.2], [s, y(7.2), 2.2]], shade(c, -.45), .07); box(s, y(8), 4.5, s + .12, y(9.2), 4.75, "#D9DEE2");
+  poly([[x0 + .9, y(12.25), 8.42], [x1 - .9, y(12.25), 8.42], [x1 - .5, y(15.75), 5.8], [x0 + .5, y(15.75), 5.8]], glass); poly([[x0 + 1.8, y(12.6), 8.2], [x0 + 3.6, y(12.6), 8.2], [x0 + 2.8, y(15.3), 6.15], [x0 + 1, y(15.3), 6.15]], shade(glass, .18));
+  poly(quadXZ(x0 + .7, 3.1, x0 + 2.4, 4.2, y(23.2)), "#F3F1E6"); poly(quadXZ(x1 - 2.4, 3.1, x1 - .7, 4.2, y(23.2)), "#F3F1E6"); poly(quadXZ(x0 + 3, 2, x1 - 3, 3, y(23.35)), "#F7F6F1"); line3([[x0 + .1, y(23.4), 1.9], [x1 - .1, y(23.4), 1.9]], "#3A4050", .35);
+  for (const yy of [4.6, 18.6]) { poly(circ3([s, y(yy), 1.8], 2.15, [1, 0, 0]).filter(p => p[2] > 1.2), shade(c, -.55)); wheel([x1 - .5, y(yy), 1.75], 1.75, 1.1); }
+  if (o.cat) cat([x0 + 6.6, y(18.8), 5.35], o.cat);
+}
+function cat(p, t) { const a = v => add(p, v), c = "#E8E2D6", d = "#8A7460"; const tail = Math.sin(t * 2.2) * .5;
+  line3([a([-1.6, -.6, .3]), a([-2.3, .3, .3]), a([-2.2, 1.3, .3 + Math.max(0, tail)])], d, .36);
+  blob([[a([-1.1, 0, .55]), .62], [a([.4, .1, .5]), .55]], c); blob([[a([-.6, -.1, .95]), .34], [a([-.1, -.05, .95]), .28]], d); const h = a([1.05, .35, .95]); blob([[h, .52]], c); for (const s of [-1, 1]) blob([[add(h, [s * .24, -s * .24, .42]), .16], [add(h, [s * .32, -s * .32, .72]), .05]], d);
+  for (const s of [-1, 1]) line3([add(h, [.36 + s * .14, .36 - s * .14, .08]), add(h, [.36 + s * .3, .36 - s * .3, .1])], "#3A3330", .07); blob([[add(h, [.45, .45, -.1]), .08]], C.brick, { flat: 1 }); blob([[a([1.1, .8, .22]), .2], [a([.7, .5, .3]), .22]], c); }
+
+function meter(state) { // pay station with a phone for a screen
+  const x0 = -4.1, x1 = 1.1, y0 = -8.6, y1 = -6.1, z0 = .8;
+  if (shp) { box(x0, y0, z0, x1, y1, 13, C.ink); return; }
+  box(x0 - .3, y0 - .2, z0, x1 + .3, y1 + .3, z0 + .5, "#8D949E"); box(x0, y0, z0 + .5, x1, y1, 13.4, "#2D4A6B"); box(x0 - .35, y0 - .25, 13.4, x1 + .35, y1 + .35, 13.9, "#E9ECEF");
+  const y = y1 + .02; poly(quadXZ(x0 + .35, 1.8, x1 - .35, 3.1, y), "#24405F"); poly(quadXZ(x0 + 1.6, 2.1, x1 - 1.6, 2.4, y + .01), "#101A2A");
+  // phone
+  const cx = (x0 + x1) / 2, pw = 4.05, ph = pw * 2532 / 1170, pz = 3.75; onPlane([cx - pw / 2 - .2, y + .02, pz + ph + .2], [1, 0, 0], [0, 0, -1], () => { g.beginPath(); g.roundRect(0, 0, pw + .4, ph + .4, .62); g.fillStyle = "#14171F"; g.fill(); g.beginPath(); g.roundRect(.2, .2, pw, ph, .45); g.clip(); g.imageSmoothingQuality = "high"; g.drawImage(state ? IM.on : IM.off, .2, .2, pw, ph); });
+  // round P sign on a mast
+  cyl([cx, -7.4, 13.9], [cx, -7.4, 15.2], .2, "#8D949E");
+}
+const METER = { x: -1.5, y: -6.08, pw: 4.05, z: 3.75, ph: 4.05 * 2532 / 1170 };
+const meterAt = (px, py) => [METER.x - METER.pw / 2 + px / 1170 * METER.pw, METER.y, METER.z + METER.ph * (1 - py / 2532)];
+
+function island(t) { // his corner: chair, bucket, sponge
+  const x0 = 17.5; if (shp) return; for (let y = 3; y < 70; y += 3) { const c = (y / 3) & 1 ? C.brick : "#F1ECE2"; if (facing([-1, 0, 0]) > 0) poly(quadYZ(y, 0, y + 3, .8, x0), c); poly(quadXY(x0, y, x0 + .75, y + 3, .8), shade(c, .1)); }
+  poly(quadXY(x0 + .75, 3, 70, 70, .8), C.walk); poly(quadXZ(x0, 0, 70, .8, 3), "#B8AF9F"); for (let y = 6; y < 70; y += 3.2) line3([[x0 + .8, y, .81], [60, y, .81]], "#C8C0B1", .05); for (let x = x0 + 4; x < 60; x += 3.2) line3([[x, 3, .81], [x, 70, .81]], "#C8C0B1", .05);
+}
+function chair(x, y) { const c = "#F2F0EA", z = .8, q = (a, b, e, f) => line3([[x + a[0], y + a[1], z + a[2]], [x + b[0], y + b[1], z + b[2]]], e, f);
+  if (shp) { box(x, y, z + 2.6, x + 3, y + 3, z + 3, c); box(x, y, z + 3, x + .4, y + 3, z + 6, c); return; }
+  q([.2, .2, 0], [.2, .2, 2.8], shade(c, -.3), .3); q([.2, 2.8, 0], [.2, 2.8, 2.8], shade(c, -.2), .3); q([2.9, .2, 0], [2.7, .2, 2.8], shade(c, -.2), .3); 
+  box(x, y, z + 2.7, x + 3, y + 3, z + 3, c); q([2.95, 2.95, 0], [2.7, 2.8, 2.8], shade(c, -.05), .32);
+  poly([[x + .1, y + .1, z + 3], [x + .1, y + 2.9, z + 3], [x - .4, y + 2.7, z + 6.3], [x - .4, y + .3, z + 6.3]], shade(c, -.1)); for (let i = 0; i < 4; i++) line3([[x + .05, y + .6 + i * .6, z + 3.5], [x - .3, y + .7 + i * .53, z + 5.7]], shade(c, -.4), .2);
+  blob([[[x + .8, y + .8, z + 3.3], .42], [[x + 2.4, y + .8, z + 3.3], .42], [[x + 2.4, y + 2.4, z + 3.3], .42], [[x + .8, y + 2.4, z + 3.3], .42]], C.brick); blob([[[x + 1.3, y + 1.3, z + 3.55], .2], [[x + 1.9, y + 1.9, z + 3.55], .2]], shade(C.brick, .25), { flat: 1 }); }
+function bucket(x, y, z = 0) { if (shp) { cyl([x, y, z], [x, y, z + 2], 1, C.sky); return; } cyl([x, y, z], [x, y, z + 2.1], .85, "#5D9DBB", "#3E7591", 1.12); poly(circ3([x, y, z + 1.95], .98, [0, 0, 1]), "#CFE4EC"); blob([[[x + .5, y - .1, z + 2.1], .35], [[x - .1, y + .3, z + 2.15], .3]], "#E9E3D5"); const h = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI; h.push([x + Math.cos(a) * 1.1, y - Math.cos(a) * .2 + .3, z + 2 + Math.sin(a) * 1.1]); } line3(h, "#E9ECEF", .1);
+  blob([[[x + 2, y + .7, z + .3], .32], [[x + 2.9, y + .5, z + .3], .32]], "#D98B62"); }
+
+/* triporteur. Y = rear edge of the bed, nose towards +y */
+function trikeBack(Y, t, roll) {
+  const c = C.brick; if (shp) { box(-.5, Y, 2.6, 8.5, Y + 12.6, 4.6, c); box(2.6, Y + 13, 1.2, 5.4, Y + 19, 5, c); wheelSet(Y, roll); person([4, Y + 15.4, 0], Math.PI / 2, DRV, 1, DRVS); return; }
+  wheel([.2, Y + 4.4, 1.8], 1.8, 1, [1, 0, 0], roll); box(.9, Y + .6, 2, 7.1, Y + 13, 2.7, "#3B4152"); cyl([.4, Y + 4.4, 1.8], [7.8, Y + 4.4, 1.8], .3, "#2A2F3B");
+  box(-.5, Y, 2.7, 8.5, Y + 12.6, 3.4, c, { top: "#A9784F" }); for (let x = .7; x < 8.4; x += 1.25) line3([[x, Y + .05, 3.41], [x, Y + 12.4, 3.41]], "#8E6240", .06);
+  box(-.5, Y, 3.4, -.2, Y + 12.6, 4.7, c);
+}
+function wheelSet(Y, roll) { wheel([7.9, Y + 4.4, 1.8], 1.8, 1, [1, 0, 0], roll); wheel([4, Y + 21.4, 1.8], 1.8, .9, [1, 0, 0], roll); }
+const DRV = mixPose(POSE0, { hz: 4.9, lean: .5, fr: [1.5, 2.1, 1.2], fl: [-1.5, 2.1, 1.2], hr: [1.9, 3.2, 6.7], hl: [-1.9, 3.2, 6.7], dr: [0, 1, 0], dl: [0, 1, 0], er: [1, -.3, -.6], el: [-1, -.3, -.6], hy: .5 }, 1);
+const DRVS = { shirt: "#6B7F5E", pants: "#3C3A45", helmet: "#E9ECEF", skin: "#B87A52", long: 1, mous: null, hair: "#2A211E", brow: "#2A211E", shoe: "#5A4130" };
+function trikeFront(Y, t, roll) {
+  const c = C.brick; wheel([7.9, Y + 4.4, 1.8], 1.8, 1, [1, 0, 0], roll);
+  box(8.2, Y, 3.4, 8.5, Y + 12.6, 4.7, c); const s = 8.52; // painted side board: white band and lozenges, as they do
+  poly(quadYZ(Y + .3, 3.0, Y + 12.3, 3.25, s), "#F4EFE6"); for (let i = 0; i < 8; i++) { const y = Y + 1 + i * 1.5; poly([[s, y - .5, 4.05], [s, y, 3.62], [s, y + .5, 4.05], [s, y, 4.5]], i & 1 ? "#F4EFE6" : C.sky); }
+  poly([[s + .3, Y + 2.2, 3.1], [s + .3, Y + 6.6, 3.1], [s + .3, Y + 6.9, 2.4], [s, Y + 6.9, 2.6], [s, Y + 2, 2.6]], shade(c, -.4));
+  box(-.5, Y + 12.35, 3.4, 8.5, Y + 12.6, 6.4, c); 
+  wheel([4, Y + 21.4, 1.8], 1.8, .9, [1, 0, 0], roll); box(3.1, Y + 12.6, 1.6, 4.9, Y + 17.4, 3, "#474E60"); cyl([4, Y + 15.8, 2.2], [5.6, Y + 15.8, 2.2], .8, "#8B929C", "#B9BFC6");
+  extr([[Y + 13.2, 3], [Y + 13.2, 4.6], [Y + 16.6, 4.6], [Y + 17.1, 5.3], [Y + 19, 5.1], [Y + 19.2, 4], [Y + 17, 3]], 3.1, 4.9, c); box(3, Y + 13.1, 4.6, 5, Y + 16.4, 5, "#2B2F3A");
+  line3([[4.6, Y + 21.4, 1.8], [4.6, Y + 19.4, 6.4]], "#B9BFC6", .28); line3([[3.4, Y + 21.4, 1.8], [3.4, Y + 19.4, 6.4]], "#9AA1AB", .28); blob([[[4, Y + 20.6, 3.9], .45], [[4, Y + 22.4, 3.7], .4]], c);
+  person([4, Y + 15.2, 0], Math.PI / 2, DRV, 1, DRVS);
+  line3([[1.9, Y + 18.4, 6.9], [3.2, Y + 19.2, 6.5], [4.8, Y + 19.2, 6.5], [6.1, Y + 18.4, 6.9]], "#2B2F3A", .24); cyl([4, Y + 19.5, 5.9], [4, Y + 20.2, 5.8], .62, "#B9BFC6", "#F6F3E4"); 
+  line3([[6, Y + 18.6, 6.9], [6.4, Y + 18.9, 8.2]], "#8B929C", .1); poly(circ3([6.4, Y + 18.9, 8.6], .5, [0, 1, 0]), "#9CC9DE");
+}
+/* the boy's scooter; origin under its middle, heading a (0 = +x) */
+function scooter(p, a, t, lean) {
+  const f = [Math.cos(a), Math.sin(a), 0], r = [-f[1], f[0], 0], at = (x, y, z) => [p[0] + r[0] * x + f[0] * y + r[0] * z * lean, p[1] + r[1] * x + f[1] * y + r[1] * z * lean, z], c = "#EDE7DA";
+  const L = []; const put = (q, fn) => L.push([depth(q), fn]);
+  put(at(0, -3.4, 1), () => wheel(at(0, -3.4, 1.3), 1.3, .7, r, t * 9)); put(at(0, 4.2, 1), () => wheel(at(0, 4.2, 1.3), 1.3, .7, r, t * 9));
+  put(at(0, -2.4, 2), () => { blob([[at(0, -4.2, 2.9), .6], [at(0, -1, 3.4), .8], [at(0, -.8, 1.7), .7], [at(0, -3.4, 2.2), .8]], c); blob([[at(0, -4.2, 4), .35], [at(0, -.7, 4), .42]], "#2B2F3A"); });
+  put(at(0, 1, 1), () => blob([[at(.45, -.8, 1.3), .35], [at(-.45, -.8, 1.3), .35], [at(.45, 2.4, 1.3), .35], [at(-.45, 2.4, 1.3), .35]], "#474E60"));
+  put(at(0, 3.4, 4), () => { blob([[at(.7, 2.9, 1.9), .3], [at(-.7, 2.9, 1.9), .3], [at(.45, 2.4, 5.2), .4], [at(-.45, 2.4, 5.2), .4]], c); blob([[at(0, 4.2, 2.5), .4], [at(0, 3.5, 2.7), .45]], shade(c, -.12)); line3([at(1.6, 1.9, 6), at(0, 2.3, 5.9), at(-1.6, 1.9, 6)], "#2B2F3A", .24); blob([[at(0, 2.75, 5.6), .38]], "#F7F6F1"); });
+  put(at(0, -.6, 5.4), () => person(at(0, -1.5, 0), a, BOY, .84, BOYS));
+  L.sort((x, y) => x[0] - y[0]).forEach(q => q[1]());
+}
+const BOY = mixPose(POSE0, { hz: 5.5, lean: .35, fr: [.7, 2.6, 1.7], fl: [-.7, 2.6, 1.7], hr: [1.7, 3.7, 7.2], hl: [-1.7, 3.7, 7.2], dr: [0, 1, 0], dl: [0, 1, 0], er: [1, -.2, -.5], el: [-1, -.2, -.5], hy: -.75, hp: -.2, mouth: 1 }, 1);
+const BOYS = { shirt: "#C4552D", pants: "#4E6A86", mop: "#2A211E", hair: "#2A211E", brow: "#2A211E", skin: "#CF956A", shoe: "#F7F6F1" };
+function crate(x, y) { const z = .8; if (shp) { box(x, y, z, x + 3.4, y + 2.6, z + 2.3, C.ink); cyl([x + .9, y + 1.2, z + 2.3], [x + .9, y + 1.2, z + 4.4], .5, C.ink); return; } // upturned crate, tea flask, glass, folded paper
+  box(x, y, z, x + 3.4, y + 2.6, z + 2.3, "#4E8FAE"); for (let i = 0; i < 3; i++) { poly(quadXZ(x + .3, z + .3 + i * .65, x + 3.1, z + .6 + i * .65, y + 2.61), "#2F5F78"); poly(quadYZ(y + .3, z + .3 + i * .65, y + 2.3, z + .6 + i * .65, x + 3.41), "#274F65"); }
+  poly([[x + 1.7, y + .3, z + 2.33], [x + 3.2, y + .6, z + 2.33], [x + 2.9, y + 2.2, z + 2.33], [x + 1.4, y + 1.9, z + 2.33]], "#F2EEE3"); for (let i = 0; i < 4; i++) line3([[x + 1.9, y + .7 + i * .32, z + 2.35], [x + 2.8, y + .88 + i * .32, z + 2.35]], "#A9A79F", .08);
+  cyl([x + .9, y + 1, z + 2.3], [x + .9, y + 1, z + 4], .52, "#A8452A", C.brick); cyl([x + .9, y + 1, z + 4], [x + .9, y + 1, z + 4.7], .42, "#D8DCE0", "#EEF1F3"); cyl([x + 2.3, y + 1.2, z + 2.35], [x + 2.3, y + 1.2, z + 3.2], .27, "#9A5A2B", "#B87236", .33); }
+function crateB() { const x = 27, y = 20.5; if (shp) { box(x, y, .8, x + 4, y + 9, 3.4, C.ink); return; } // bench, cut by the frame
+  for (const yy of [y + .6, y + 7.6]) box(x + .4, yy, .8, x + 3.6, yy + .8, 3, "#5B6272"); for (let i = 0; i < 4; i++) box(x + i, y, 3, x + i + .8, y + 9, 3.4, "#A9784F"); }
+function tin(x, y) { if (shp) { cyl([x, y, 0], [x, y, 2], 1.2, C.ink); return; } blob([[[x + 1.5, y + .9, 0], .5], [[x + 2.1, y + 1.2, 0], .35]], C.paint, { flat: 1 }); cyl([x, y, 0], [x, y, 2], 1.2, "#8B929C", "#D9DDE1"); poly(circ3([x, y, 1.9], 1.02, [0, 0, 1]), C.paint); line3([[x + 1.0, y + .6, 2], [x + 1.0, y + .6, .9]], C.paint, .3); }
+
+/* ---------- the film: everything below is a function of t ---------- */
+const DUR = 23.2, FONT = '"Archivo Black"';
+/* CV strips: one per text row, long page matched to one-page version */
+const rowsOf = (L) => { const o = []; for (const r of L) { if (o.length && Math.abs(r[2] - o[o.length - 1].y) < 6) { o[o.length - 1].b = Math.max(o[o.length - 1].b, r[2] + r[4]); o[o.length - 1].y = Math.min(o[o.length - 1].y, r[2]); } else o.push({ y: r[2], b: r[2] + r[4] }); } return o; };
+const cuts = (L, head, end) => { const R = rowsOf(L), i0 = R.findIndex(r => r.y > head), c = [0, head]; for (let i = i0 + 1; i < R.length; i++) c.push((R[i - 1].b + R[i].y) / 2); c.push(end); return c.map(v => v / 100); };
+const cL = cuts(ROWS["parking-long"], 203, 1302), cF = cuts(ROWS["parking-fit"], 184, 1123), NS = cL.length - 1;
+if (cF.length !== cL.length) console.error("strip mismatch", cL.length, cF.length);
+
+const SQ0 = 13.15, DROP = 14.86;
+function truckY(t) { return t < 2.95 ? lerp(18.6, 13.6, seg(t, 0, 2.95)) : t < 3.95 ? 13.6 - .25 * Math.sin(seg(t, 2.95, 3.25) * Math.PI) : 13.6 + 34 * Math.pow(seg(t, 3.95, 5.3), 2); }
+function cvDraw(t) {
+  if (t > 8.7 && t < SQ0) t = 8.7;
+  const b = []; let y = 0, top, zf;
+  if (t < SQ0) {
+    const s = seg(t, 2.95, 3.75), Y = truckY(t);
+    top = t < 2.95 ? Y - 1.7 : lerp(11.9, 0, 1 - Math.pow(1 - s, 2.4)); const bump = t > 3.7 && t < 3.95 ? .12 * Math.sin(seg(t, 3.7, 3.95) * Math.PI) : 0; top += bump;
+    const sag = seg(t, 2.95, 3.2), fall = 1 - Math.pow(seg(t, 3.98, 4.12), 2);
+    zf = (v) => { const e = 13.6, u = clamp((e - v) / 6), k = (1 - u) * (1 - u) * (1 + 2 * u); return .06 + 3.5 * (v >= e ? 1 : lerp(1, k, sag)) * fall + (t < 2.95 ? .05 * Math.sin(t * 34 + v) : 0); };
+    for (let i = 0; i <= NS; i++) b.push([top + cL[i], zf(top + cL[i])]);
+  } else {
+    top = 0; const lift = 1.1 * io(seg(t, 13.2, 13.9)) * (1 - Math.pow(seg(t, DROP - .16, DROP), 2)); let yy = 0; b.push([0, .06 + lift]);
+    for (let i = 0; i < NS; i++) { const a = SQ0 + (1 - (i + 1) / NS) * .85, p = seg(t, a, a + .62), h = lerp(cL[i + 1] - cL[i], cF[i + 1] - cF[i], io(p)), w = Math.sin(p * Math.PI); yy += h * (1 - .42 * w); b.push([yy, .06 + lift + ((i & 1) ? 0 : .95 * w) * (i ? 1 : .4)]); }
+  }
+  if (t > 4.1) { const kick = k => t > k ? .38 * Math.exp(-(t - k) * 7) * Math.cos((t - k) * 26) : 0, amp = (.2 + kick(7.68) + kick(8.06)) * seg(t, 4.1, 4.3) * (1 - seg(t, SQ0, SQ0 + .4)); for (let i = 0; i <= NS; i++) { const u = clamp((b[i][0] - PH - LT) / 1.33); b[i][1] += amp * u * u; } }
+  const pt = (x, i, dz = 0) => [x, b[i][0], b[i][1] + dz];
+  // shadow, then paper edge, then strips
+  shBegin(0); for (let i = 0; i < NS; i++) if (b[i][1] < 3.4 || b[i + 1][1] < 3.4 || t < 2.95 && b[i][0] < truckY(t)) shAdd([pt(0, i), pt(PW, i), pt(PW, i + 1), pt(0, i + 1)]); if (b[NS][1] < 1.6) { shAdd([[.12, 0, 0], [PW + .14, 0, 0], [PW + .14, b[NS][0] + .12, 0], [.12, b[NS][0] + .12, 0]]); } shEnd("rgba(36,44,66,.34)");
+  for (let i = 0; i < NS; i++) { poly([pt(PW, i, -.13), pt(PW, i + 1, -.13), pt(PW, i + 1), pt(PW, i)], "#AEB6C2"); } poly([pt(0, NS, -.13), pt(PW, NS, -.13), pt(PW, NS), pt(0, NS)], "#C7CDD6");
+  for (let i = 0; i < NS; i++) {
+    const p = t < SQ0 ? 0 : seg(t, SQ0 + (1 - (i + 1) / NS) * .85, SQ0 + (1 - (i + 1) / NS) * .85 + .62), fit = p > .5, im = fit ? IM.fit : IM.long, c = fit ? cF : cL;
+    const dy = b[i + 1][0] - b[i][0], dz = b[i + 1][1] - b[i][1]; if (facing([0, -dz, dy]) < 0) continue;
+    img3(im, 0, c[i] * 200, 1588, (c[i + 1] - c[i]) * 200, pt(0, i), [PW, 0, 0], [0, dy, dz], i < NS - 1 ? 1.5 : 0);
+    const sl = dz / Math.max(.01, dy); if (Math.abs(sl) > .3 || t > 2.95 && Math.abs(sl) > .06) poly([pt(0, i), pt(PW, i), pt(PW, i + 1), pt(0, i + 1)], sl > 0 ? `rgba(38,48,80,${clamp(sl * .3, 0, .3)})` : `rgba(255,255,255,${clamp(-sl * .2, 0, .2)})`);
+  }
+  // the part that does not fit
+  if (t >= 4.55 && t < SQ0 + .3) { const on = t < 5.35 ? !(Math.floor((t - 4.55) / .16) & 1) : 1, a = (on ? 1 : .15) * (1 - seg(t, SQ0, SQ0 + .3));
+    g.fillStyle = "#8A93A6"; g.globalAlpha = a * .5; g.globalCompositeOperation = "multiply"; path2(quadXY(0, PH + .04, PW, PH + LT, .07).map(P)); g.fill(); g.globalCompositeOperation = "source-over"; g.globalAlpha = a; g.fillStyle = C.brick; const lw = clamp((90 - cam.k) / 30) * .05; path2(quadXY(-LT - 1.1, PH - .08 - lw, PW + LT + 1.1, PH + .05 + lw, .08).map(P)); g.fill(); g.globalAlpha = 1; }
+}
+
+/* camera: glides and stops */
+const ISO = 35.264, CK = [
+  [0, 4, 23.9, 3.6, 59, 45, ISO, 400, 1070],
+  [2.95, 4.6, 16.6, 2, 57, 45, ISO, 450, 1020, 2.95],
+  [4.7, 5.2, 8.6, 2, 52, 45, ISO, 490, 950, 1.35],
+  [5.85, 5.2, 8.6, 2, 52, 45, ISO, 490, 950, 1],
+  [6.4, 4, 11.5, 0, 120, 45, ISO, 590, 1060, .55],
+  [7.25, 4, 11.5, 0, 120, 45, ISO, 590, 1060, 1],
+  [7.7, 3.2, 10.5, 1, 46, 45, ISO, 455, 940, .45],
+  [8.6, 3.2, 10.5, 1, 46, 45, ISO, 455, 940, 1],
+  [9.65, -1.5, -6.08, 3.75 + METER.ph * (1 - 1940 / 2532), 225, 0, 3, 512, 1120, 1.05],
+  [12.05, -1.5, -6.08, 3.75 + METER.ph * (1 - 1940 / 2532), 225, 0, 3, 512, 1120, 1],
+  [13.05, 3.9, 6, 1.2, 54, 45, ISO, 520, 1085, 1],
+  [16.65, 3.9, 6, 1.2, 54, 45, ISO, 520, 1085, 1],
+  [17.5, 3.97, 4.6, 0, 88, 0, 90, 512, 770, .85],
+  [18.3, 3.97, 4.6, 0, 88, 0, 90, 512, 770, 1],
+  [18.85, 3.97, 4.6, 0, 72, 0, 90, 575, 401, .55]];
+function camAt(t) {
+  let i = 0; while (i < CK.length - 1 && t >= CK[i + 1][0]) i++; const A = CK[i], B = CK[Math.min(i + 1, CK.length - 1)]; const p0 = i === CK.length - 1 ? 0 : seg(t, B[0] - B[9], B[0]); const p = i === 0 ? p0 * (1.6 - .6 * p0) : io(p0);
+  const v = A.map((a, j) => j && j < 9 ? lerp(a, B[j], p) : 0); if (A[4] !== B[4]) v[4] = Math.exp(lerp(Math.log(A[4]), Math.log(B[4]), p));
+  let shake = t > 2.95 && t < 3.3 ? Math.sin((t - 2.95) * 55) * 9 * (1 - seg(t, 2.95, 3.3)) : t > DROP && t < DROP + .3 ? Math.sin((t - DROP) * 60) * 10 * (1 - seg(t, DROP, DROP + .3)) : 0;
+  setCam({ x: v[1], y: v[2], z: v[3], k: v[4], az: v[5], el: v[6], cx: v[7], cy: v[8] + shake });
+}
+
+/* the 3essas */
+const S = { vest: C.yel, shirt: "#3E6F9C", mous: "#8E8A86", bag: 1, capc: "#2F6C97" };
+const wA = { hr: [2.1, 2.7, 7.5], hl: [-2.1, 2.7, 7.5], gr: "open", gl: "open", dr: [.2, .7, .6], dl: [-.2, .7, .6], nr: [0, -.5, 1], nl: [0, -.5, 1], er: [1, -.2, -.6], el: [-1, -.2, -.6], lean: .3, mouth: 0, hy: -.5 };
+const wB = { hr: [2.3, 1.35, 9.5], hl: [-2.75, 1.0, 9.2], gr: "open", gl: "open", dr: [.1, -.35, 1], dl: [-.1, -.35, 1], nr: [0, -1, -.3], nl: [0, -1, -.3], er: [1, .2, -.5], el: [-1, .2, -.5], lean: -.15, mouth: 1, hy: -.5 };
+const stop = { hr: [2.3, 2.5, 9.0], hl: [-2.3, 2.5, 9.0], gr: "open", gl: "open", dr: [.12, .15, 1], dl: [-.12, .15, 1], nr: [0, 1, 0], nl: [0, 1, 0], er: [1, -.2, -.6], el: [-1, -.2, -.6], lean: -.3, mouth: 1, fr: [1.1, .7, 0], fl: [-1.1, -.5, 0], hz: 4.45, hy: -.5, hp: .05 };
+const rest = { hr: [1.9, .4, 4.7], hl: [-1.9, .4, 4.7], gr: "fist", gl: "fist", hy: 0 };
+const capUp = { ...rest, hl: [-1.0, 1.5, 9.9], dl: [.3, .3, 1], hy: -.25, hp: -.25 };
+const scr = (d) => ({ ...rest, cap: "handL", hl: [-1.9, 1.5, 6.0], dl: [-.1, 1, .1], gl: "fist", hr: [1.35 + d, .35, 10.75 + d * .5], gr: "open", dr: [-1, 0, .15], nr: [-.3, 0, -1], er: [1, .1, .3], hy: -.65 + d * .3, hp: -.15, side: .15, worry: 1 });
+const hips = { hr: [1.75, .55, 5.3], hl: [-1.75, .55, 5.3], dr: [-.6, .6, -.4], dl: [.6, .6, -.4], er: [1, -.7, 0], el: [-1, -.7, 0] };
+const kick0 = { ...hips, fr: [.6, -1.7, .7], lean: .4, side: -.2, hy: .3, hp: -.12, worry: 1 }, kick1 = { ...hips, fr: [.5, 2.85, 1.0], lean: -.75, side: -.2, hz: 4.7, hy: .3, hp: -.12, mouth: 1, worry: 1 };
+const pointL = { ...hips, hl: [-3.6, 1.1, 9.2], gl: "point", dl: [-1, .15, .12], nl: [0, 0, -1], el: [-.5, -.6, -.6], hy: -.35, hp: 0, mouth: 1 };
+const point = { ...rest, hr: [.9, 3.4, 9.0], gr: "point", dr: [-.1, 1, .16], nr: [0, 0, -1], er: [1, 0, -.4], hy: .35, hp: .05 };
+const wide = { hr: [3.0, 2.3, 7.2], hl: [-3.0, 2.3, 7.2], gr: "open", gl: "open", dr: [0, 1, .35], dl: [0, 1, .35], nr: [-1, 0, 0], nl: [1, 0, 0], er: [.8, -.4, -.7], el: [-.8, -.4, -.7], lean: .3, hp: -.25, hz: 4.6 };
+const tight = { ...wide, hr: [.75, 2.5, 7.2], hl: [-.75, 2.5, 7.2], hz: 4.35, lean: .5, mouth: 1 };
+const press = { ...wide, hr: [1.3, 2.3, 5.4], hl: [-1.3, 2.3, 5.4], nr: [0, 0, -1], nl: [0, 0, -1], dr: [0, 1, 0], dl: [0, 1, 0], hz: 4.1, lean: .6, hp: -.4 };
+const pt1 = (hy, x) => ({ ...hips, hr: [x, 3.0, 7.0], gr: "point", dr: [x * .35, 1, -.35], nr: [0, 0, -1], er: [1, -.2, -.5], hy, hp: -.35, hz: 4.7 });
+const kiss = { ...hips, hr: [.25, 1.95, 9.15], gr: "pinch", dr: [-.25, -.65, .6], nr: [0, 1, .4], er: [1, .1, -.5], blink: 1, hp: .05 };
+const thumb = { ...hips, hr: [2.7, 1.9, 9.0], gr: "thumb", dr: [-.7, .5, 0], nr: [.4, .8, 0], er: [1, 0, -.6], hy: -.1, hp: .05, mouth: 1, blink: 0 };
+const PK = [[0, mixPose(wA, wB, .72)], [.15, wB, .15, out], [.62, wA, .4], [1.05, wB, .28, back], [1.55, wA, .4], [1.98, wB, .28, back], [2.6, wA, .45], [2.98, stop, .2, back], [3.95, stop], [4.4, rest, .4], [4.7, capUp, .28], [4.95, scr(0), .25], [5.13, scr(-.45), .16], [5.31, scr(.1), .16], [5.49, scr(-.45), .16], [5.67, scr(.1), .16], [5.85, scr(-.45), .16], [6.05, scr(0), .2], [6.3, capUp, .2], [6.5, rest, .15], [7.3, rest], [7.5, kick0, .18], [7.57, kick0], [7.68, kick1, .11, out], [7.88, kick0, .2], [7.95, kick0], [8.06, kick1, .11, out], [8.25, hips, .19], [8.46, pointL, .24, back], [8.8, pointL], [9.1, rest, .25], [10, wide, .2], [13.3, wide], [14.3, tight, .95], [14.6, { ...tight, hr: [1.3, 2.3, 7.9], hl: [-1.3, 2.3, 7.9], nr: [0, 0, -1], nl: [0, 0, -1], dr: [0, 1, .1], dl: [0, 1, .1] }, .25], [DROP, press, .16], [15.15, press], [15.4, pt1(.55, 2.2), .22], [15.62, pt1(.55, 2.2)], [15.8, pt1(-.35, .3), .17], [15.98, pt1(-.35, .3)], [16.2, kiss, .2], [16.36, kiss], [16.52, thumb, .16, back], [17.6, thumb], [18.3, { ...thumb, hp: 1.05, lean: -.5, hr: [2.3, 1.7, 8.6], tu: [-.95, -.31, .2] }, .6]];
+/* [t, x, y, yaw]; feet walk with the distance covered */
+const RK = [[0, 11.4, 20.6, 1.62], [2.95, 11.2, 13.6, 1.62, 2.95], [3.95, 11.2, 13.6, 1.62], [4.75, 13.2, 5.6, 2.0, .8], [6.41, 13.2, 5.6, 2.0], [6.42, -1, -3, 1.9, .01], [6.55, -3, -1, 1.65, .13], [7.32, -2.5, 12.3, 1.5, .77], [7.45, -2.5, 12.3, .05, .16], [8.55, -2.5, 12.3, .05], [9.2, -6.6, 8, -1.4, .6], [10, -2.3, 6.6, .32, .01], [99, -2.3, 6.6, .32]];
+function man(t, shadowOnly) {
+  let i = 0; while (i < RK.length - 1 && t >= RK[i + 1][0]) i++; const A = RK[i], B = RK[Math.min(i + 1, RK.length - 1)], p0 = seg(t, B[0] - (B[4] || .3), B[0]), p = i === 0 ? p0 : io(p0);
+  const x = lerp(A[1], B[1], p), y = lerp(A[2], B[2], p), yaw = lerp(A[3], B[3], p), dist = Math.hypot(B[1] - A[1], B[2] - A[2]), q = posesAt(t, PK);
+  if (dist > .5 && p0 > 0 && p0 < 1 && t < 9.3) { const back = i === 0, n = Math.max(2, Math.round(dist / (back ? 1.7 : 3))), ph = p * n * Math.PI, sw = back ? .75 : 1.7, dir = back ? -1 : 1; q.fr = [.65, Math.cos(ph) * sw, Math.max(0, Math.sin(ph) * -dir) * .7]; q.fl = [-.65, -Math.cos(ph) * sw, Math.max(0, Math.sin(ph) * dir) * .7]; q.hz -= Math.abs(Math.cos(ph)) * .22; }
+  return person([x, y, 0], yaw, q, 1, S);
+}
+function boyAt(t) { const p = seg(t, 4.5, 6.05); if (p <= 0 || p >= 1) return null; const K = [[16, -26], [16, -6], [15.6, 10], [11, 19.8], [4, 22], [-1, 26], [-3, 44], [-3, 60]]; const at = u => { const s = u * (K.length - 1), i = Math.min(K.length - 2, Math.floor(s)), f = s - i, a = K[Math.max(0, i - 1)], b = K[i], c = K[i + 1], d = K[Math.min(K.length - 1, i + 2)]; const h = j => .5 * (2 * b[j] + (c[j] - a[j]) * f + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * f * f + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * f * f * f); return [h(0), h(1), 0]; }; const u = p * .9, a = at(u), b = at(u + .01), c = at(Math.min(.99, u + .06)); const h = Math.atan2(b[1] - a[1], b[0] - a[0]), h2 = Math.atan2(c[1] - a[1], c[0] - a[0]); return { p: a, a: h, lean: clamp((h2 - h) * -.9, -.35, .35) }; }
+
+/* speech: a flat painted board with a tail that finds his mouth */
+function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function bubble(t, a, z, mouth, x, y, lines, size, col, prog) {
+  if (t < a || t >= z) return; const inn = a <= 0 ? 1 : seg(t, a, a + .18), o = seg(t, z - .1, z), s = (inn < 1 ? back(inn) : 1) * (1 - o * o); if (s <= .02) return;
+  g.font = `400 ${size}px ${FONT}, Inter`; g.textBaseline = "alphabetic"; g.textAlign = "left";
+  const ws = lines.map(l => g.measureText(l).width), px = size * .42, py = size * .3, lh = size * 1.06, w = Math.max(...ws) + px * 2, h = lh * lines.length + py * 2 - size * .1;
+  const m = P(mouth), bx = clamp(m[0], x + 90, x + w - 90), by = y + h; const dx = m[0] - bx, dy = m[1] - by, L = Math.hypot(dx, dy) || 1, k = Math.max(0, 1 - 165 / L), tip = [bx + dx * k, by + dy * k];
+  g.save(); g.translate(tip[0], tip[1]); g.scale(s, s); g.translate(-tip[0], -tip[1]);
+  const shape = (ox, oy, c) => { g.fillStyle = c; g.save(); g.translate(ox, oy); rr(x, y, w, h, size * .2); g.fill(); path2([[bx - 52, by - 4], [bx + 52, by - 4], tip]); g.fill(); g.restore(); };
+  for (let i = 14; i > 0; i -= 2) shape(i, i * .8, shade(col, -.38)); shape(0, 0, col);
+  lines.forEach((l, i) => { let X = x + px, Y = y + py + size * .84 + i * lh; if (prog) { prog.forEach(([wd, at]) => { const on = t >= at; g.fillStyle = on ? "#FFFFFF" : "#EDB9A5"; const j = at > 0 ? seg(t, at, at + .22) : 1, up = j > 0 && j < 1 ? Math.sin(j * Math.PI) * 20 : 0; g.fillText(wd, X, Y - up); X += g.measureText(wd).width; }); } else { g.fillStyle = "#FFFFFF"; g.fillText(l, X, Y); } });
+  g.restore();
+}
+
+/* his finger on the glass, close up (screen space, the glass is flat to us) */
+function b2(L, c, o = {}) { let pts = []; for (const [x, y, r] of L) for (let i = 0; i < 20; i++) { const a = i / 20 * 6.2832; pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); } const h = hull(pts); path2(h); g.fillStyle = shade(c, -.18); g.fill(); g.save(); g.clip(); path2(h.map(p => [p[0] - (o.o || 20), p[1] - 6])); g.fillStyle = c; g.fill(); g.restore(); }
+function finger(t) {
+  if (t < 10.3 || t > 11.75) return; const T = P(meterAt(1000, 1965)); const p = t < 10.95 ? out(seg(t, 10.3, 10.72)) : 1 - Math.pow(seg(t, 11.35, 11.75), 2), pr = t < 10.72 ? 0 : t < 10.92 ? io(seg(t, 10.78, 10.92)) : 1 - seg(t, 11.12, 11.3);
+  const x = T[0] + lerp(520, 0, p) + (1 - pr) * 26, y = T[1] + lerp(900, 0, p) + (1 - pr) * 34; const q = (a, b, r) => [x + a, y + b, r], s = SKIN;
+  g.save(); g.fillStyle = "rgba(36,44,66,.22)"; const o = 16 + 22 * (1 - pr); { let pts = []; for (const [a, b, r] of [[0, 0, 32], [110, 250, 60], [330, 420, 130], [470, 760, 150], [250, 470, 100]]) for (let i = 0; i < 16; i++) { const an = i / 16 * 6.283; pts.push([x + a + o + Math.cos(an) * r, y + b + o * .5 + Math.sin(an) * r]); } path2(hull(pts)); g.fill(); }
+  b2([q(300, 640, 118), q(520, 1080, 150)], S.shirt, { o: 50 }); b2([q(250, 470, 104), q(345, 690, 100)], s, { o: 40 });
+  b2([q(300, 610, 122), q(338, 690, 126)], shade(S.shirt, -.08), { o: 44 });
+  b2([q(170, 285, 74), q(300, 330, 92), q(330, 470, 100), q(210, 460, 82)], s, { o: 34 });
+  b2([q(4, 6, 31), q(52, 118, 41)], s, { o: 14 }); b2([q(52, 118, 41), q(140, 290, 56)], s, { o: 18 });
+  b2([q(158, 372, 46), q(238, 356, 48)], s, { o: 16 }); b2([q(176, 446, 43), q(256, 430, 46)], s, { o: 16 }); b2([q(202, 514, 38), q(272, 500, 42)], s, { o: 14 });
+  b2([q(120, 300, 40), q(60, 376, 36)], s, { o: 12 }); b2([q(210, 270, 44), q(120, 304, 42)], s, { o: 14 });
+  g.save(); g.translate(x - 5, y - 6); g.rotate(-.42); g.beginPath(); g.roundRect(-17, -22, 34, 38, 15); g.fillStyle = "#EBC3A3"; g.fill(); g.restore(); line2([[x + 34, y + 104], [x + 70, y + 92]], shade(s, -.25), 5); line2([[x + 40, y + 122], [x + 80, y + 108]], shade(s, -.25), 5);
+  g.restore();
+}
+function line2(p, c, w) { path2(p, false); g.strokeStyle = c; g.lineWidth = w; g.lineCap = "round"; g.stroke(); }
+
+/* road paint, made once: stencil bridges and wear are cut out of the paint */
+const tex = {}, AX = 3.97 - 63 / 72 - 7, AW = 14, AY = 12.2, AHh = 8.3, PX = 100;
+const BR = { C: 0, V: 0, p: .52, a: .5, g: .5, e: .5, d: .48, é: .5, "0": .5, A: .5, P: .5, G: 0, o: .5, O: .5, "1": 0 };
+function mk(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+function stencil(c, txt, x, y, size, col, cutCol) { c.font = `400 ${size}px ${FONT}, Inter`; c.textBaseline = "alphabetic"; c.fillStyle = col; for (const ch of txt) { const w = c.measureText(ch).width; c.fillText(ch, x, y); const b = BR[ch]; if (b) { c.save(); if (!cutCol) c.globalCompositeOperation = "destination-out"; c.fillStyle = cutCol || "#000"; const k = Math.max(4, size * .055); c.fillRect(x + w * b - k / 2, y - size * .95, k, size * 1.25); c.restore(); } x += w; } return x; }
+function worn(c, w, h, n, seed) { const r = rng(seed); c.save(); c.globalCompositeOperation = "destination-out"; for (let i = 0; i < n; i++) { const s = 1.5 + r() * r() * 7; c.globalAlpha = .55 + r() * .45; c.fillRect(r() * w, r() * h, s * (1 + r()), s * .7); } c.restore(); }
+function makePaint() {
+  { const c = mk(1191, 360), x = c.getContext("2d"); x.font = `400 300px ${FONT}, Inter`; const w = x.measureText("1 PAGE").width, sz = 300 * 1180 / w; const k = Math.min(1, 330 / (sz * .74)); x.save(); x.translate(5, 0); x.scale(1, 1); stencil(x, "1 PAGE", (1180 - w * sz * Math.min(1, k) / 300) / 2, 180 + sz * k * .36, sz * k, C.paint); x.restore(); worn(x, 1191, 360, 420, 3); tex.page = c; }
+  const c = mk(AW * PX, AHh * PX), x = c.getContext("2d"), lw = 12.05 * PX, k = lw / 516.26, lx = (AW * PX - lw) / 2, ly = .05 * PX; x.fillStyle = C.paint;
+  tex.k = k; tex.lx = lx; tex.ly = ly; const subs = LOGO.split(/(?=M)/); const bars = subs.slice(0, 5), rest = subs.slice(5).join("");
+  tex.rows = [];
+  x.save(); x.translate(lx, ly + 1.34 * k); x.scale(k, k); bars.forEach(b => x.fill(new Path2D(b))); x.fill(new Path2D(rest)); x.restore();
+  const fit = (txt, W0, y, max) => { x.font = `400 100px ${FONT}, Inter`; const w = x.measureText(txt).width; const s = Math.min(max, W0 / w * 100); stencil(x, txt, (AW * PX - w * s / 100) / 2, y, s, C.paint); return s; };
+  fit("CV f page wa7da.", 12.05 * PX, 3.93 * PX, 172);
+  // arrow box, words left bare
+  const by = 4.55 * PX, bh = 1.75 * PX, bx = lx, bw = lw; x.fillStyle = C.paint; x.beginPath(); x.moveTo(bx, by); x.lineTo(bx + bw - 1.4 * PX, by); x.lineTo(bx + bw, by + bh / 2); x.lineTo(bx + bw - 1.4 * PX, by + bh); x.lineTo(bx, by + bh); x.closePath(); x.fill();
+  x.font = `400 100px ${FONT}, Inter`; const bt = "Créer mon CV", tw = x.measureText(bt).width, bs = Math.min(138, (bw - 2.2 * PX) / tw * 100); stencil(x, bt, bx + (bw - 1 * PX - tw * bs / 100) / 2, by + bh / 2 + bs * .35, bs, "#59606C", C.paint);
+  fit("Lien en bio", 9 * PX, 7.45 * PX, 118); worn(x, c.width, c.height, 1500, 9); tex.end = c;
+}
+const ROW = [[0, 2.6], [2.65, 4.45], [4.45, 6.4], [6.45, 7.9]]; // art units
+const BARS = [[7, 81, 7], [54, 77, 28.5], [32.5, 55.5, 50], [11, 34, 71.5], [7, 81, 93]], B0 = 18.75, BD = .13;
+function paint(t) {
+  if (t < B0) return; const A = PX, u = AW;
+  const show = (x0, x1, y0, y1) => { if (x1 - x0 < .01) return; img3(tex.end, x0 * A, y0 * A, (x1 - x0) * A, (y1 - y0) * A, [AX + x0, AY + y0, .02], [x1 - x0, 0, 0], [0, y1 - y0, 0]); };
+  const k = tex.k / A, lx = tex.lx / A, ly = tex.ly / A; let head = null, wd = .95;
+  BARS.forEach(([a, b, y], i) => { const p = seg(t, B0 + i * BD, B0 + (i + 1) * BD); if (p <= 0) return; const l = lx + (a - 7.5) * k, r = lx + (b + 7.5) * k, yy = ly + (y + 1.34) * k, h = 7.6 * k; const L2R = !(i & 1); const m = lerp(L2R ? l : r, L2R ? r : l, p); L2R ? show(l, m, yy - h, yy + h) : show(m, r, yy - h, yy + h); if (p < 1 || i === 4) head = [m, yy]; });
+  const wS = lx + 95 * k, t1 = 19.52, rows = [[t1, t1 + .3, 0, 1], [t1 + .38, t1 + .68, 1, -1], [t1 + .76, t1 + 1.04, 2, 1], [t1 + 1.1, t1 + 1.38, 3, -1]];
+  for (const [a, b, r, d] of rows) { const p = seg(t, a, b); if (p <= 0) continue; const l = r ? .2 : wS, R = AW - .2, m = lerp(d > 0 ? l : R, d > 0 ? R : l, p); d > 0 ? show(l, m, ...ROW[r]) : show(m, R, ...ROW[r]); }
+  // the roller itself
+  const t0 = B0 + 5 * BD; let q = null;
+  if (t < t0) q = [head[0], head[1], .55]; else if (t < t1) { const p = seg(t, t0, t1); q = [lerp(head[0], wS - .3, io(p)), lerp(head[1], 1.3, io(p)), lerp(.55, 1.3, io(p))]; }
+  else { const mid = r => (ROW[r][0] + ROW[r][1]) / 2; for (let i = 0; i < 4; i++) { const [a, b, r, d] = rows[i], l = r ? .2 : wS, R = AW - .2; if (t >= a && t <= b) { const p = seg(t, a, b); q = [d > 0 ? lerp(l, R, p) : lerp(R, l, p), mid(r), 1.2]; } else if (i < 3 && t > b && t < rows[i + 1][0]) { const p = io(seg(t, b, rows[i + 1][0])); q = [d > 0 ? R : l, lerp(mid(r), mid(r + 1), p), 1.2]; } } if (t > rows[3][1]) { const p = io(seg(t, rows[3][1], rows[3][1] + .45)); q = [lerp(.2, 9.6, p * p), mid(3) + 5.2 * Math.sin(p * Math.PI / 2), 1.2]; } }
+  if (q) { const X = AX + q[0], Y = AY + q[1], w = q[2]; const go = () => { cyl([X, Y - w, .55], [X, Y + w, .55], .52, C.paint, "#D9D2C5"); if (shp) return; for (let i = 0; i < 4; i++) line3([[X - .3 + i * .2, Y - w, 1.05], [X - .3 + i * .2, Y + w, 1.05]], i ? "#E3DFD5" : "#D2CBBD", .05); line3([[X, Y - w - .1, .6], [X, Y - w - .45, .9], [X + 1.0, Y - w - .45, 1], [X + 1.0, Y + .2, 1.2], [X + 1.5, Y + w + 1.4, 2]], "#474E60", .22); line3([[X + 1.4, Y + w + 1.1, 2], [X + 4.4, Y + w + 12, 5]], C.brick, .5); }; shBegin(0); go(); shAdd([[X + 1.4, Y + w + 1.1, 1.6], [X + 1.9, Y + w + 1.1, 1.6], [X + 4.7, Y + w + 12, 2], [X + 4.2, Y + w + 12, 2]]); shEnd(); go(); }
+}
+
+/* ---------- one frame ---------- */
+function draw(t) {
+  t = clamp(t, 0, DUR); camAt(t); g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = "round";
+  const roll = -truckY(t) / 1.8, Y = truckY(t), truck = t < 5.35, boy = boyAt(t), close = t > 9.45 && t < 12.2;
+  ground(t);
+  if (t < 17.6) { sidewalk(); shBegin(.8); meter(t >= 10.93); shEnd(); shBegin(.8); shAdd([[-22, -8, .8], [-20, -8, .8], [-20, -8, 14], [-21, -8, 14]]); shEnd(); building(); palm(-21, -7.4); meter(t >= 10.93); }
+  paint(t);
+  if (!close) {
+    shBegin(0); car(-17.9, -2.2, C.sky); shEnd(); shBegin(0); car(-31, 1.2, "#F1ECE2"); shEnd(); car(-31, 1.2, "#F1ECE2"); car(-17.9, -2.2, C.sky, { cat: t }); 
+    palmShadow(23, 33, 0); if (t > 9.6) { palmShadow(1.5, 31.6, 0); shBegin(0); tin(-.6, 22.6); shEnd(); tin(-.6, 22.6); }
+    const mShadow = () => { const k = SUN[0]; if (t > 6.45) SUN[0] = .05; shBegin(0); man(t); shEnd(); SUN[0] = k; };
+    if (truck) { shBegin(0); trikeBack(Y, t, roll); shEnd(); trikeBack(Y, t, roll); }
+    const manFirst = t >= 10 && t < DROP; let mouth = null; if (manFirst) { mShadow(); mouth = man(t); }
+    cvDraw(t); if (t >= DROP) { mShadow(); mouth = man(t); } if (truck) trikeFront(Y, t, roll);
+     
+    const mk2 = () => { mShadow(); mouth = man(t); }, bo = () => { shBegin(0); scooter(boy.p, boy.a, t, boy.lean); shEnd(); scooter(boy.p, boy.a, t, boy.lean); };
+    if (t < 10) { if (boy) { const m = [11, 10, 0]; const near = 18.8; if (boy.p[0] + boy.p[1] < near) { bo(); mk2(); } else { mk2(); bo(); } } else mk2(); }
+    island(t); if (t < 17.6 || 1) { palmShadow(23, 33, .81); shBegin(.8); bucket(19.8, 9.6, .8); chair(21, 14); crate(21.4, 25.5); crateB(); shEnd(); bucket(19.8, 9.6, .8); chair(21, 14); crate(21.4, 25.5); crateB(); }
+    if (mouth) {
+      bubble(t, 0, 2.86, mouth, 74, 196, ["Zid, zid, zid…"], 112, C.brick, [["Zid, ", 0], ["zid, ", 1.03], ["zid…", 1.96]]);
+      bubble(t, 2.98, 4.55, mouth, 150, 196, ["7BESS!"], 176, C.brick);
+      bubble(t, 4.7, 6.42, mouth, 74, 190, ["Khrejti 3la", "l page."], 116, C.brick);
+      bubble(t, 15.0, 16.7, mouth, 74, 196, ["Daba, nichan."], 108, C.brick);
+    }
+  } else finger(t);
+  if (!close) finger(t);
+}
+const IM = { long: document.getElementById("im-long"), fit: document.getElementById("im-fit"), off: document.getElementById("im-off"), on: document.getElementById("im-on") };
+const film = { _t: 0, get t() { return this._t; }, set t(v) { this._t = v; if (ready) draw(v); } }; let ready = false;
+const tl = gsap.timeline({ paused: true });
+tl.fromTo(film, { t: 0 }, { t: DUR, duration: DUR, ease: "none" }, 0);
+Promise.all([document.fonts.load(`400 100px ${FONT}`, "Zé"), ...Object.values(IM).map(i => i.decode().catch(() => { }))]).then(() => { makePaint(); ready = true; draw(film._t); window.__timelines = window.__timelines || {}; window.__timelines["main"] = tl; });
+
+</script></body></html>

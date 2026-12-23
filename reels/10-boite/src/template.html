@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>Zeta CV · La boîte</title>
+<!-- built by src/build.py from src/template.html -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:"Inter";font-weight:700;src:url("assets/fonts/Inter-Bold.ttf")}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#A9C3E4}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"Inter",sans-serif;font-weight:700;color:#1E3F9E}
+.clip{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}
+.a,.lay,.fish,.colour,.tilt img,.tilt svg{position:absolute}
+.lay{left:0;top:0;width:1080px;height:1920px}
+img{display:block;position:absolute;max-width:none}
+#cloth{position:absolute;left:0;top:-1920px;width:1080px;height:5760px;background:url(assets/cloth.webp) 0 0/1080px 1920px repeat-y}
+.fish,.colour,.tilt{width:990px;height:216px}
+.tilt{position:absolute;left:0;top:0;transform-origin:50% 50%}
+.tshadow{position:absolute;left:46px;top:164px;width:1040px;height:1600px;border-radius:196px;background:#1B3568;opacity:.5}
+.strip{position:absolute;text-align:center;white-space:nowrap}
+.strip span{position:absolute;left:0;right:0}
+#phone{position:absolute;left:0;top:0;width:1170px;height:2532px}
+#phone .body{position:absolute;left:-26px;top:-26px;width:1222px;height:2584px;border-radius:120px;background:#15181F;box-shadow:inset 0 0 0 5px #6E7686,24px 34px 0 rgba(20,40,84,.42)}
+#phone img{left:0;top:0}
+#phone .view{position:absolute;left:0;top:0;width:1170px;height:2307px;overflow:hidden;border-radius:96px 96px 0 0}
+#scroll{position:absolute;left:0;top:0;width:1170px;height:3513px}
+#phone .bar0{position:absolute;left:0;top:2307px;width:1170px;height:225px;overflow:hidden;border-radius:0 0 96px 96px}
+#press{position:absolute;left:369px;top:2346px;width:753px;height:150px;border-radius:44px;background:#0A2E66;opacity:0}
+#page{position:absolute;left:0;top:0;width:1000px;height:1414px}
+.pan{position:absolute;left:0;width:1000px;overflow:hidden;background:#fff;transform-origin:50% 0}
+.pan img{left:0}
+.shade{position:absolute;inset:0;background:#3A4657;opacity:0}
+.crease{position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(#0000 0,rgba(40,60,90,.16) 60%,rgba(255,255,255,.6))}
+.ps{position:absolute;left:14px;top:18px;width:1000px;background:#1B3568;opacity:.42}
+.st{position:absolute;mix-blend-mode:multiply}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="22.5" data-width="1080" data-height="1920">
+
+<div id="c-cloth" class="clip" data-start="0" data-duration="22.5" data-track-index="0" style="z-index:1"><div id="cloth"></div>
+ <div class="lay" id="still"><img src="assets/lemon.webp" width="420" height="420" style="left:838px;top:-190px" alt=""><img src="assets/bread.webp" width="580" height="560" style="left:-215px;top:1560px" alt=""><img src="assets/olives.webp" width="200" height="150" style="left:660px;top:1772px" alt="">
+ <img src="assets/bread.webp" width="800" height="772" style="left:520px;top:3230px" alt=""><img src="assets/lemon.webp" width="480" height="480" style="left:-130px;top:3390px" alt=""><img src="assets/olives.webp" width="230" height="172" style="left:330px;top:3560px" alt=""></div>
+</div>
+
+<!-- 1, 2 and 4: the tin -->
+<div id="c-tin" class="clip" data-start="0" data-duration="19.3" data-track-index="1" style="z-index:2"><div class="lay" id="tin">
+ <div class="tshadow"></div>
+ <img src="assets/inside.webp" width="1080" height="1920" alt="">
+ <div id="rows" class="lay" style="clip-path:inset(158px 48px 218px 48px round 168px)">{{FISHES}}</div>
+ <img src="assets/rim.webp" width="1080" height="1920" alt="">
+ <div class="lay" id="lid"><img id="lidimg" src="assets/lid1.webp" width="1080" height="1920" alt="Boîte mail. CV à l’huile. Le recruteur ouvre sa boîte. Maroc · Safi"></div>
+ <div class="a" id="rollw" style="left:60px;top:0;width:960px;height:190px"><img src="assets/roll.webp" width="960" height="190" alt=""></div>
+ <div class="a" id="grip" style="left:0;top:0;width:1080px;height:1920px">
+  <img src="assets/ring.webp" width="240" height="208" style="left:420px;top:1490px" alt="">
+  <div class="a" id="hand" style="left:264px;top:1460px;width:620px;height:1000px"><img src="assets/hand.webp" width="620" height="1000" alt=""></div>
+  <img src="assets/ring-top.webp" width="240" height="208" style="left:420px;top:1490px" alt="">
+ </div>
+</div></div>
+
+<div id="c-pareils" class="clip" data-start="5" data-duration="2.7" data-track-index="2" style="z-index:3"><div class="strip" id="strip1" style="left:70px;top:330px;width:940px;height:230px"><div style="position:absolute;inset:0;transform:rotate(-2deg)"><img src="assets/strip1.webp" width="940" height="230" alt=""><span style="font-size:126px;line-height:206px;left:-14px">Tous pareils.</span></div></div></div>
+
+<!-- 3: the offer -->
+<div id="c-phone" class="clip" data-start="7.5" data-duration="4" data-track-index="3" style="z-index:4"><div id="phone"><div class="body"></div><div class="view"><div id="scroll"><img src="assets/rim-job.png" width="1170" height="2532" alt=""><img src="assets/rim-job-2.png" width="1170" height="2532" style="top:981px" alt=""></div></div><div class="bar0"><img src="assets/rim-job.png" width="1170" height="2532" style="top:-2307px" alt=""></div><div id="press"></div></div></div>
+
+<!-- 4: the page -->
+<div id="c-page" class="clip" data-start="11.42" data-duration="5" data-track-index="4" style="z-index:5"><div id="page"><div class="ps" id="ps"></div>{{PANELS}}
+ <img class="st" id="st1" src="assets/oval1.webp" width="117.1" height="52.9" style="left:173.7px;top:506.3px" alt=""><img class="st" id="st2" src="assets/oval2.webp" width="117.1" height="52.9" style="left:265.1px;top:906.8px" alt=""></div></div>
+
+<div id="c-hero" class="clip" data-start="6.5" data-duration="10.6" data-track-index="5" style="z-index:7"><div class="lay" id="herog">{{HERO}}{{HEROC}}</div></div>
+
+<div id="c-lu" class="clip" data-start="7.4" data-duration="2.35" data-track-index="6" style="z-index:6"><div class="strip" id="strip2" style="left:8px;top:196px;width:1040px;height:196px"><div style="position:absolute;inset:0;transform:rotate(1.2deg)"><img src="assets/strip2.webp" width="1040" height="196" alt=""><span style="font-size:94px;line-height:176px;left:-14px">Un seul a lu l’offre.</span></div></div></div>
+
+<div id="c-fork" class="clip" data-start="5" data-duration="13.9" data-track-index="7" style="z-index:8"><div class="lay" id="forkw">
+ <div class="a" id="forks" style="left:-155px;top:-30px;width:330px;height:1500px"><img src="assets/fork-sh.webp" width="330" height="1500" alt=""></div>
+ <div class="a" id="fork" style="left:-155px;top:-30px;width:330px;height:1500px"><img src="assets/fork.webp" width="330" height="1500" alt=""></div></div></div>
+
+<!-- 5: the new tin -->
+<div id="c-tin2" class="clip" data-start="18.5" data-duration="4" data-track-index="8" style="z-index:9"><div class="lay" id="tin2">
+ <div class="tshadow"></div><img src="assets/rim.webp" width="1080" height="1920" alt=""><img src="assets/lid2.webp" width="1080" height="1920" alt="Un CV adapté à chaque offre. Créer mon CV. Lien en bio. À envoyer avant la date limite">
+ <svg id="logo" style="position:absolute;left:174px;top:370px" width="732" height="145.9" viewBox="0 -1.34 516.26 102.89" overflow="visible" role="img" aria-label="Zeta CV">{{MINI}}<g id="rest"><path d="{{REST}}" fill="#FFF4DC"/></g></svg>
+</div></div>
+
+<audio id="bgm" src="assets/snd/mediterranean-accordion.wav" data-start="0" data-duration="22.5" data-playback-rate="0.977" data-volume="0.4" data-fade-out="0.6" data-track-index="19"></audio>
+{{AUDIO}}
+</div>
+<script>
+// The film is posed twelve times a second: `film` holds the poses, `tl` only moves its clock, in steps.
+const film = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+const at = (sel, t, v) => film.set(sel, v, t);
+const go = (sel, t, d, a, b, ease) => film.fromTo(sel, a, { ...b, duration: d, ease: ease || "power2.out", immediateRender: false }, t);
+const show = (sel, t, on = 1) => at(sel, t, { opacity: on });
+const F = 1 / 12;
+
+// ---- start state
+gsap.set("#rollw,#hero,#heroC,#fishC,.shut,.pan,#page .cs,.st,.bar,.mf,#rest,#ps,#press", { opacity: 0 });
+gsap.set("#hand", { x: 170, y: 190, rotation: -30, transformOrigin: "257px 50px" });
+gsap.set("#rows .fish .pup", { attr: { cx: -3 } });
+
+// ---- 1. the hand takes the ring
+go("#hand", .25, .5, { x: 170, y: 190, rotation: -30 }, { x: 24, y: 26, rotation: -38 }, "power1.inOut");
+go("#hand", .84, .1, { x: 24, y: 26 }, { x: 0, y: 0 });
+// ---- 2. three uneven pulls
+const lid = { f: 1700, s: 0 };
+const cut = () => { const a = lid.f - lid.s * 9, b = lid.f + lid.s * 9;
+  document.getElementById("lid").style.clipPath = lid.f > 1695 ? "none" : `polygon(0px 0px,1080px 0px,1080px ${b}px,0px ${a}px)`; };
+const roll = { get f() { return lid.f; }, set f(v) { lid.f = v; cut(); }, get s() { return lid.s; }, set s(v) { lid.s = v; cut(); } };
+const pull = (t, d, a, b, s0, s1, k0, k1) => {
+  film.fromTo(roll, { f: a, s: s0 }, { f: b, s: s1, duration: d, ease: "power2.out", immediateRender: false }, t);
+  go("#rollw", t, d, { y: a - 88, rotation: s0, scaleY: k0 }, { y: b - 88, rotation: s1, scaleY: k1 });
+  go("#grip", t, d, { y: a - 1684, rotation: s0 * 1.4 }, { y: b - 1684, rotation: s1 * 1.4 });
+};
+gsap.set("#rollw", { y: 1590, scaleY: .4, transformOrigin: "480px 88px" });
+gsap.set("#grip", { transformOrigin: "540px 1660px" });
+go("#grip", 2.75, .16, { y: 0 }, { y: 8 });
+show("#rollw", 3);
+pull(3, .42, 1684, 1240, 0, 2.2, .38, .62);
+pull(3.58, .42, 1240, 730, 2.2, -1.8, .62, .84);
+pull(4.16, .42, 730, 232, -1.8, .6, .84, 1);
+go("#hand", 4.58, .34, { x: 0, y: 0 }, { x: 760, y: -420 }, "power1.in");
+show("#hand", 4.92, 0);
+// fourteen eyes, one blink
+show(".fish .shut", 4.92); show(".fish .shut", 5.17, 0);
+gsap.set("#strip1", { x: -1050 });
+go("#strip1", 5.25, .25, { x: -1050, rotation: -7 }, { x: 0, rotation: 0 }, "power1.out");
+// the fork: over, tap, tap, gives up
+const fk = (t, d, x, y, r, h, e) => { film.to("#fork", { x, y, rotation: r, duration: d, ease: e || "power2.out" }, t);
+  film.to("#forks", { x: x + 8 + h * 60, y: y + 10 + h * 80, rotation: r, duration: d, ease: e || "power2.out" }, t); };
+gsap.set("#fork", { x: 1150, y: 1000, rotation: -42, transformOrigin: "155px 30px" });
+gsap.set("#forks", { x: 1218, y: 1090, rotation: -42, transformOrigin: "155px 30px" });
+fk(5.25, .33, 560, 810, -40, 1); fk(5.7, .08, 545, 850, -40, 0, "none"); fk(5.84, .1, 600, 830, -38, .7);
+fk(5.98, .14, 640, 1080, -36, .7); fk(6.14, .08, 630, 1115, -36, 0, "none"); fk(6.28, .17, 690, 1040, -32, 1);
+fk(6.5, .08, 680, 1050, -26, 1); fk(6.6, .17, 760, 1240, -58, 0, "power2.in");
+
+// ---- 3. one of them is awake
+show("#hero", 6.75); show("#f13", 6.75, 0);
+show("#hero .half", 6.75, 0);
+at("#hero .pup", 6.75, { attr: { cx: 0, cy: 0 } }); at("#hero .pup", 6.92, { attr: { cx: 9, cy: -7 } });
+go("#hero", 7, .25, { x: 0, y: 0, rotation: 0 }, { x: -30, y: -760, rotation: -24 }, "power2.out");
+go("#hero", 7.25, .25, { x: -30, y: -760, rotation: -24 }, { x: 10, y: -330, rotation: 5 }, "power2.in");
+at("#hero", 7.58, { x: 10, y: -330, rotation: -2 });
+const pan = (t, d, a, b, e) => { go("#cloth", t, d, { y: a }, { y: b }, e); go(["#tin", "#still", "#forkw"], t, d, { y: a }, { y: b }, e); };
+pan(7.08, .5, 0, -1920, "power2.inOut");
+go("#strip1", 7.08, .3, { y: 0 }, { y: -700 }, "power1.in");
+// phone, read, press
+go("#phone", 7.58, .25, { x: 1200, y: 420, scale: .62, rotation: 9 }, { x: 178, y: 420, scale: .62, rotation: 1.5 });
+gsap.set("#phone", { transformOrigin: "0 0", x: 1200, y: 420, scale: .62 });
+gsap.set("#strip2", { x: 1050 });
+go("#strip2", 7.42, .17, { x: 1050, rotation: 6 }, { x: 0, rotation: 0 }, "power1.out");
+go("#phone", 8, .34, { x: 178, y: 420, scale: .62, rotation: 1.5 }, { x: -10, y: -323, scale: .92, rotation: 0 }, "power2.inOut");
+go("#hero", 8, .34, { x: 10, y: -330, rotation: -2 }, { x: 20, y: -290, rotation: -4 });
+[[8.34, -11, -13], [8.5, -3, -14], [8.67, 6, -14], [8.84, 13, -11], [9, -11, -9], [9.17, 0, -11], [9.34, 12, -9]].forEach(([t, cx, cy]) => at("#hero .pup", t, { attr: { cx, cy } }));
+go("#strip2", 9.5, .17, { x: 0 }, { x: -1100 }, "power1.in");
+// the page scrolls under its bar, then we come down to the row and the button
+go("#scroll", 9.67, .25, { y: 0 }, { y: -981 }, "power2.inOut");
+go("#phone", 9.92, .25, { y: -323 }, { y: -900 }, "power2.inOut");
+go("#hero", 9.92, .25, { x: 20, y: -290, rotation: -4 }, { x: 0, y: -510, rotation: 4 }, "power2.inOut");
+at("#hero .pup", 9.75, { attr: { cx: 2, cy: -14 } }); at("#hero .pup", 10.67, { attr: { cx: 13, cy: 4 } });
+at("#hero", 10.75, { y: -520, rotation: -3 });
+go("#hero", 10.84, .08, { x: 0, y: -520, rotation: -3 }, { x: 0, y: -475, rotation: 21 }, "none");
+at("#press", 10.915, { opacity: .45 }); at("#press", 11.09, { opacity: 0 }); at("#hero", 11.09, { rotation: 14 });
+go("#phone", 11.17, .25, { y: -900 }, { y: -2700 }, "power1.in");
+go("#hero", 11.17, .25, { x: 0, y: -475, rotation: 14 }, { x: 0, y: -1337, rotation: 0 }, "power2.inOut");
+
+// ---- 4. it unfolds, prints itself again, folds back
+const PX = 40, PY = 170;
+gsap.set("#page", { x: PX, y: PY, transformOrigin: "0 0" });
+const H = [177, 354, 707, 1040, 1414], ps = document.getElementById("ps");
+const tall = { get h() { return +this._h || 0; }, set h(v) { this._h = v; ps.style.height = v + "px"; } }; tall.h = 0;
+const flap = (i, t, open) => { const s = `#p${i}`;
+  if (open) { at(s, t, { opacity: 1, scaleY: .42 }); at(`${s} .shade`, t, { opacity: .3 }); at(s, t + F, { scaleY: 1 }); at(`${s} .shade`, t + F, { opacity: 0 }); at(tall, t + F, { h: H[i] }); }
+  else { at(s, t, { scaleY: .42 }); at(`${s} .shade`, t, { opacity: .3 }); at(s, t + F, { opacity: 0 }); at(tall, t, { h: i ? H[i - 1] : 0 }); } };
+const T = n => n * F + .0001;            // pose number to seconds
+show("#hero", T(138), 0); show("#ps", T(138), .42);
+at("#p0", T(138), { opacity: 1, scaleY: 1, clipPath: "polygon(0% 50%,10% 0%,90% 0%,100% 50%,90% 100%,10% 100%)" });
+at("#p0", T(139), { clipPath: "polygon(0% 0%,100% 0%,100% 100%,0% 100%)" }); at(tall, T(139), { h: 177 });
+flap(1, T(140), 1); flap(2, T(142), 1); flap(3, T(144), 1); flap(4, T(146), 1);
+// colour comes down the sheet, one panel a pose, a hair out of register first
+[0, 1, 2, 3, 4].forEach(i => { at(`#p${i} .cs`, T(149 + i), { opacity: .75, x: 7, y: -5 }); at(`#p${i} .cs`, T(150 + i), { opacity: 1, x: 0, y: 0 }); });
+// in on the lines that answer the offer; the empty foot of the sheet folds away
+const Z = 2.1, ZX = 75 - 53 * 1.2594 * Z, ZY = -292 * 1.2594 * Z;
+go("#page", T(169), .3, { x: PX, y: PY, scale: 1 }, { x: ZX, y: ZY, scale: Z }, "power2.inOut");
+flap(4, T(169), 0);
+[["#st1", 174, -2], ["#st2", 178, 3]].forEach(([s, n, r]) => { at(s, T(n), { opacity: .5, scale: 1.12, rotation: r }); at(s, T(n + 1), { opacity: .92, scale: 1, rotation: r }); });
+go("#page", T(186), .3, { x: ZX, y: ZY, scale: Z }, { x: PX, y: PY, scale: 1 }, "power2.inOut");
+at(".st", T(188), { opacity: 0 });
+flap(3, T(189), 0); flap(2, T(191), 0); flap(1, T(193), 0);
+at("#p0", T(195), { clipPath: "polygon(0% 50%,10% 0%,90% 0%,100% 50%,90% 100%,10% 100%)" });
+show("#p0", T(196), 0); show("#ps", T(196), 0);
+at("#heroC", T(196), { opacity: 1, x: 0, y: 148 });
+// back to the tin: it dives in, the others move over
+pan(T(196), .5, -1920, 0, "power2.inOut");
+go("#heroC", T(197), .25, { x: 0, y: 148, rotation: 0 }, { x: 10, y: 330, rotation: 16 }, "power1.out");
+go("#heroC", T(200), .17, { x: 10, y: 330, rotation: 16 }, { x: 0, y: 879, rotation: 0 }, "power1.in");
+[7, 8, 9, 10, 11, 12].forEach((i, k) => { at(`#f${i}`, T(201), { y: 60, rotation: k % 2 ? .8 : -.8 }); at(`#f${i}`, T(202), { y: 108 }); at(`#f${i}`, T(203), { y: 101, rotation: 0 }); });
+show("#heroC", T(202), 0); show("#fishC", T(202));
+at("#fishC .pup", T(202), { attr: { cx: 0, cy: 0 } }); at("#fishC .pup", T(208), { attr: { cx: 8, cy: 6 } });
+// the fork wakes up
+fk(T(210), .1, 740, 1180, -44, 1); fk(T(212), .25, 600, 930, -40, 1, "power2.inOut"); fk(T(215), .08, 560, 960, -40, 0, "none");
+// ---- 5. up and away; a new tin takes the place
+at("#fishC", T(218), { rotation: -3, y: -14 });
+go("#fishC", T(219), .4, { y: -14, rotation: -3 }, { y: -1250, rotation: -9 }, "power1.in");
+fk(T(219), .4, 560, -290, -44, 1, "power1.in");
+go("#tin2", T(223), .5, { x: 1130 }, { x: 0 }, "power1.out");
+go("#tin", T(223), .5, { x: 0 }, { x: -1130 }, "power1.out");
+gsap.set("#tin2", { x: 1130 });
+[0, 1, 2, 3, 4].forEach(i => { const n = 230 + i * 2; // five small fish lie down as the five lines
+  at(`#mf${i}`, T(n - 1), { opacity: 1, x: 190 - i * 8, y: -16, rotation: 14 }); at(`#mf${i}`, T(n), { x: 70, y: -8, rotation: -7 }); at(`#mf${i}`, T(n + 1), { x: 0, y: 0, rotation: 0 });
+  show(`#mf${i}`, T(n + 2), 0); show(`#bar${i}`, T(n + 2)); });
+at("#rest", T(242), { opacity: .55, x: 2.5, y: 2 }); at("#rest", T(243), { opacity: 1, x: 0, y: 0 });
+film.set({}, {}, 22.5);
+
+const clock = { _t: 0, get t() { return this._t; }, set t(v) { this._t = v; const q = Math.floor(v * 12 + .001) / 12 + .0005; film.time(q); cut(); } };
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+film.time(22.4); film.time(0); cut();
+tl.fromTo(clock, { t: 0 }, { t: 22.5, duration: 22.5, ease: "none" }, 0);
+window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>Zeta CV · La boîte</title>
+<!-- built by src/build.py from src/template.html -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:"Inter";font-weight:700;src:url("assets/fonts/Inter-Bold.ttf")}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#A9C3E4}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"Inter",sans-serif;font-weight:700;color:#1E3F9E}
+.clip{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}
+.a,.lay,.fish,.colour,.tilt img,.tilt svg{position:absolute}
+.lay{left:0;top:0;width:1080px;height:1920px}
+img{display:block;position:absolute;max-width:none}
+#cloth{position:absolute;left:0;top:-1920px;width:1080px;height:5760px;background:url(assets/cloth.webp) 0 0/1080px 1920px repeat-y}
+.fish,.colour,.tilt{width:990px;height:216px}
+.tilt{position:absolute;left:0;top:0;transform-origin:50% 50%}
+.tshadow{position:absolute;left:46px;top:164px;width:1040px;height:1600px;border-radius:196px;background:#1B3568;opacity:.5}
+.strip{position:absolute;text-align:center;white-space:nowrap}
+.strip span{position:absolute;left:0;right:0}
+#phone{position:absolute;left:0;top:0;width:1170px;height:2532px}
+#phone .body{position:absolute;left:-26px;top:-26px;width:1222px;height:2584px;border-radius:120px;background:#15181F;box-shadow:inset 0 0 0 5px #6E7686,24px 34px 0 rgba(20,40,84,.42)}
+#phone img{left:0;top:0}
+#phone .view{position:absolute;left:0;top:0;width:1170px;height:2307px;overflow:hidden;border-radius:96px 96px 0 0}
+#scroll{position:absolute;left:0;top:0;width:1170px;height:3513px}
+#phone .bar0{position:absolute;left:0;top:2307px;width:1170px;height:225px;overflow:hidden;border-radius:0 0 96px 96px}
+#press{position:absolute;left:369px;top:2346px;width:753px;height:150px;border-radius:44px;background:#0A2E66;opacity:0}
+#page{position:absolute;left:0;top:0;width:1000px;height:1414px}
+.pan{position:absolute;left:0;width:1000px;overflow:hidden;background:#fff;transform-origin:50% 0}
+.pan img{left:0}
+.shade{position:absolute;inset:0;background:#3A4657;opacity:0}
+.crease{position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(#0000 0,rgba(40,60,90,.16) 60%,rgba(255,255,255,.6))}
+.ps{position:absolute;left:14px;top:18px;width:1000px;background:#1B3568;opacity:.42}
+.st{position:absolute;mix-blend-mode:multiply}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="22.5" data-width="1080" data-height="1920">
+
+<div id="c-cloth" class="clip" data-start="0" data-duration="22.5" data-track-index="0" style="z-index:1"><div id="cloth"></div>
+ <div class="lay" id="still"><img src="assets/lemon.webp" width="420" height="420" style="left:838px;top:-190px" alt=""><img src="assets/bread.webp" width="580" height="560" style="left:-215px;top:1560px" alt=""><img src="assets/olives.webp" width="200" height="150" style="left:660px;top:1772px" alt="">
+ <img src="assets/bread.webp" width="800" height="772" style="left:520px;top:3230px" alt=""><img src="assets/lemon.webp" width="480" height="480" style="left:-130px;top:3390px" alt=""><img src="assets/olives.webp" width="230" height="172" style="left:330px;top:3560px" alt=""></div>
+</div>
+
+<!-- 1, 2 and 4: the tin -->
+<div id="c-tin" class="clip" data-start="0" data-duration="19.3" data-track-index="1" style="z-index:2"><div class="lay" id="tin">
+ <div class="tshadow"></div>
+ <img src="assets/inside.webp" width="1080" height="1920" alt="">
+ <div id="rows" class="lay" style="clip-path:inset(158px 48px 218px 48px round 168px)"><div class="fish" id="f0" style="left:42px;top:172px"><div class="tilt" style="transform:rotate(-0.28deg)"><img src="assets/fish-r.webp" width="990" height="216" alt=""><svg width="990" height="216" viewBox="0 0 990 216"><g class="eye " transform="translate(872 94)"><circle r="25" fill="#FBFBF4" stroke="#333C44" stroke-width="4"/><circle class="pup" r="11.5" cx="0" cy="3" fill="#15191D"/><path class="half" d="M-25 -2A25 25 0 0 1 25 -2Z" fill="#C3CACF" stroke="#333C44" stroke-width="4" stroke-linejoin="round"/><g class="shut"><circle r="25" fill="#C3CACF" stroke="#333C44" stroke-width="4"/><path d="M-21 5Q0 17 21 5" fill="none" stroke="#333C44" stroke-width="5" stroke-linecap="round"/></g></g></svg></div></div>
+<div class="fish" id="f1" style="left:50px;top:273px"><div class="tilt" style="transform:rotate(-0.15deg)"><img src="assets/fish-l.webp" width="990" height="216" alt=""><svg width="990" height="216" viewBox="0 0 990 216"><g class="eye " transform="translate(116 94)"><circle r="25" fill="#FBFBF4" stroke="#333C44" stroke-width="4"/><circle class="pup" r="11.5" cx="0" cy="3" fill="#15191D"/><path class="half" d="M-25 -2A25 25 0 0 1 25 -2Z" fill="#C3CACF" stroke="#333C44" stroke-width="4" stroke-linejoin="round"/><g class="shut"><circle r="25" fill="#C3CACF" stroke="#333C44" stroke-width="4"/><path d="M-21 5Q0 17 21 5" fill="none" stroke="#333C44" stroke-width="5" stroke-linecap="round"/></g></g></svg></div></div>
+<div class="fish" id="f2" style="left:41px;top:374px"><div class="tilt" style="transform:rotate(-0.57deg)"><img src="assets/fish-r.webp" width="990" height="216" alt=""><svg width="990" height="216" viewBox="0 0 990 216"><g class="eye " transform="translate(872 94)"><circle r="25" fill="#FBFBF4" stroke="#333C44" stroke-width="4"/><circle class="pup" r="11.5" cx="0" cy="3" fill="#15191D"/><path class="half" d="M-25 -2A25 25 0 0 1 25 -2Z" fill="#C3CACF" stroke="#333C44" stroke-width="4" stroke-linejoin="round"/><g class="shut"><circle r="25" fill="#C3CACF" stroke="#333C44" stroke-width="4"/><path d="M-21 5Q0 17 21 5" fill="none" stroke="#333C44" stroke-width="5" stroke-linecap="round"/></g></g></svg></div></div>
+<div class="fish" id="f3" style="left:39px;top:475px"><div class="tilt" style="transform:rotate(-0.14deg)"><img src="assets/fish-l.webp" width="990" height="216" alt=""><svg width="990" height="216" viewBox="0 0 990 216"><g class="eye " transform="translate(116 94)"><circle r="25" fill="#FBFBF4" stroke="#333C44" stroke-width="4"/><circle class="pup" r="11.5" cx="0" cy="3" fill="#15191D"/><path class="half" d="M-25 -2A25 25 0 0 1 25 -2Z" fill="#C3CACF" stroke="#333C44" stroke-width="4" stroke-linejoin="round"/><g class="shut"><circle r="25" fill="#C3CACF" stroke="#333C44" stroke-width="4"/><path d="M-21 5Q0 17 21 5" fill="none" stroke="#333C44" stroke-width="5" stroke-linecap="round"/></g></g></svg></div></div>
+<div class="fish" id="f4" style="left:43px;top:576px"><div class="tilt" style="transform:rotate(0.42deg)"><img src="assets/fish-r.webp" width="990" height="216" alt=""><svg width="990" height="216" viewBox="0 0 990 216"><g class="eye " transform="translate(872 94)"><circle r="25" fill="#FBFBF4" stroke="#333C44" stroke-width="4"/><circle class="pup" r="11.5" cx="0" cy="3" fill="#15191D"/><path class="half" d="M-25 -2A25 25 0 0 1 25 -2Z" fill="#C3CACF" stroke="#333C44" stroke-width="4" stroke-linejoin="round"/><g class="shut"><circle r="25" fill="#C3CACF" stroke="#333C44" stroke-width="4"/><path d="M-21 5Q0 17 21 5" fill="none" stroke="#333C44" stroke-width="5" stroke-linecap="round"/></g></g></svg></div></div>
+<div class="fish" id="f5" style="left:51px;top:677px"><div class="tilt" style="transform:rotate(-0.62deg)"><img src="assets/fish-l.webp" width="990" height="216" alt=""><svg width="990" height="216" viewBox="0 0 990 216"><g class="eye " transform="translate(116 94)"><circle r="25" fill="#FBFBF4" stroke="#333C44" stroke-width="4"/><circle class="pup" r="11.5" cx="0" cy="3" fill="#15191D"/><path class="half" d="M-25 -2A25 25 0 0 1 25 -2Z" fill="#C3CACF" stroke="#333C44" stroke-width="4" stroke-linejoin="round"/><g class="shut"><circle r="25" fill="#C3CACF" stroke="#333C44" stroke-width="4"/><path d="M-21 5Q0 17 21 5" fill="none" stroke="#333C44" stroke-width="5" stroke-linecap="round"/></g></g></svg></div></div>
+<div class="fish" id="f6" style="left:47px;top:778px"><div class="tilt" style="transform:rotate(0.05deg)"><img src="assets/fish-r.webp" width="990" height="216" alt=""><svg width="990" height="216" viewBox="0 0 990 216"><g class="eye " transform="translate(872 94)"><circle r="25" fill="#FBFBF4" stroke="#333C44" stroke-width="4"/><circle class="pup" r="11.5" cx="0" cy="3" fill="#15191D"/><path class="half" d="M-25 -2A25 25 0 0 1 25 -2Z" fill="#C3CACF" stroke="#333C44" stroke-width="4" stroke-linejoin="round"/><g class="shut"><circle r="25" fill="#C3CACF" stroke="#333C44" stroke-width="4"/><path d="M-21 5Q0 17 21 5" fill="none" stroke="#333C44" stroke-width="5" stroke-linecap="round"/></g></g></svg></div></div>
+<div class="colour" id="fishC" style="left:45px;top:879px"><div class="tilt" style="transform:rotate(-0.40deg)"><img src="assets/fish-c.webp" width="990" height="216" alt=""><svg width="990" height="216" viewBox="0 0 990 216"><g class="eye " transform="translate(116 94)"><circle r="25" fill="#FBFBF4" stroke="#333C44" stroke-width="4"/><circle class="pup" r="11.5" cx="0" cy="3" fill="#15191D"/></g></svg></div></div>
+<div class="fish" id="f7" style="left:43px;top:879px"><div class="tilt" style="transform:rotate(0.39deg)"><img src="assets/fish-l.webp" width="990" height="216" alt=""><svg width="990" height="216" viewBox="0 0 990 216"><g class="eye " transform="translate(116 94)"><circle r="25" fill="#FBFBF4" stroke="#333C44" stroke-width="4"/><circle class="pup" r="11.5" cx="0" cy="3" fill="#15191D"/><path class="half" d="M-25 -2A25 25 0 0 1 25 -2Z" fill="#C3CACF" stroke="#333C44" stroke-width="4" stroke-linejoin="round"/><g class="shut"><circle r="25" fill="#C3CACF" stroke="#333C44" stroke-width="4"/><path d="M-21 5Q0 17 21 5" fill="none" stroke="#333C44" stroke-width="5" stroke-linecap="round"/></g></g></svg></div></div>
+<div class="fish" id="f8" style="left:40px;top:980px"><div class="tilt" style="transform:rotate(-0.33deg)"><img src="assets/fish-r.webp" width="990" height="216" alt=""><svg width="990" height="216" viewBox="0 0 990 216"><g class="eye " transform="translate(872 94)"><circle r="25" fill="#FBFBF4" stroke="#333C44" stroke-width="4"/><circle class="pup" r="11.5" cx="0" cy="3" fill="#15191D"/><path class="half" d="M-25 -2A25 25 0 0 1 25 -2Z" fill="#C3CACF" stroke="#333C44" stroke-width="4" stroke-linejoin="round"/><g class="shut"><circle r="25" fill="#C3CACF" stroke="#333C44" stroke-width="4"/><path d="M-21 5Q0 17 21 5" fill="none" stroke="#333C44" stroke-width="5" stroke-linecap="round"/></g></g></svg></div></div>
+<div class="fish" id="f9" style="left:39px;top:1081px"><div class="tilt" style="transform:rotate(0.46deg)"><img src="assets/fish-l.webp" width="990" height="216" alt=""><svg width="990" height="216" viewBox="0 0 990 216"><g class="eye " transform="translate(116 94)"><circle r="25" fill="#FBFBF4" stroke="#333C44" stroke-width="4"/><circle class="pup" r="11.5" cx="0" cy="3" fill="#15191D"/><path class="half" d="M-25 -2A25 25 0 0 1 25 -2Z" fill="#C3CACF" stroke="#333C44" stroke-width="4" stroke-linejoin="round"/><g class="shut"><circle r="25" fill="#C3CACF" stroke="#333C44" stroke-width="4"/><path d="M-21 5Q0 17 21 5" fill="none" stroke="#333C44" stroke-width="5" stroke-linecap="round"/></g></g></svg></div></div>
+<div class="fish" id="f10" style="left:51px;top:1182px"><div class="tilt" style="transform:rotate(-0.34deg)"><img src="assets/fish-r.webp" width="990" height="216" alt=""><svg width="990" height="216" viewBox="0 0 990 216"><g class="eye " transform="translate(872 94)"><circle r="25" fill="#FBFBF4" stroke="#333C44" stroke-width="4"/><circle class="pup" r="11.5" cx="0" cy="3" fill="#15191D"/><path class="half" d="M-25 -2A25 25 0 0 1 25 -2Z" fill="#C3CACF" stroke="#333C44" stroke-width="4" stroke-linejoin="round"/><g class="shut"><circle r="25" fill="#C3CACF" stroke="#333C44" stroke-width="4"/><path d="M-21 5Q0 17 21 5" fill="none" stroke="#333C44" stroke-width="5" stroke-linecap="round"/></g></g></svg></div></div>
+<div class="fish" id="f11" style="left:43px;top:1283px"><div class="tilt" style="transform:rotate(-0.43deg)"><img src="assets/fish-l.webp" width="990" height="216" alt=""><svg width="990" height="216" viewBox="0 0 990 216"><g class="eye " transform="translate(116 94)"><circle r="25" fill="#FBFBF4" stroke="#333C44" stroke-width="4"/><circle class="pup" r="11.5" cx="0" cy="3" fill="#15191D"/><path class="half" d="M-25 -2A25 25 0 0 1 25 -2Z" fill="#C3CACF" stroke="#333C44" stroke-width="4" stroke-linejoin="round"/><g class="shut"><circle r="25" fill="#C3CACF" stroke="#333C44" stroke-width="4"/><path d="M-21 5Q0 17 21 5" fill="none" stroke="#333C44" stroke-width="5" stroke-linecap="round"/></g></g></svg></div></div>
+<div class="fish" id="f12" style="left:43px;top:1384px"><div class="tilt" style="transform:rotate(-0.29deg)"><img src="assets/fish-r.webp" width="990" height="216" alt=""><svg width="990" height="216" viewBox="0 0 990 216"><g class="eye " transform="translate(872 94)"><circle r="25" fill="#FBFBF4" stroke="#333C44" stroke-width="4"/><circle class="pup" r="11.5" cx="0" cy="3" fill="#15191D"/><path class="half" d="M-25 -2A25 25 0 0 1 25 -2Z" fill="#C3CACF" stroke="#333C44" stroke-width="4" stroke-linejoin="round"/><g class="shut"><circle r="25" fill="#C3CACF" stroke="#333C44" stroke-width="4"/><path d="M-21 5Q0 17 21 5" fill="none" stroke="#333C44" stroke-width="5" stroke-linecap="round"/></g></g></svg></div></div>
+<div class="fish" id="f13" style="left:50px;top:1485px"><div class="tilt" style="transform:rotate(0.65deg)"><img src="assets/fish-l.webp" width="990" height="216" alt=""><svg width="990" height="216" viewBox="0 0 990 216"><g class="eye " transform="translate(116 94)"><circle r="25" fill="#FBFBF4" stroke="#333C44" stroke-width="4"/><circle class="pup" r="11.5" cx="0" cy="3" fill="#15191D"/><path class="half" d="M-25 -2A25 25 0 0 1 25 -2Z" fill="#C3CACF" stroke="#333C44" stroke-width="4" stroke-linejoin="round"/><g class="shut"><circle r="25" fill="#C3CACF" stroke="#333C44" stroke-width="4"/><path d="M-21 5Q0 17 21 5" fill="none" stroke="#333C44" stroke-width="5" stroke-linecap="round"/></g></g></svg></div></div></div>
+ <img src="assets/rim.webp" width="1080" height="1920" alt="">
+ <div class="lay" id="lid"><img id="lidimg" src="assets/lid1.webp" width="1080" height="1920" alt="Boîte mail. CV à l’huile. Le recruteur ouvre sa boîte. Maroc · Safi"></div>
+ <div class="a" id="rollw" style="left:60px;top:0;width:960px;height:190px"><img src="assets/roll.webp" width="960" height="190" alt=""></div>
+ <div class="a" id="grip" style="left:0;top:0;width:1080px;height:1920px">
+  <img src="assets/ring.webp" width="240" height="208" style="left:420px;top:1490px" alt="">
+  <div class="a" id="hand" style="left:264px;top:1460px;width:620px;height:1000px"><img src="assets/hand.webp" width="620" height="1000" alt=""></div>
+  <img src="assets/ring-top.webp" width="240" height="208" style="left:420px;top:1490px" alt="">
+ </div>
+</div></div>
+
+<div id="c-pareils" class="clip" data-start="5" data-duration="2.7" data-track-index="2" style="z-index:3"><div class="strip" id="strip1" style="left:70px;top:330px;width:940px;height:230px"><div style="position:absolute;inset:0;transform:rotate(-2deg)"><img src="assets/strip1.webp" width="940" height="230" alt=""><span style="font-size:126px;line-height:206px;left:-14px">Tous pareils.</span></div></div></div>
+
+<!-- 3: the offer -->
+<div id="c-phone" class="clip" data-start="7.5" data-duration="4" data-track-index="3" style="z-index:4"><div id="phone"><div class="body"></div><div class="view"><div id="scroll"><img src="assets/rim-job.png" width="1170" height="2532" alt=""><img src="assets/rim-job-2.png" width="1170" height="2532" style="top:981px" alt=""></div></div><div class="bar0"><img src="assets/rim-job.png" width="1170" height="2532" style="top:-2307px" alt=""></div><div id="press"></div></div></div>
+
+<!-- 4: the page -->
+<div id="c-page" class="clip" data-start="11.42" data-duration="5" data-track-index="4" style="z-index:5"><div id="page"><div class="ps" id="ps"></div><div class="pan" id="p0" style="top:0px;height:177px"><img class="gs" src="assets/sardine-same.png" width="1000" height="1414" style="top:-0px" alt=""><img class="cs" src="assets/sardine.png" width="1000" height="1414" style="top:-0px" alt=""><i class="shade"></i><i class="crease"></i></div>
+<div class="pan" id="p1" style="top:177px;height:177px"><img class="gs" src="assets/sardine-same.png" width="1000" height="1414" style="top:-177px" alt=""><img class="cs" src="assets/sardine.png" width="1000" height="1414" style="top:-177px" alt=""><i class="shade"></i><i class="crease"></i></div>
+<div class="pan" id="p2" style="top:354px;height:353px"><img class="gs" src="assets/sardine-same.png" width="1000" height="1414" style="top:-354px" alt=""><img class="cs" src="assets/sardine.png" width="1000" height="1414" style="top:-354px" alt=""><i class="shade"></i><i class="crease"></i></div>
+<div class="pan" id="p3" style="top:707px;height:333px"><img class="gs" src="assets/sardine-same.png" width="1000" height="1414" style="top:-707px" alt=""><img class="cs" src="assets/sardine.png" width="1000" height="1414" style="top:-707px" alt=""><i class="shade"></i><i class="crease"></i></div>
+<div class="pan" id="p4" style="top:1040px;height:374px"><img class="gs" src="assets/sardine-same.png" width="1000" height="1414" style="top:-1040px" alt=""><img class="cs" src="assets/sardine.png" width="1000" height="1414" style="top:-1040px" alt=""><i class="shade"></i><i class="crease"></i></div>
+ <img class="st" id="st1" src="assets/oval1.webp" width="117.1" height="52.9" style="left:173.7px;top:506.3px" alt=""><img class="st" id="st2" src="assets/oval2.webp" width="117.1" height="52.9" style="left:265.1px;top:906.8px" alt=""></div></div>
+
+<div id="c-hero" class="clip" data-start="6.5" data-duration="10.6" data-track-index="5" style="z-index:7"><div class="lay" id="herog"><div class="colour" id="hero" style="left:45px;top:1485px"><div class="tilt" style="transform:rotate(0.00deg)"><img src="assets/fish-l.webp" width="990" height="216" alt=""><svg width="990" height="216" viewBox="0 0 990 216"><g class="eye " transform="translate(116 94)"><circle r="25" fill="#FBFBF4" stroke="#333C44" stroke-width="4"/><circle class="pup" r="11.5" cx="0" cy="3" fill="#15191D"/><path class="half" d="M-25 -2A25 25 0 0 1 25 -2Z" fill="#C3CACF" stroke="#333C44" stroke-width="4" stroke-linejoin="round"/><g class="shut"><circle r="25" fill="#C3CACF" stroke="#333C44" stroke-width="4"/><path d="M-21 5Q0 17 21 5" fill="none" stroke="#333C44" stroke-width="5" stroke-linecap="round"/></g></g></svg></div></div><div class="colour" id="heroC" style="left:45px;top:0px"><div class="tilt" style="transform:rotate(0.00deg)"><img src="assets/fish-c.webp" width="990" height="216" alt=""><svg width="990" height="216" viewBox="0 0 990 216"><g class="eye " transform="translate(116 94)"><circle r="25" fill="#FBFBF4" stroke="#333C44" stroke-width="4"/><circle class="pup" r="11.5" cx="0" cy="3" fill="#15191D"/></g></svg></div></div></div></div>
+
+<div id="c-lu" class="clip" data-start="7.4" data-duration="2.35" data-track-index="6" style="z-index:6"><div class="strip" id="strip2" style="left:8px;top:196px;width:1040px;height:196px"><div style="position:absolute;inset:0;transform:rotate(1.2deg)"><img src="assets/strip2.webp" width="1040" height="196" alt=""><span style="font-size:94px;line-height:176px;left:-14px">Un seul a lu l’offre.</span></div></div></div>
+
+<div id="c-fork" class="clip" data-start="5" data-duration="13.9" data-track-index="7" style="z-index:8"><div class="lay" id="forkw">
+ <div class="a" id="forks" style="left:-155px;top:-30px;width:330px;height:1500px"><img src="assets/fork-sh.webp" width="330" height="1500" alt=""></div>
+ <div class="a" id="fork" style="left:-155px;top:-30px;width:330px;height:1500px"><img src="assets/fork.webp" width="330" height="1500" alt=""></div></div></div>
+
+<!-- 5: the new tin -->
+<div id="c-tin2" class="clip" data-start="18.5" data-duration="4" data-track-index="8" style="z-index:9"><div class="lay" id="tin2">
+ <div class="tshadow"></div><img src="assets/rim.webp" width="1080" height="1920" alt=""><img src="assets/lid2.webp" width="1080" height="1920" alt="Un CV adapté à chaque offre. Créer mon CV. Lien en bio. À envoyer avant la date limite">
+ <svg id="logo" style="position:absolute;left:174px;top:370px" width="732" height="145.9" viewBox="0 -1.34 516.26 102.89" overflow="visible" role="img" aria-label="Zeta CV"><g class="bar" id="bar0"><path d="M7 0h74a7 7 0 0 1 0 14h-74a7 7 0 0 1 0-14z" fill="#FFF4DC"/></g><g class="mf" id="mf0"><path d="M0 7C6 -2 48.400000000000006 -2 77 5L88 -1V15L77 9C48.400000000000006 16 6 16 0 7Z" fill="#FFF4DC"/><circle cx="7" cy="5.5" r="1.9" fill="#1E3F9E"/></g><g class="bar" id="bar1"><path d="M54 21.5h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14z" fill="#FFF4DC"/></g><g class="mf" id="mf1"><path d="M47 28.5C53 19.5 67.35 19.5 73 26.5L84 20.5V36.5L73 30.5C67.35 37.5 53 37.5 47 28.5Z" fill="#FFF4DC"/><circle cx="54" cy="27.0" r="1.9" fill="#1E3F9E"/></g><g class="bar" id="bar2"><path d="M32.5 43h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14z" fill="#FFF4DC"/></g><g class="mf" id="mf2"><path d="M25.5 50C31.5 41 45.85 41 51.5 48L62.5 42V58L51.5 52C45.85 59 31.5 59 25.5 50Z" fill="#FFF4DC"/><circle cx="32.5" cy="48.5" r="1.9" fill="#1E3F9E"/></g><g class="bar" id="bar3"><path d="M11 64.5h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14z" fill="#FFF4DC"/></g><g class="mf" id="mf3"><path d="M4 71.5C10 62.5 24.35 62.5 30 69.5L41 63.5V79.5L30 73.5C24.35 80.5 10 80.5 4 71.5Z" fill="#FFF4DC"/><circle cx="11" cy="70.0" r="1.9" fill="#1E3F9E"/></g><g class="bar" id="bar4"><path d="M7 86h74a7 7 0 0 1 0 14h-74a7 7 0 0 1 0-14z" fill="#FFF4DC"/></g><g class="mf" id="mf4"><path d="M0 93C6 84 48.400000000000006 84 77 91L88 85V101L77 95C48.400000000000006 102 6 102 0 93Z" fill="#FFF4DC"/><circle cx="7" cy="91.5" r="1.9" fill="#1E3F9E"/></g><g id="rest"><path d="M133.44 101.54Q122.1 101.54 113.95 96.78Q105.79 92.01 101.4 83.36Q97 74.7 97 62.95Q97 51.34 101.33 42.62Q105.66 33.89 113.61 28.96Q121.56 24.03 132.3 24.03Q139.15 24.03 145.36 26.24Q151.56 28.46 156.36 33.09Q161.16 37.72 163.88 44.87Q166.6 52.01 166.6 61.88V67.38H105.26V55.5H157.94L149.75 58.99Q149.75 52.68 147.81 47.89Q145.86 43.09 142 40.4Q138.14 37.72 132.37 37.72Q126.6 37.72 122.57 40.44Q118.54 43.15 116.43 47.68Q114.32 52.21 114.32 57.79V65.97Q114.32 73.09 116.73 77.99Q119.15 82.89 123.51 85.37Q127.87 87.85 133.64 87.85Q137.47 87.85 140.59 86.74Q143.71 85.64 145.99 83.46Q148.28 81.28 149.42 78.12L165.46 81.41Q163.64 87.45 159.28 91.98Q154.92 96.51 148.38 99.03Q141.83 101.54 133.44 101.54ZM212.91 24.97V38.66H170.29V24.97ZM180.96 7.11H198.41V78.86Q198.41 82.95 200.15 84.87Q201.9 86.78 205.86 86.78Q207.07 86.78 209.05 86.48Q211.03 86.17 212.23 85.91L214.99 99.4Q212.1 100.27 209.08 100.64Q206.06 101.01 203.31 101.01Q192.5 101.01 186.73 95.64Q180.96 90.27 180.96 80.34ZM244.99 101.54Q237.87 101.54 232.17 98.96Q226.46 96.38 223.17 91.34Q219.89 86.31 219.89 78.93Q219.89 72.55 222.27 68.39Q224.65 64.23 228.71 61.74Q232.77 59.26 237.87 57.99Q242.97 56.71 248.48 56.17Q254.99 55.44 259.08 54.9Q263.17 54.36 265.09 53.15Q267 51.95 267 49.4V49.06Q267 45.37 265.52 42.79Q264.05 40.2 261.13 38.83Q258.21 37.45 253.91 37.45Q249.55 37.45 246.36 38.79Q243.17 40.13 241.16 42.28Q239.15 44.43 238.21 46.91L222.03 43.62Q224.25 36.98 228.88 32.65Q233.51 28.32 239.92 26.17Q246.33 24.03 253.85 24.03Q259.15 24.03 264.55 25.27Q269.95 26.51 274.45 29.46Q278.95 32.42 281.7 37.38Q284.45 42.35 284.45 49.87V100H267.74V89.66H267.07Q265.39 92.82 262.47 95.54Q259.55 98.26 255.22 99.9Q250.89 101.54 244.99 101.54ZM249.48 88.59Q254.92 88.59 258.85 86.44Q262.77 84.3 264.95 80.77Q267.13 77.25 267.13 73.09V64.23Q266.26 64.9 264.21 65.5Q262.17 66.11 259.65 66.58Q257.13 67.05 254.68 67.38Q252.23 67.72 250.56 67.92Q246.66 68.46 243.51 69.66Q240.36 70.87 238.58 73.05Q236.8 75.23 236.8 78.72Q236.8 81.95 238.44 84.13Q240.09 86.31 242.94 87.45Q245.79 88.59 249.48 88.59ZM374.32 101.34Q361.16 101.34 350.83 95.23Q340.49 89.13 334.52 77.65Q328.54 66.17 328.54 50.07Q328.54 33.89 334.55 22.38Q340.56 10.87 350.93 4.77Q361.3 -1.34 374.32 -1.34Q382.5 -1.34 389.65 0.97Q396.8 3.29 402.4 7.75Q408.01 12.21 411.63 18.66Q415.26 25.1 416.46 33.29H398.41Q397.54 28.79 395.42 25.37Q393.31 21.95 390.15 19.56Q387 17.18 383.04 15.94Q379.08 14.7 374.58 14.7Q366.4 14.7 360.05 18.83Q353.71 22.95 350.12 30.84Q346.53 38.72 346.53 50.07Q346.53 61.54 350.15 69.4Q353.78 77.25 360.12 81.28Q366.46 85.3 374.52 85.3Q379.01 85.3 382.97 84.06Q386.93 82.82 390.12 80.44Q393.31 78.05 395.46 74.6Q397.6 71.14 398.41 66.71H416.53Q415.52 73.89 412.13 80.17Q408.74 86.44 403.24 91.21Q397.74 95.97 390.46 98.66Q383.17 101.34 374.32 101.34ZM458.54 100 422.91 0H442.57L460.29 51.95Q462.77 59.73 465.66 69.9Q468.54 80.07 471.9 92.89H468.14Q471.5 79.87 474.28 69.8Q477.07 59.73 479.48 51.95L496.66 0H516.26L481.23 100Z" fill="#FFF4DC"/></g></svg>
+</div></div>
+
+<audio id="bgm" src="assets/snd/mediterranean-accordion.wav" data-start="0" data-duration="22.5" data-playback-rate="0.977" data-volume="0.4" data-fade-out="0.6" data-track-index="19"></audio>
+<audio id="s0" src="assets/snd/seagull.mp3" data-start="0.10" data-duration="0.39" data-volume="0.9" data-playback-rate="1" data-track-index="20"></audio>
+<audio id="s1" src="assets/snd/tin-clack.wav" data-start="0.93" data-duration="0.37" data-volume="0.35" data-playback-rate="1.35" data-track-index="21"></audio>
+<audio id="s2" src="assets/snd/tin-clack.wav" data-start="2.93" data-duration="0.45" data-volume="0.5" data-playback-rate="1" data-track-index="22"></audio>
+<audio id="s3" src="assets/snd/tin-peel.wav" data-start="3.03" data-duration="0.46" data-volume="0.6" data-playback-rate="1" data-track-index="23"></audio>
+<audio id="s4" src="assets/snd/tin-peel.wav" data-start="3.61" data-duration="0.46" data-volume="0.6" data-playback-rate="1.12" data-track-index="24"></audio>
+<audio id="s5" src="assets/snd/tin-peel.wav" data-start="4.19" data-duration="0.6" data-volume="0.6" data-playback-rate="0.9" data-track-index="25"></audio>
+<audio id="s6" src="assets/snd/card-place.wav" data-start="5.45" data-duration="0.12" data-volume="0.6" data-playback-rate="1" data-track-index="20"></audio>
+<audio id="s7" src="assets/snd/fork-clink.mp3" data-start="5.78" data-duration="0.5" data-volume="0.4" data-playback-rate="1" data-track-index="21"></audio>
+<audio id="s8" src="assets/snd/fork-clink.mp3" data-start="6.20" data-duration="0.5" data-volume="0.4" data-playback-rate="1.15" data-track-index="22"></audio>
+<audio id="s9" src="assets/snd/fork-clink.mp3" data-start="6.70" data-duration="0.9" data-volume="0.4" data-playback-rate="0.8" data-track-index="23"></audio>
+<audio id="s10" src="assets/snd/page-turn.mp3" data-start="7.03" data-duration="0.6" data-volume="0.5" data-playback-rate="1.2" data-track-index="24"></audio>
+<audio id="s11" src="assets/snd/card-place.wav" data-start="7.53" data-duration="0.14" data-volume="0.6" data-playback-rate="0.85" data-track-index="25"></audio>
+<audio id="s12" src="assets/snd/card-place.wav" data-start="7.60" data-duration="0.12" data-volume="0.5" data-playback-rate="1" data-track-index="20"></audio>
+<audio id="s13" src="assets/snd/card-place.wav" data-start="7.86" data-duration="0.11" data-volume="0.55" data-playback-rate="1.1" data-track-index="21"></audio>
+<audio id="s14" src="assets/snd/click-soft.mp3" data-start="10.95" data-duration="0.36" data-volume="0.5" data-playback-rate="1" data-track-index="22"></audio>
+<audio id="s15" src="assets/snd/page-turn.mp3" data-start="11.53" data-duration="0.5" data-volume="0.55" data-playback-rate="1.1" data-track-index="23"></audio>
+<audio id="s16" src="assets/snd/page-turn.mp3" data-start="11.95" data-duration="0.5" data-volume="0.5" data-playback-rate="0.95" data-track-index="24"></audio>
+<audio id="s17" src="assets/snd/card-place.wav" data-start="12.20" data-duration="0.15" data-volume="0.5" data-playback-rate="0.8" data-track-index="25"></audio>
+<audio id="s18" src="assets/snd/stamp-2.wav" data-start="14.61" data-duration="0.24" data-volume="0.6" data-playback-rate="1" data-track-index="20"></audio>
+<audio id="s19" src="assets/snd/stamp-2.wav" data-start="14.94" data-duration="0.22" data-volume="0.6" data-playback-rate="1.1" data-track-index="21"></audio>
+<audio id="s20" src="assets/snd/page-turn.mp3" data-start="15.70" data-duration="0.5" data-volume="0.5" data-playback-rate="1.05" data-track-index="22"></audio>
+<audio id="s21" src="assets/snd/page-turn.mp3" data-start="16.05" data-duration="0.5" data-volume="0.55" data-playback-rate="1.25" data-track-index="23"></audio>
+<audio id="s22" src="assets/snd/card-place.wav" data-start="16.86" data-duration="0.15" data-volume="0.65" data-playback-rate="0.8" data-track-index="24"></audio>
+<audio id="s23" src="assets/snd/fork-clink.mp3" data-start="17.53" data-duration="0.5" data-volume="0.4" data-playback-rate="1.2" data-track-index="25"></audio>
+<audio id="s24" src="assets/snd/fork-clink.mp3" data-start="17.95" data-duration="0.6" data-volume="0.45" data-playback-rate="0.95" data-track-index="20"></audio>
+<audio id="s25" src="assets/snd/tin-clack.wav" data-start="18.60" data-duration="0.45" data-volume="0.6" data-playback-rate="0.9" data-track-index="21"></audio>
+<audio id="s26" src="assets/snd/tin-clack.wav" data-start="19.05" data-duration="0.43" data-volume="0.4" data-playback-rate="1.15" data-track-index="22"></audio>
+<audio id="s27" src="assets/snd/card-place.wav" data-start="19.35" data-duration="0.09" data-volume="0.45" data-playback-rate="1.3" data-track-index="23"></audio>
+<audio id="s28" src="assets/snd/card-place.wav" data-start="19.52" data-duration="0.09" data-volume="0.45" data-playback-rate="1.35" data-track-index="24"></audio>
+<audio id="s29" src="assets/snd/card-place.wav" data-start="19.68" data-duration="0.09" data-volume="0.45" data-playback-rate="1.4000000000000001" data-track-index="25"></audio>
+<audio id="s30" src="assets/snd/card-place.wav" data-start="19.85" data-duration="0.08" data-volume="0.45" data-playback-rate="1.4500000000000002" data-track-index="20"></audio>
+<audio id="s31" src="assets/snd/card-place.wav" data-start="20.02" data-duration="0.08" data-volume="0.45" data-playback-rate="1.5" data-track-index="21"></audio>
+<audio id="s32" src="assets/snd/stamp.wav" data-start="20.20" data-duration="0.28" data-volume="0.5" data-playback-rate="1" data-track-index="22"></audio>
+</div>
+<script>
+// The film is posed twelve times a second: `film` holds the poses, `tl` only moves its clock, in steps.
+const film = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+const at = (sel, t, v) => film.set(sel, v, t);
+const go = (sel, t, d, a, b, ease) => film.fromTo(sel, a, { ...b, duration: d, ease: ease || "power2.out", immediateRender: false }, t);
+const show = (sel, t, on = 1) => at(sel, t, { opacity: on });
+const F = 1 / 12;
+
+// ---- start state
+gsap.set("#rollw,#hero,#heroC,#fishC,.shut,.pan,#page .cs,.st,.bar,.mf,#rest,#ps,#press", { opacity: 0 });
+gsap.set("#hand", { x: 170, y: 190, rotation: -30, transformOrigin: "257px 50px" });
+gsap.set("#rows .fish .pup", { attr: { cx: -3 } });
+
+// ---- 1. the hand takes the ring
+go("#hand", .25, .5, { x: 170, y: 190, rotation: -30 }, { x: 24, y: 26, rotation: -38 }, "power1.inOut");
+go("#hand", .84, .1, { x: 24, y: 26 }, { x: 0, y: 0 });
+// ---- 2. three uneven pulls
+const lid = { f: 1700, s: 0 };
+const cut = () => { const a = lid.f - lid.s * 9, b = lid.f + lid.s * 9;
+  document.getElementById("lid").style.clipPath = lid.f > 1695 ? "none" : `polygon(0px 0px,1080px 0px,1080px ${b}px,0px ${a}px)`; };
+const roll = { get f() { return lid.f; }, set f(v) { lid.f = v; cut(); }, get s() { return lid.s; }, set s(v) { lid.s = v; cut(); } };
+const pull = (t, d, a, b, s0, s1, k0, k1) => {
+  film.fromTo(roll, { f: a, s: s0 }, { f: b, s: s1, duration: d, ease: "power2.out", immediateRender: false }, t);
+  go("#rollw", t, d, { y: a - 88, rotation: s0, scaleY: k0 }, { y: b - 88, rotation: s1, scaleY: k1 });
+  go("#grip", t, d, { y: a - 1684, rotation: s0 * 1.4 }, { y: b - 1684, rotation: s1 * 1.4 });
+};
+gsap.set("#rollw", { y: 1590, scaleY: .4, transformOrigin: "480px 88px" });
+gsap.set("#grip", { transformOrigin: "540px 1660px" });
+go("#grip", 2.75, .16, { y: 0 }, { y: 8 });
+show("#rollw", 3);
+pull(3, .42, 1684, 1240, 0, 2.2, .38, .62);
+pull(3.58, .42, 1240, 730, 2.2, -1.8, .62, .84);
+pull(4.16, .42, 730, 232, -1.8, .6, .84, 1);
+go("#hand", 4.58, .34, { x: 0, y: 0 }, { x: 760, y: -420 }, "power1.in");
+show("#hand", 4.92, 0);
+// fourteen eyes, one blink
+show(".fish .shut", 4.92); show(".fish .shut", 5.17, 0);
+gsap.set("#strip1", { x: -1050 });
+go("#strip1", 5.25, .25, { x: -1050, rotation: -7 }, { x: 0, rotation: 0 }, "power1.out");
+// the fork: over, tap, tap, gives up
+const fk = (t, d, x, y, r, h, e) => { film.to("#fork", { x, y, rotation: r, duration: d, ease: e || "power2.out" }, t);
+  film.to("#forks", { x: x + 8 + h * 60, y: y + 10 + h * 80, rotation: r, duration: d, ease: e || "power2.out" }, t); };
+gsap.set("#fork", { x: 1150, y: 1000, rotation: -42, transformOrigin: "155px 30px" });
+gsap.set("#forks", { x: 1218, y: 1090, rotation: -42, transformOrigin: "155px 30px" });
+fk(5.25, .33, 560, 810, -40, 1); fk(5.7, .08, 545, 850, -40, 0, "none"); fk(5.84, .1, 600, 830, -38, .7);
+fk(5.98, .14, 640, 1080, -36, .7); fk(6.14, .08, 630, 1115, -36, 0, "none"); fk(6.28, .17, 690, 1040, -32, 1);
+fk(6.5, .08, 680, 1050, -26, 1); fk(6.6, .17, 760, 1240, -58, 0, "power2.in");
+
+// ---- 3. one of them is awake
+show("#hero", 6.75); show("#f13", 6.75, 0);
+show("#hero .half", 6.75, 0);
+at("#hero .pup", 6.75, { attr: { cx: 0, cy: 0 } }); at("#hero .pup", 6.92, { attr: { cx: 9, cy: -7 } });
+go("#hero", 7, .25, { x: 0, y: 0, rotation: 0 }, { x: -30, y: -760, rotation: -24 }, "power2.out");
+go("#hero", 7.25, .25, { x: -30, y: -760, rotation: -24 }, { x: 10, y: -330, rotation: 5 }, "power2.in");
+at("#hero", 7.58, { x: 10, y: -330, rotation: -2 });
+const pan = (t, d, a, b, e) => { go("#cloth", t, d, { y: a }, { y: b }, e); go(["#tin", "#still", "#forkw"], t, d, { y: a }, { y: b }, e); };
+pan(7.08, .5, 0, -1920, "power2.inOut");
+go("#strip1", 7.08, .3, { y: 0 }, { y: -700 }, "power1.in");
+// phone, read, press
+go("#phone", 7.58, .25, { x: 1200, y: 420, scale: .62, rotation: 9 }, { x: 178, y: 420, scale: .62, rotation: 1.5 });
+gsap.set("#phone", { transformOrigin: "0 0", x: 1200, y: 420, scale: .62 });
+gsap.set("#strip2", { x: 1050 });
+go("#strip2", 7.42, .17, { x: 1050, rotation: 6 }, { x: 0, rotation: 0 }, "power1.out");
+go("#phone", 8, .34, { x: 178, y: 420, scale: .62, rotation: 1.5 }, { x: -10, y: -323, scale: .92, rotation: 0 }, "power2.inOut");
+go("#hero", 8, .34, { x: 10, y: -330, rotation: -2 }, { x: 20, y: -290, rotation: -4 });
+[[8.34, -11, -13], [8.5, -3, -14], [8.67, 6, -14], [8.84, 13, -11], [9, -11, -9], [9.17, 0, -11], [9.34, 12, -9]].forEach(([t, cx, cy]) => at("#hero .pup", t, { attr: { cx, cy } }));
+go("#strip2", 9.5, .17, { x: 0 }, { x: -1100 }, "power1.in");
+// the page scrolls under its bar, then we come down to the row and the button
+go("#scroll", 9.67, .25, { y: 0 }, { y: -981 }, "power2.inOut");
+go("#phone", 9.92, .25, { y: -323 }, { y: -900 }, "power2.inOut");
+go("#hero", 9.92, .25, { x: 20, y: -290, rotation: -4 }, { x: 0, y: -510, rotation: 4 }, "power2.inOut");
+at("#hero .pup", 9.75, { attr: { cx: 2, cy: -14 } }); at("#hero .pup", 10.67, { attr: { cx: 13, cy: 4 } });
+at("#hero", 10.75, { y: -520, rotation: -3 });
+go("#hero", 10.84, .08, { x: 0, y: -520, rotation: -3 }, { x: 0, y: -475, rotation: 21 }, "none");
+at("#press", 10.915, { opacity: .45 }); at("#press", 11.09, { opacity: 0 }); at("#hero", 11.09, { rotation: 14 });
+go("#phone", 11.17, .25, { y: -900 }, { y: -2700 }, "power1.in");
+go("#hero", 11.17, .25, { x: 0, y: -475, rotation: 14 }, { x: 0, y: -1337, rotation: 0 }, "power2.inOut");
+
+// ---- 4. it unfolds, prints itself again, folds back
+const PX = 40, PY = 170;
+gsap.set("#page", { x: PX, y: PY, transformOrigin: "0 0" });
+const H = [177, 354, 707, 1040, 1414], ps = document.getElementById("ps");
+const tall = { get h() { return +this._h || 0; }, set h(v) { this._h = v; ps.style.height = v + "px"; } }; tall.h = 0;
+const flap = (i, t, open) => { const s = `#p${i}`;
+  if (open) { at(s, t, { opacity: 1, scaleY: .42 }); at(`${s} .shade`, t, { opacity: .3 }); at(s, t + F, { scaleY: 1 }); at(`${s} .shade`, t + F, { opacity: 0 }); at(tall, t + F, { h: H[i] }); }
+  else { at(s, t, { scaleY: .42 }); at(`${s} .shade`, t, { opacity: .3 }); at(s, t + F, { opacity: 0 }); at(tall, t, { h: i ? H[i - 1] : 0 }); } };
+const T = n => n * F + .0001;            // pose number to seconds
+show("#hero", T(138), 0); show("#ps", T(138), .42);
+at("#p0", T(138), { opacity: 1, scaleY: 1, clipPath: "polygon(0% 50%,10% 0%,90% 0%,100% 50%,90% 100%,10% 100%)" });
+at("#p0", T(139), { clipPath: "polygon(0% 0%,100% 0%,100% 100%,0% 100%)" }); at(tall, T(139), { h: 177 });
+flap(1, T(140), 1); flap(2, T(142), 1); flap(3, T(144), 1); flap(4, T(146), 1);
+// colour comes down the sheet, one panel a pose, a hair out of register first
+[0, 1, 2, 3, 4].forEach(i => { at(`#p${i} .cs`, T(149 + i), { opacity: .75, x: 7, y: -5 }); at(`#p${i} .cs`, T(150 + i), { opacity: 1, x: 0, y: 0 }); });
+// in on the lines that answer the offer; the empty foot of the sheet folds away
+const Z = 2.1, ZX = 75 - 53 * 1.2594 * Z, ZY = -292 * 1.2594 * Z;
+go("#page", T(169), .3, { x: PX, y: PY, scale: 1 }, { x: ZX, y: ZY, scale: Z }, "power2.inOut");
+flap(4, T(169), 0);
+[["#st1", 174, -2], ["#st2", 178, 3]].forEach(([s, n, r]) => { at(s, T(n), { opacity: .5, scale: 1.12, rotation: r }); at(s, T(n + 1), { opacity: .92, scale: 1, rotation: r }); });
+go("#page", T(186), .3, { x: ZX, y: ZY, scale: Z }, { x: PX, y: PY, scale: 1 }, "power2.inOut");
+at(".st", T(188), { opacity: 0 });
+flap(3, T(189), 0); flap(2, T(191), 0); flap(1, T(193), 0);
+at("#p0", T(195), { clipPath: "polygon(0% 50%,10% 0%,90% 0%,100% 50%,90% 100%,10% 100%)" });
+show("#p0", T(196), 0); show("#ps", T(196), 0);
+at("#heroC", T(196), { opacity: 1, x: 0, y: 148 });
+// back to the tin: it dives in, the others move over
+pan(T(196), .5, -1920, 0, "power2.inOut");
+go("#heroC", T(197), .25, { x: 0, y: 148, rotation: 0 }, { x: 10, y: 330, rotation: 16 }, "power1.out");
+go("#heroC", T(200), .17, { x: 10, y: 330, rotation: 16 }, { x: 0, y: 879, rotation: 0 }, "power1.in");
+[7, 8, 9, 10, 11, 12].forEach((i, k) => { at(`#f${i}`, T(201), { y: 60, rotation: k % 2 ? .8 : -.8 }); at(`#f${i}`, T(202), { y: 108 }); at(`#f${i}`, T(203), { y: 101, rotation: 0 }); });
+show("#heroC", T(202), 0); show("#fishC", T(202));
+at("#fishC .pup", T(202), { attr: { cx: 0, cy: 0 } }); at("#fishC .pup", T(208), { attr: { cx: 8, cy: 6 } });
+// the fork wakes up
+fk(T(210), .1, 740, 1180, -44, 1); fk(T(212), .25, 600, 930, -40, 1, "power2.inOut"); fk(T(215), .08, 560, 960, -40, 0, "none");
+// ---- 5. up and away; a new tin takes the place
+at("#fishC", T(218), { rotation: -3, y: -14 });
+go("#fishC", T(219), .4, { y: -14, rotation: -3 }, { y: -1250, rotation: -9 }, "power1.in");
+fk(T(219), .4, 560, -290, -44, 1, "power1.in");
+go("#tin2", T(223), .5, { x: 1130 }, { x: 0 }, "power1.out");
+go("#tin", T(223), .5, { x: 0 }, { x: -1130 }, "power1.out");
+gsap.set("#tin2", { x: 1130 });
+[0, 1, 2, 3, 4].forEach(i => { const n = 230 + i * 2; // five small fish lie down as the five lines
+  at(`#mf${i}`, T(n - 1), { opacity: 1, x: 190 - i * 8, y: -16, rotation: 14 }); at(`#mf${i}`, T(n), { x: 70, y: -8, rotation: -7 }); at(`#mf${i}`, T(n + 1), { x: 0, y: 0, rotation: 0 });
+  show(`#mf${i}`, T(n + 2), 0); show(`#bar${i}`, T(n + 2)); });
+at("#rest", T(242), { opacity: .55, x: 2.5, y: 2 }); at("#rest", T(243), { opacity: 1, x: 0, y: 0 });
+film.set({}, {}, 22.5);
+
+const clock = { _t: 0, get t() { return this._t; }, set t(v) { this._t = v; const q = Math.floor(v * 12 + .001) / 12 + .0005; film.time(q); cut(); } };
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+film.time(22.4); film.time(0); cut();
+tl.fromTo(clock, { t: 0 }, { t: 22.5, duration: 22.5, ease: "none" }, 0);
+window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

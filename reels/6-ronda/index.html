@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:"Elephant";src:url("assets/fonts/Elephant.ttf")}
+@font-face{font-family:"Inter";font-weight:700;src:url("assets/fonts/Inter-Bold.ttf")}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#B5452F}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#B5452F;font-family:"Elephant",serif;color:#1d1614}
+.full{position:absolute;inset:0;overflow:hidden}
+#cam{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+#cam>*,#cam .card>*,#cam .hand>*{position:absolute}
+#table{left:-500px;top:-200px;width:1800px;height:2400px}
+.card,.hand,.prop{position:absolute;left:0;top:0;width:0;height:0}
+.prop>*{position:absolute}
+.sh{display:block;background:#6f2417}
+.psh{display:block;border-radius:50%;background:#6f2417}
+.say{position:absolute;white-space:nowrap;color:#FBF3DF;-webkit-text-stroke:20px #1d1614;paint-order:stroke fill;text-shadow:7px 9px 0 #1d1614;line-height:1.12}
+.y{color:#F2B632}
+#phone .ph{left:-352px;top:-722px;width:704px;height:1444px;border-radius:78px;background:#1d1614;border:6px solid #1d1614;outline:5px solid #6d6a66;outline-offset:-14px}
+#phone .psd{left:-352px;top:-722px;width:704px;height:1444px;border-radius:78px;background:#6f2417}
+#phone .scr{left:-320px;top:-692px;width:640px;height:1385px;border-radius:50px;overflow:hidden}
+#phone .scr img{display:block;width:640px;height:1385px}
+#scroll{position:absolute;left:0;top:0;width:640px;height:1920px}#scroll .j2{position:absolute;left:0;top:536.6px}.j1{position:absolute;left:0;top:0;width:640px;height:1200px;overflow:hidden}
+#rowp{position:absolute;left:26px;top:1216px;width:588px;height:181px;border-radius:0 0 22px 22px;background:#1d1614}
+#bar{position:absolute;left:0;top:1262px;width:640px;height:123px;overflow:hidden}#bar img{margin-top:-1262px}
+#press{position:absolute;left:202px;top:1283px;width:412px;height:82px;border-radius:24px;background:#00305e}
+.close .ctable{position:absolute;left:-900px;top:-300px;width:2700px;height:3600px}
+.ccv{position:absolute;width:2293px;height:3508px}
+.ul{position:absolute;display:block;height:24px;background:#F2B632;mix-blend-mode:multiply;border-radius:5px 9px 4px 11px;transform-origin:0 50%}
+.coffer{position:absolute;left:-90px;top:-1168px;width:1180px;height:1805px}
+.coffer>*{position:absolute}
+.coffer>img:not(.ic){width:1180px;height:1805px;left:0;top:0}
+.csh{left:14px;top:18px;width:1180px;height:1805px;border-radius:57px;background:#1d1614;opacity:.5}
+.fly{position:absolute;left:0;top:0;width:0;height:0}
+.fly img{position:absolute;left:-200px;top:-200px;width:400px;height:400px}
+.cl-hand{position:absolute;left:830px;top:1440px;transform:rotate(-12deg)}.cl-hand img{position:absolute}.cl-hand .hsh{margin:22px 0 0 20px}
+.rip{display:block;left:-98px;top:-98px;width:196px;height:196px;border-radius:50%;border:7px solid #F6DF9E}
+.ml{position:absolute;top:566px}
+.seed{position:absolute;left:-26px;top:-35px;width:52px}
+#back{position:absolute;left:540px;top:960px;width:0;height:0}
+#back .bimg{position:absolute;left:-600px;top:-1020px;width:1200px;height:2040px}
+#label{position:absolute;left:-540px;top:-960px;width:1080px;height:1920px}
+#logo{position:absolute;left:180px;top:372px;width:720px;height:143.5px;overflow:visible}
+#tag{position:absolute;left:0;width:1080px;top:600px;text-align:center;font-size:118px;line-height:1.12}
+#btn{position:absolute;left:210px;top:930px;width:660px;height:158px;border-radius:26px;background:#D4322C;border:9px solid #1d1614;box-shadow:9px 11px 0 #1d1614;color:#FBF3DF;font-size:72px;line-height:134px;text-align:center}
+#lien{position:absolute;left:0;width:1080px;top:1168px;text-align:center;font-family:"Inter";font-weight:700;font-size:58px}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="26.400000000000002" data-width="1080" data-height="1920">
+<div class="clip full" id="world" data-start="0" data-duration="26.400000000000002" data-track-index="1"><div id="cam" data-layout-allow-overflow>
+ <img id="table" src="assets/art/table.jpg" alt="">
+ <div class="say" id="t1" style="left:70px;top:158px;font-size:134px;line-height:1.02;word-spacing:.12em">Nefs lwerqa<br>lkolchi?</div>
+ <div class="prop" id="saucer"><i class="psh" style="left:-196px;top:-188px;width:420px;height:420px"></i><img src="assets/art/saucer.png" style="left:-240px;top:-240px;width:480px" alt=""></div>
+ <div class="card" id="o5"><i class="sh" style="width:400px;height:612px;left:-200px;top:-306px;border-radius:19.2px"></i><img src="assets/art/offer-5.png" style="width:400px;height:612px;left:-200px;top:-306px" alt=""></div><div class="card" id="o7"><i class="sh" style="width:400px;height:612px;left:-200px;top:-306px;border-radius:19.2px"></i><img src="assets/art/offer-7.png" style="width:400px;height:612px;left:-200px;top:-306px" alt=""></div><div class="card" id="o3"><i class="sh" style="width:400px;height:612px;left:-200px;top:-306px;border-radius:19.2px"></i><img src="assets/art/offer-3.png" style="width:400px;height:612px;left:-200px;top:-306px" alt=""></div>
+ <div class="card" id="same"><i class="sh" style="width:500px;height:765px;left:-250px;top:-382.5px;border-radius:24px"></i><img src="assets/art/cv-0.png" style="width:500px;height:765px;left:-250px;top:-382.5px" alt=""><img class="bk" src="assets/art/back-small.png" style="width:500px;height:765px;left:-250px;top:-382.5px" alt=""></div>
+ <div class="card" id="c7"><i class="sh" style="width:500px;height:765px;left:-250px;top:-382.5px;border-radius:24px"></i><img src="assets/art/cv-7.png" style="width:500px;height:765px;left:-250px;top:-382.5px" alt=""></div><div class="card" id="c5"><i class="sh" style="width:500px;height:765px;left:-250px;top:-382.5px;border-radius:24px"></i><img src="assets/art/cv-5.png" style="width:500px;height:765px;left:-250px;top:-382.5px" alt=""></div><div class="card" id="c3"><i class="sh" style="width:500px;height:765px;left:-250px;top:-382.5px;border-radius:24px"></i><img src="assets/art/cv-3.png" style="width:500px;height:765px;left:-250px;top:-382.5px" alt=""></div>
+ <div class="prop" id="phone"><i class="psd"></i><i class="ph"></i><div class="scr"><div id="scroll"><img class="j2" src="assets/app/hicham-job-2.png" alt=""><div class="j1"><img src="assets/app/hicham-job.png" alt=""></div><i id="rowp"></i></div><div id="bar"><img src="assets/app/hicham-job.png" alt=""></div><i id="press"></i></div></div>
+ <div class="prop" id="pile"><img src="assets/art/back-small.png" style="width:300px;left:-150px;top:-230px" alt=""><img src="assets/art/back-small.png" style="width:300px;left:-153px;top:-236px" alt=""><img src="assets/art/back-small.png" style="width:300px;left:-156px;top:-242px" alt=""><img src="assets/art/back-small.png" style="width:300px;left:-159px;top:-248px" alt=""><img src="assets/art/back-small.png" style="width:300px;left:-162px;top:-254px" alt=""></div>
+ <div class="prop" id="g1"><i class="psh" id="g1s" style="left:-126px;top:-122px;width:290px;height:290px"></i><div class="prop" id="g1b"><img src="assets/art/glass.png" style="left:-170px;top:-170px;width:340px" alt=""><i class="rip" id="g1r0"></i><i class="rip" id="g1r1"></i></div></div>
+ <div class="prop" id="g2"><i class="psh" id="g2s" style="left:-126px;top:-122px;width:290px;height:290px"></i><div class="prop" id="g2b"><img src="assets/art/glass.png" style="left:-170px;top:-170px;width:340px" alt=""><i class="rip" id="g2r0"></i><i class="rip" id="g2r1"></i></div></div>
+ <div id="seeds"><div class="prop" id="sd0"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd1"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd2"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd3"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd4"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd5"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd6"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd7"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd8"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd9"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd10"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd11"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd12"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd13"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd14"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd15"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd16"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd17"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd18"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd19"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd20"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd21"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd22"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd23"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd24"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd25"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd26"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd27"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd28"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd29"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd30"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd31"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd32"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd33"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd34"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd35"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd36"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd37"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd38"><img class="seed" src="assets/art/seed.png" alt=""></div><div class="prop" id="sd39"><img class="seed" src="assets/art/seed.png" alt=""></div></div>
+ <div class="hand" id="you"><img class="hsh" src="assets/art/you-flat-sh.png" style="left:-340.20000000000005px;top:-18.900000000000002px;width:756px;height:2241px" alt=""><img src="assets/art/you-flat.png" style="left:-340.20000000000005px;top:-18.900000000000002px;width:756px;height:2241px" alt=""><img class="up" id="up-p" src="assets/art/you-up-p.png" style="left:-340.20000000000005px;top:-18.900000000000002px;width:756px;height:2241px" alt=""><img class="up" id="up-r" src="assets/art/you-up-r.png" style="left:-340.20000000000005px;top:-18.900000000000002px;width:756px;height:2241px" alt=""><img class="up" id="up-m" src="assets/art/you-up-m.png" style="left:-340.20000000000005px;top:-18.900000000000002px;width:756px;height:2241px" alt=""><img class="up" id="up-i" src="assets/art/you-up-i.png" style="left:-340.20000000000005px;top:-18.900000000000002px;width:756px;height:2241px" alt=""></div><div class="hand" id="youp"><img class="hsh" src="assets/art/you-point-sh.png" style="left:-294px;top:-42px;width:840px;height:2490px" alt=""><img src="assets/art/you-point.png" style="left:-294px;top:-42px;width:840px;height:2490px" alt=""></div>
+ <div class="hand" id="himf"><img class="hsh" src="assets/art/him-flat-sh.png" style="left:-315px;top:-17.5px;width:700px;height:2075px" alt=""><img src="assets/art/him-flat.png" style="left:-315px;top:-17.5px;width:700px;height:2075px" alt=""></div><div class="hand" id="himp"><img class="hsh" src="assets/art/him-point-sh.png" style="left:-245px;top:-35px;width:700px;height:2075px" alt=""><img src="assets/art/him-point.png" style="left:-245px;top:-35px;width:700px;height:2075px" alt=""></div><div class="hand" id="himc"><img class="hsh" src="assets/art/him-curl-sh.png" style="left:-245px;top:-192.5px;width:700px;height:2075px" alt=""><img src="assets/art/him-curl.png" style="left:-245px;top:-192.5px;width:700px;height:2075px" alt=""></div>
+</div></div>
+<div class="clip full" id="k7" data-start="14.70" data-duration="2.2" data-track-index="2" data-layout-allow-overflow><div class="full close" id="x7"><img class="ctable" src="assets/art/table.jpg" alt="">
+ <img class="ccv" src="assets/art/cv-7.png" style="left:-55px;top:-568px" alt=""><i class="ul" id="x7-ul" style="left:186px;top:938px;width:752px"></i>
+ <div class="coffer" id="x7-of"><i class="csh"></i><img src="assets/art/offer-7-bare.png" alt=""><img class="ic" id="x7-i0" src="assets/art/icon-key.png" style="left:62.25419664268581px;top:243.35731414868104px;width:475.3956834532375px" alt=""><img class="ic" id="x7-i1" src="assets/art/icon-key.png" style="left:642.3501199040768px;top:243.35731414868104px;width:475.3956834532375px" alt=""><img class="ic" id="x7-i2" src="assets/art/icon-key.png" style="left:352.3021582733813px;top:469.7362110311751px;width:475.3956834532375px" alt=""><img class="ic" id="x7-i3" src="assets/art/icon-key.png" style="left:62.25419664268581px;top:724.4124700239809px;width:475.3956834532375px" alt=""><img class="ic" id="x7-i4" src="assets/art/icon-key.png" style="left:642.3501199040768px;top:724.4124700239809px;width:475.3956834532375px" alt=""><img class="ic" id="x7-i5" src="assets/art/icon-key.png" style="left:62.25419664268581px;top:1198.3932853717026px;width:475.3956834532375px" alt=""><img class="ic" id="x7-i6" src="assets/art/icon-key.png" style="left:642.3501199040768px;top:1198.3932853717026px;width:475.3956834532375px" alt=""></div>
+ <div class="fly" id="x7-fly"><img src="assets/art/icon-key.png" alt=""></div><div class="cl-hand"><div class="hand" id="x7-h"><img class="hsh" src="assets/art/you-flat-sh.png" style="left:-579.5999999999999px;top:-32.199999999999996px;width:1288px;height:3817.9999999999995px" alt=""><img src="assets/art/you-flat.png" style="left:-579.5999999999999px;top:-32.199999999999996px;width:1288px;height:3817.9999999999995px" alt=""></div></div></div></div>
+<div class="clip full" id="k5" data-start="17.80" data-duration="1.45" data-track-index="2" data-layout-allow-overflow><div class="full close" id="x5"><img class="ctable" src="assets/art/table.jpg" alt="">
+ <img class="ccv" src="assets/art/cv-5.png" style="left:-742px;top:-403px" alt=""><i class="ul" id="x5-ul" style="left:215px;top:938px;width:720px"></i>
+ <div class="coffer" id="x5-of"><i class="csh"></i><img src="assets/art/offer-5-bare.png" alt=""><img class="ic" id="x5-i0" src="assets/art/icon-box.png" style="left:12.733812949640289px;top:165.53956834532374px;width:602.7338129496403px" alt=""><img class="ic" id="x5-i1" src="assets/art/icon-box.png" style="left:547.5539568345324px;top:165.53956834532374px;width:602.7338129496403px" alt=""><img class="ic" id="x5-i2" src="assets/art/icon-box.png" style="left:280.14388489208636px;top:604.1486810551559px;width:602.7338129496403px" alt=""><img class="ic" id="x5-i3" src="assets/art/icon-box.png" style="left:12.733812949640289px;top:1042.757793764988px;width:602.7338129496403px" alt=""><img class="ic" id="x5-i4" src="assets/art/icon-box.png" style="left:547.5539568345324px;top:1042.757793764988px;width:602.7338129496403px" alt=""></div>
+ <div class="fly" id="x5-fly"><img src="assets/art/icon-box.png" alt=""></div><div class="cl-hand"><div class="hand" id="x5-h"><img class="hsh" src="assets/art/you-flat-sh.png" style="left:-579.5999999999999px;top:-32.199999999999996px;width:1288px;height:3817.9999999999995px" alt=""><img src="assets/art/you-flat.png" style="left:-579.5999999999999px;top:-32.199999999999996px;width:1288px;height:3817.9999999999995px" alt=""></div></div></div></div>
+<div class="clip" id="w1" data-start="3.42" data-duration="0.93" data-track-index="20"><div class="say" id="w1-t" style="left:110px;top:1130px;font-size:255px;color:#F2B632">Walo.</div></div>
+<div class="clip" id="w2" data-start="5.20" data-duration="0.95" data-track-index="20"><div class="say" id="w2-t" style="left:180px;top:1130px;font-size:255px;color:#F2B632">Walo.</div></div>
+<div class="clip" id="w3" data-start="7.15" data-duration="0.95" data-track-index="20"><div class="say" id="w3-t" style="left:160px;top:1140px;font-size:218px;color:#F2B632">Walo…</div></div>
+<div class="clip" id="t3" data-start="8.37" data-duration="1.23" data-track-index="20"><div class="say" id="t3-t" style="left:84px;top:190px;font-size:140px;word-spacing:.12em">7ett l’offre.</div></div>
+<div class="clip full" id="missa" data-start="20.42" data-duration="1.95" data-track-index="3"><img class="ml" id="ml0" src="assets/art/m-M.png" style="left:62px;height:750px" alt=""><img class="ml" id="ml1" src="assets/art/m-I.png" style="left:274px;height:750px" alt=""><img class="ml" id="ml2" src="assets/art/m-S.png" style="left:382px;height:750px" alt=""><img class="ml" id="ml3" src="assets/art/m-S.png" style="left:532px;height:750px" alt=""><img class="ml" id="ml4" src="assets/art/m-A.png" style="left:670px;height:750px" alt=""><img class="ml" id="ml5" src="assets/art/m-X.png" style="left:856px;height:750px" alt=""></div>
+<div class="clip full" id="end" data-start="22.30" data-duration="4.10" data-track-index="4" data-layout-allow-overflow><div id="back"><img class="bimg" src="assets/art/back-full.png" alt=""><div id="label">
+ <svg id="logo" viewBox="0 -1.34 516.26 102.89" role="img" aria-label="Zeta CV"><g fill="#1d1614"><path id="b0" d="M7 0h74a7 7 0 0 1 0 14h-74a7 7 0 0 1 0-14z"/><path id="b1" d="M54 21.5h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14z"/><path id="b2" d="M32.5 43h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14z"/><path id="b3" d="M11 64.5h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14z"/><path id="b4" d="M7 86h74a7 7 0 0 1 0 14h-74a7 7 0 0 1 0-14z"/><path id="lrest" d="M133.44 101.54Q122.1 101.54 113.95 96.78Q105.79 92.01 101.4 83.36Q97 74.7 97 62.95Q97 51.34 101.33 42.62Q105.66 33.89 113.61 28.96Q121.56 24.03 132.3 24.03Q139.15 24.03 145.36 26.24Q151.56 28.46 156.36 33.09Q161.16 37.72 163.88 44.87Q166.6 52.01 166.6 61.88V67.38H105.26V55.5H157.94L149.75 58.99Q149.75 52.68 147.81 47.89Q145.86 43.09 142 40.4Q138.14 37.72 132.37 37.72Q126.6 37.72 122.57 40.44Q118.54 43.15 116.43 47.68Q114.32 52.21 114.32 57.79V65.97Q114.32 73.09 116.73 77.99Q119.15 82.89 123.51 85.37Q127.87 87.85 133.64 87.85Q137.47 87.85 140.59 86.74Q143.71 85.64 145.99 83.46Q148.28 81.28 149.42 78.12L165.46 81.41Q163.64 87.45 159.28 91.98Q154.92 96.51 148.38 99.03Q141.83 101.54 133.44 101.54ZM212.91 24.97V38.66H170.29V24.97ZM180.96 7.11H198.41V78.86Q198.41 82.95 200.15 84.87Q201.9 86.78 205.86 86.78Q207.07 86.78 209.05 86.48Q211.03 86.17 212.23 85.91L214.99 99.4Q212.1 100.27 209.08 100.64Q206.06 101.01 203.31 101.01Q192.5 101.01 186.73 95.64Q180.96 90.27 180.96 80.34ZM244.99 101.54Q237.87 101.54 232.17 98.96Q226.46 96.38 223.17 91.34Q219.89 86.31 219.89 78.93Q219.89 72.55 222.27 68.39Q224.65 64.23 228.71 61.74Q232.77 59.26 237.87 57.99Q242.97 56.71 248.48 56.17Q254.99 55.44 259.08 54.9Q263.17 54.36 265.09 53.15Q267 51.95 267 49.4V49.06Q267 45.37 265.52 42.79Q264.05 40.2 261.13 38.83Q258.21 37.45 253.91 37.45Q249.55 37.45 246.36 38.79Q243.17 40.13 241.16 42.28Q239.15 44.43 238.21 46.91L222.03 43.62Q224.25 36.98 228.88 32.65Q233.51 28.32 239.92 26.17Q246.33 24.03 253.85 24.03Q259.15 24.03 264.55 25.27Q269.95 26.51 274.45 29.46Q278.95 32.42 281.7 37.38Q284.45 42.35 284.45 49.87V100H267.74V89.66H267.07Q265.39 92.82 262.47 95.54Q259.55 98.26 255.22 99.9Q250.89 101.54 244.99 101.54ZM249.48 88.59Q254.92 88.59 258.85 86.44Q262.77 84.3 264.95 80.77Q267.13 77.25 267.13 73.09V64.23Q266.26 64.9 264.21 65.5Q262.17 66.11 259.65 66.58Q257.13 67.05 254.68 67.38Q252.23 67.72 250.56 67.92Q246.66 68.46 243.51 69.66Q240.36 70.87 238.58 73.05Q236.8 75.23 236.8 78.72Q236.8 81.95 238.44 84.13Q240.09 86.31 242.94 87.45Q245.79 88.59 249.48 88.59ZM374.32 101.34Q361.16 101.34 350.83 95.23Q340.49 89.13 334.52 77.65Q328.54 66.17 328.54 50.07Q328.54 33.89 334.55 22.38Q340.56 10.87 350.93 4.77Q361.3 -1.34 374.32 -1.34Q382.5 -1.34 389.65 0.97Q396.8 3.29 402.4 7.75Q408.01 12.21 411.63 18.66Q415.26 25.1 416.46 33.29H398.41Q397.54 28.79 395.42 25.37Q393.31 21.95 390.15 19.56Q387 17.18 383.04 15.94Q379.08 14.7 374.58 14.7Q366.4 14.7 360.05 18.83Q353.71 22.95 350.12 30.84Q346.53 38.72 346.53 50.07Q346.53 61.54 350.15 69.4Q353.78 77.25 360.12 81.28Q366.46 85.3 374.52 85.3Q379.01 85.3 382.97 84.06Q386.93 82.82 390.12 80.44Q393.31 78.05 395.46 74.6Q397.6 71.14 398.41 66.71H416.53Q415.52 73.89 412.13 80.17Q408.74 86.44 403.24 91.21Q397.74 95.97 390.46 98.66Q383.17 101.34 374.32 101.34ZM458.54 100 422.91 0H442.57L460.29 51.95Q462.77 59.73 465.66 69.9Q468.54 80.07 471.9 92.89H468.14Q471.5 79.87 474.28 69.8Q477.07 59.73 479.48 51.95L496.66 0H516.26L481.23 100Z"/></g></svg>
+ <div id="tag">Kol offre<br>w werqtha.</div><div id="btn">Créer mon CV</div><div id="lien">Lien en bio</div></div></div></div>
+<audio id="bgm" src="assets/bgm/gnawa-cafe.wav" data-start="0.000" data-duration="26.400000000000002" data-volume="0.55" data-track-index="10" data-fade-out="0.6"></audio>
+<audio id="s0" src="assets/sfx/card-slap-hard.wav" data-start="0.030" data-duration="0.160" data-volume="0.7" data-track-index="11" data-playback-rate="1"></audio><audio id="s1" src="assets/sfx/card-slap-hard.wav" data-start="2.930" data-duration="0.151" data-volume="0.55" data-track-index="11" data-playback-rate="1.06"></audio><audio id="p1" src="assets/sfx/card-place.wav" data-start="3.400" data-duration="0.100" data-volume="0.6" data-track-index="12" data-playback-rate="1.2"></audio><audio id="s2" src="assets/sfx/card-place.wav" data-start="4.610" data-duration="0.130" data-volume="0.55" data-track-index="12" data-playback-rate="0.92"></audio><audio id="p2" src="assets/sfx/card-place.wav" data-start="4.850" data-duration="0.141" data-volume="0.5" data-track-index="12" data-playback-rate="0.85"></audio><audio id="s3" src="assets/sfx/card-place.wav" data-start="6.350" data-duration="0.109" data-volume="0.55" data-track-index="12" data-playback-rate="1.1"></audio><audio id="p3" src="assets/sfx/card-place.wav" data-start="6.770" data-duration="0.133" data-volume="0.6" data-track-index="12" data-playback-rate="0.9"></audio><audio id="p3b" src="assets/sfx/card-slap-hard.wav" data-start="7.470" data-duration="0.200" data-volume="0.4" data-track-index="11" data-playback-rate="0.8"></audio>
+<audio id="ph" src="assets/sfx/card-place.wav" data-start="8.270" data-duration="0.171" data-volume="0.75" data-track-index="12" data-playback-rate="0.7"></audio><audio id="clk" src="assets/sfx/click-soft.mp3" data-start="12.010" data-duration="0.36" data-volume="0.5" data-track-index="13" ></audio><audio id="clk0" src="assets/sfx/click-soft.mp3" data-start="11.320" data-duration="0.36" data-volume="0.4" data-track-index="14" data-playback-rate="1.15"></audio>
+<audio id="deal" src="assets/sfx/card-shuffle.mp3" data-start="12.350" data-duration="0.8" data-volume="0.5" data-track-index="13" data-media-start="0.3" data-fade-out="0.15"></audio><audio id="d1" src="assets/sfx/card-place.wav" data-start="12.520" data-duration="0.120" data-volume="0.6" data-track-index="12" data-playback-rate="1"></audio><audio id="d2" src="assets/sfx/card-place.wav" data-start="12.770" data-duration="0.107" data-volume="0.6" data-track-index="12" data-playback-rate="1.12"></audio><audio id="d3" src="assets/sfx/card-place.wav" data-start="13.020" data-duration="0.128" data-volume="0.65" data-track-index="12" data-playback-rate="0.94"></audio>
+<audio id="a7" src="assets/sfx/card-slap-hard.wav" data-start="14.020" data-duration="0.160" data-volume="0.7" data-track-index="11" data-playback-rate="1"></audio><audio id="k7a" src="assets/sfx/card-place.wav" data-start="15.380" data-duration="0.092" data-volume="0.6" data-track-index="12" data-playback-rate="1.3"></audio><audio id="sq7" src="assets/sfx/card-place.wav" data-start="17.120" data-duration="0.120" data-volume="0.55" data-track-index="12" data-playback-rate="1"></audio>
+<audio id="a5" src="assets/sfx/card-slap-hard.wav" data-start="17.620" data-duration="0.148" data-volume="0.7" data-track-index="11" data-playback-rate="1.08"></audio><audio id="k5a" src="assets/sfx/card-place.wav" data-start="18.220" data-duration="0.160" data-volume="0.65" data-track-index="12" data-playback-rate="0.75"></audio><audio id="sq5" src="assets/sfx/card-place.wav" data-start="19.420" data-duration="0.109" data-volume="0.55" data-track-index="12" data-playback-rate="1.1"></audio>
+<audio id="a3" src="assets/sfx/card-slap-hard.wav" data-start="19.920" data-duration="0.170" data-volume="0.75" data-track-index="11" data-playback-rate="0.94"></audio><audio id="mi" src="assets/sfx/card-slap-hard.wav" data-start="20.480" data-duration="0.200" data-volume="0.9" data-track-index="11" data-playback-rate="0.8"></audio><audio id="cl1" src="assets/sfx/fork-clink.mp3" data-start="20.520" data-duration="0.9" data-volume="0.55" data-track-index="13" ></audio><audio id="cl2" src="assets/sfx/fork-clink.mp3" data-start="20.820" data-duration="0.8" data-volume="0.35" data-track-index="14" data-playback-rate="1.15"></audio>
+<audio id="fl" src="assets/sfx/card-slap-hard.wav" data-start="22.600" data-duration="0.178" data-volume="0.6" data-track-index="11" data-playback-rate="0.9"></audio><audio id="br0" src="assets/sfx/card-place.wav" data-start="22.820" data-duration="0.120" data-volume="0.45" data-track-index="13" data-playback-rate="1"></audio><audio id="br1" src="assets/sfx/card-place.wav" data-start="22.920" data-duration="0.107" data-volume="0.45" data-track-index="12" data-playback-rate="1.12"></audio><audio id="br2" src="assets/sfx/card-place.wav" data-start="23.020" data-duration="0.126" data-volume="0.45" data-track-index="13" data-playback-rate="0.95"></audio><audio id="br3" src="assets/sfx/card-place.wav" data-start="23.120" data-duration="0.100" data-volume="0.45" data-track-index="12" data-playback-rate="1.2"></audio><audio id="br4" src="assets/sfx/card-place.wav" data-start="23.220" data-duration="0.136" data-volume="0.45" data-track-index="13" data-playback-rate="0.88"></audio><audio id="bt" src="assets/sfx/card-place.wav" data-start="23.820" data-duration="0.150" data-volume="0.55" data-track-index="12" data-playback-rate="0.8"></audio>
+</div>
+<script>
+const M = (t) => t + (t >= 4.1 ? .25 : 0) + (t >= 5.6 ? .3 : 0) + (t >= 7.45 ? .1 : 0) + (t >= 10.9 ? .75 : 0);
+const tl = gsap.timeline({ paused: true });
+let RAW = false; const at0 = (t) => (RAW ? t : M(t));
+{ const to = tl.to.bind(tl), set = tl.set.bind(tl), ft = tl.fromTo.bind(tl);
+  tl.to = (q, v, t) => to(q, v, at0(t)); tl.set = (q, v, t) => set(q, v, at0(t)); tl.fromTo = (q, a, b, t) => ft(q, a, b, at0(t)); }
+const S = (q, v, t = 0) => tl.set(q, v, t);
+const T = (q, v, t, d, e = "power2.out") => tl.to(q, { ...v, duration: d, ease: e }, t);
+// camera: world point (cx,cy) goes to the middle of the frame at scale s
+const cv = (cx, cy, s) => ({ x: 540 - cx * s, y: 960 - cy * s, scale: s });
+const cut = (t, cx, cy, s) => S("#cam", cv(cx, cy, s), t);
+const pan = (t, d, cx, cy, s, e = "power3.inOut") => T("#cam", cv(cx, cy, s), t, d, e);
+const OFF = -4000; // parked far off the table
+// shadows fall to the lower right; h is how high the thing is held
+const shC = (id, h, t, d) => d ? T(id + " .sh", { x: 8 + h * 26, y: 10 + h * 34 }, t, d, "none") : S(id + " .sh", { x: 8 + h * 26, y: 10 + h * 34 }, t);
+const shH = (id, h, t, d) => { const k = id.startsWith("#him") ? -1 : 1, v = { x: k * (14 + h * 40), y: k * (16 + h * 52) }; d ? T(id + " .hsh", v, t, d, "none") : S(id + " .hsh", v, t); };
+const stamp = (id, t) => tl.fromTo(id, { scale: 1.3, rotation: -4 }, { scale: 1, rotation: -3, duration: .1, ease: "power3.in" }, t);
+
+// ---- the table as it stands at frame 0
+gsap.set(".card,.hand,.prop", { x: 0, y: 0 });
+cut(0, 540, 960, 1);
+S("#o7", { x: 262, y: 770, rotation: -5 }); S("#o5", { x: 700, y: 752, rotation: 4 }); S("#o3", { x: 246, y: 1296, rotation: 3 });
+S("#same", { x: 700, y: 1330, rotation: -4, scale: 1 }); S("#same .bk", { opacity: 0 });
+S("#c7,#c5,#c3,#phone,#youp,#himp,#himc,#pile", { x: OFF, y: 0 });
+S("#saucer", { x: 1130, y: 985 }); S("#g1", { x: 1010, y: 400, rotation: 20 }); S("#g2", { x: 96, y: 1772, rotation: -70 });
+S("#you", { x: 730, y: 1405, rotation: -9, scale: 1 }); S("#himf", { x: 372, y: 96, rotation: 184 });
+["#o7", "#o5", "#o3", "#same", "#c7", "#c5", "#c3"].forEach((c) => shC(c, 0, 0)); ["#you", "#youp", "#himf", "#himp", "#himc"].forEach((h) => shH(h, 0, 0));
+S("#t1", { rotation: -2, transformOrigin: "0 100%" }); S("#press", { opacity: 0 });
+for (let i = 0; i < 40; i++) S("#sd" + i, { x: OFF, y: 0 });
+
+// ---- 1. the slap has just landed: everything on the table jumps
+S(".up,.rip", { opacity: 0 }); S("#scroll", { y: 0 }); S("#rowp", { opacity: 0 });
+[["#o7", 262, 770, -5, -7.5, .03], ["#o5", 700, 752, 4, 8.5, .05], ["#o3", 246, 1296, 3, -2, .02]].forEach(([o, x, y, r0, r1, t]) => {
+  T(o, { y: y - 24, rotation: r1, scale: 1.06 }, t, .13, "power2.out"); shC(o, 1.3, t, .13); T(o, { y, rotation: r0, scale: 1 }, t + .13, .12, "power2.in"); shC(o, 0, t + .13, .12);
+  T(o, { y: y - 10, rotation: r0 - 1 }, t + .25, .06); T(o, { y, rotation: r0 }, t + .31, .06, "power2.in"); });
+T("#you", { y: 1392, scale: 1.02 }, .02, .08); T("#you", { y: 1405, scale: 1 }, .1, .08);
+T("#saucer", { x: 1122, rotation: 9 }, .03, .3);
+const ripple = (g, t) => { T(g + "b", { rotation: 7, scale: 1.05 }, t, .08); T(g + "b", { rotation: -4, scale: 1 }, t + .08, .1); T(g + "b", { rotation: 0 }, t + .18, .12);
+  [0, 1].forEach((k) => { S(g + "r" + k, { opacity: 1 }, t + k * .22); tl.fromTo(g + "r" + k, { scale: .12 }, { scale: 1, duration: .5, ease: "power1.out" }, t + k * .22); S(g + "r" + k, { opacity: 0 }, t + k * .22 + .5); }); };
+ripple("#g1", .03); ripple("#g2", .06);
+// your fingers lift and drum, little finger to first
+const drum = (t) => { S("#you>img:nth-child(2)", { opacity: 0 }, t); ["p", "r", "m", "i"].forEach((u, i) => { S("#up-" + u, { opacity: 1 }, t + i * .08); S("#up-" + u, { opacity: 0 }, t + (i + 1) * .08); }); S("#you>img:nth-child(2)", { opacity: 1 }, t + .32); };
+[.6, .98, 1.5, 1.88].forEach(drum);
+// the other player takes his hand back, points at the 5, at the 7, and cannot decide
+T("#himf", { y: -220 }, .5, .22, "power2.in"); S("#himf", { x: OFF }, .75);
+S("#himp", { x: 1240, y: 560, rotation: 252 }, .5); S("#himp .hsh", { x: -44, y: 26 }, .5);
+T("#himp", { x: 640, y: 690, rotation: 250 }, .62, .34, "power3.out"); T("#himp", { x: 662, y: 684 }, 1.02, .1); T("#himp", { x: 640, y: 692 }, 1.12, .1);
+T("#himp", { x: 330, y: 716, rotation: 254 }, 1.3, .3, "power2.inOut"); T("#himp", { x: 352, y: 706 }, 1.66, .1); T("#himp", { x: 330, y: 716 }, 1.76, .1); T("#himp", { x: 470, y: 690, rotation: 247 }, 1.94, .2, "power2.inOut");
+T("#himp", { x: 1260, y: 540, rotation: 256 }, 2.2, .3, "power2.in"); S("#himp", { x: OFF }, 2.6); shH("#himp", 0, 2.6);
+T("#you,#same", { y: "+=60" }, 2.34, .32, "power2.in");
+
+// ---- 2. three tries
+// a flick, on the 7
+S("#t1", { opacity: 0 }, 2.66); cut(2.66, 330, 960, 1.5); S("#o3", { x: 246, y: 1690 }, 2.66); S("#o5", { x: 1010 }, 2.66); S("#himf", { x: OFF }, 2.66);
+S("#same", { x: 330, y: 1790, rotation: 7 }, 2.66); shC("#same", .8, 2.66); S("#you", { x: 390, y: 1950, rotation: -4 }, 2.66);
+T("#same", { x: 306, y: 1300, rotation: 2 }, 2.68, .25, "power3.in"); T("#you", { x: 372, y: 1420, rotation: -8 }, 2.68, .25, "power3.in"); shC("#same", 0, 2.68, .25);
+T("#you", { x: 640, y: 2100 }, 3.08, .3, "power2.in");
+S("#himc", { x: 560, y: 300, rotation: 196 }, 2.9); T("#himc", { x: 440, y: 888, rotation: 190 }, 2.95, .3, "power2.out");
+S("#himc", { x: OFF }, 3.37); S("#himp", { x: 440, y: 1000, rotation: 190 }, 3.37);
+T("#same", { x: 560, y: 2060, rotation: 74 }, 3.37, .34, "power1.out"); 
+T("#himp", { x: 560, y: 180, rotation: 200 }, 3.7, .3, "power2.in"); stamp("#w1-t", 3.42);
+// a slow slide, on the 5
+cut(4.1, 690, 960, 1.5); S("#o3", { x: 246, y: 1296 }, 5.6); S("#o5", { x: 700 }, 4.1); S("#o7,#o3", { x: OFF }, 4.1); S("#o7", { x: 262 }, 5.6); S("#himp", { x: OFF }, 4.1);
+S("#same", { x: 720, y: 1790, rotation: -7 }, 4.1); shC("#same", .8, 4.1); S("#you", { x: 790, y: 1950, rotation: -12 }, 4.1);
+T("#same", { x: 712, y: 1296, rotation: -2 }, 4.12, .24, "power3.in"); T("#you", { x: 780, y: 1420, rotation: -12 }, 4.12, .24, "power3.in"); shC("#same", 0, 4.12, .24);
+T("#you", { x: 1000, y: 2100 }, 4.5, .3, "power2.in");
+S("#himp", { x: 560, y: 100, rotation: 172 }, 4.3); T("#himp", { x: 690, y: 975, rotation: 176 }, 4.32, .24, "power2.out");
+T("#himp", { x: 706, y: 1490, rotation: 178 }, 4.6, .32, "sine.inOut"); T("#same", { x: 728, y: 1812, rotation: -5 }, 4.6, .32, "sine.inOut"); stamp("#w2-t", 4.95);
+T("#himp", { x: 640, y: 160 }, 4.94, .24, "power2.in");
+// turned over and shoved off the edge, on the 3
+cut(5.6, 226, 1486, 1.5); S("#himp", { x: OFF }, 5.6);
+S("#same", { x: 290, y: 2310, rotation: 8 }, 5.6); shC("#same", .8, 5.6); S("#you", { x: 390, y: 2480, rotation: -4 }, 5.6); S("#g2", { x: 760, y: 1900 }, 5.6);
+T("#same", { x: 262, y: 1826, rotation: 3 }, 5.62, .2, "power3.in"); T("#you", { x: 340, y: 1950, rotation: -8 }, 5.62, .2, "power3.in"); shC("#same", 0, 5.62, .2);
+T("#you", { x: 640, y: 2650 }, 5.9, .28, "power2.in");
+S("#himf", { x: 640, y: 700, rotation: 200 }, 5.8); T("#himf", { x: 470, y: 1640, rotation: 204 }, 5.82, .24, "power2.out");
+T("#same", { scaleX: 0, y: 1800 }, 6.08, .09, "none"); S("#same .bk", { opacity: 1 }, 6.17); T("#same", { scaleX: 1, y: 1826 }, 6.17, .09, "none"); T("#himf", { x: 330, y: 1690 }, 6.08, .18, "sine.inOut");
+T("#himf", { x: 20, y: 1700, rotation: 212 }, 6.4, .26, "power2.in"); T("#same", { x: -90, rotation: -14 }, 6.4, .26, "power2.in");
+T("#same", { x: -330, y: 1900, rotation: -62, scale: .62 }, 6.66, .28, "none"); T("#himf", { x: 640, y: 640, rotation: 200 }, 6.72, .34, "power2.in"); stamp("#w3-t", 6.62);
+
+// ---- 3. the phone goes down like a card
+cut(7.45, 540, 960, 1); S("#same,#himf", { x: OFF }, 7.45); S("#g1", { x: 1070 }, 7.45); S("#g1", { x: 1010 }, 12.3); S("#himc", { x: OFF }, 13.3); S("#himf", { x: 660, y: 150, rotation: 176 }, 19.02); T("#himf", { y: 118, rotation: 172 }, 19.1, .1);  S("#g2", { x: 60, y: 1830 }, 7.45);
+S("#o7", { x: 150, y: 716, rotation: -9 }, 7.45); S("#o5", { x: 900, y: 700, rotation: 8 }, 7.45); S("#o3", { x: 130, y: 1290, rotation: 5 }, 7.45);
+S("#phone", { x: 560, y: 1500, rotation: 5, scale: 1.1 }, 7.45); S("#phone .psd", { x: 50, y: 60 }, 7.45); S("#you", { x: 830, y: 2000, rotation: -14 }, 7.45);
+T("#phone", { x: 530, y: 1130, rotation: 0, scale: 1 }, 7.45, .16, "power2.in"); T("#phone .psd", { x: 14, y: 18 }, 7.45, .16, "none"); T("#you", { x: 850, y: 1560, rotation: -14 }, 7.45, .16, "power2.in");
+["#o7", "#o5", "#o3"].forEach((o, i) => { T(o, { rotation: "+=2" }, 7.62, .06); T(o, { rotation: "-=2" }, 7.68, .1); });
+stamp("#t3-t", 7.72); T("#you", { x: 1100, y: 2150 }, 7.95, .32, "power2.in");
+pan(8.95, .34, 530, 1180, 1.58);
+// the page scrolls until the row stands on the bar
+T("#scroll", { y: -154 }, 9.9, .42, "power2.inOut"); pan(9.9, .42, 530, 1556, 1.58);
+S("#youp", { x: 1000, y: 2300, rotation: -22 }, 10.0); shH("#youp", .8, 10.0); T("#youp", { x: 640, y: 1600, rotation: -26 }, 10.16, .34);
+T("#youp", { x: 622, y: 1566 }, 10.6, .06, "power2.in"); shH("#youp", 0, 10.6, .06); S("#rowp", { opacity: .13 }, 10.66); S("#rowp", { opacity: 0 }, 10.82); T("#youp", { x: 650, y: 1610 }, 10.78, .1); 
+RAW = true; // film seconds, for the beats that fill the added hold
+T("#youp", { x: 700, y: 1812, rotation: -20 }, 11.6, .22, "power2.inOut"); T("#youp", { x: 684, y: 1778 }, 11.94, .06, "power2.in"); S("#press", { opacity: .45 }, 12.0); S("#press", { opacity: 0 }, 12.16); T("#youp", { x: 705, y: 1812 }, 12.14, .12);
+RAW = false;
+cut(10.94, 540, 960, 1); S("#youp", { x: OFF }, 10.94); S("#o7,#o5,#o3", { x: OFF }, 10.94);
+// three CVs come out from under it, and each one kicks it up the table
+cut(10.94, 540, 960, 1); S("#youp", { x: OFF }, 10.94); S("#o7,#o5,#o3", { x: OFF }, 10.94);
+[["#c7", 296, 1516, -8, 10.98], ["#c5", 550, 1484, -1, 11.23], ["#c3", 800, 1508, 6, 11.48]].forEach(([c, x, y, r, t], i) => {
+  S(c, { x: 530, y: [1130, 900, 760][i], rotation: 0, scale: .92 }, t); S("#g2", { y: 2300 }, 10.94); T(c, { x, y, rotation: r }, t, .2, "power3.out"); shC(c, .2, t); shC(c, 0, t + .1, .1);
+  T("#phone", { y: [800, 540, 340][i], rotation: [-2, 2, -1][i] }, t, .16, "power3.out"); });
+// the phone lies under the cards from here on
+["#c7", "#c5", "#c3"].forEach((c) => T(c, { y: "-=26" }, 11.86, .14)); 
+
+// ---- 4. play them
+const home = (t) => { S("#o7", { x: 262, y: 770, rotation: -5 }, t); S("#o5", { x: 700, y: 752, rotation: 4 }, t); S("#o3", { x: 246, y: 1296, rotation: 3 }, t); };
+home(12.3); S("#o5", { x: 1010 }, 12.3); cut(12.3, 330, 960, 1.5); S("#phone,#c5,#c3", { x: OFF }, 12.3); S("#g2", { x: 760, y: 1900 }, 12.3);
+S("#c7", { x: 330, y: 1790, rotation: 7, scale: 1 }, 12.3); shC("#c7", .9, 12.3); S("#you", { x: 390, y: 1950, rotation: -4 }, 12.3);
+T("#c7", { x: 300, y: 1290, rotation: 1 }, 12.32, .29, "power3.in"); T("#you", { x: 372, y: 1450, rotation: -8 }, 12.32, .29, "power3.in"); shC("#c7", 0, 12.32, .29);
+// his finger comes, sees the 7, and goes back
+S("#himc", { x: 580, y: 100, rotation: 196 }, 12.6); T("#himc", { x: 470, y: 640, rotation: 191 }, 12.62, .26); T("#himc", { x: 580, y: 60, rotation: 200 }, 13.02, .24, "power2.in"); 
+const closeup = (id, t, n, who, land, end, slideD, flat) => {
+  for (let i = 0; i < n; i++) { const d = t + .06 + (i % 3) * .035; tl.fromTo("#" + id + "-i" + i, { y: 0, rotation: 0 }, { y: -46, rotation: i % 2 ? 7 : -7, duration: .1, ease: "power2.out" }, d); T("#" + id + "-i" + i, { y: 0, rotation: 0 }, d + .1, .1, "power2.in"); }
+  const j = t + .3; S("#" + id + "-fly", { opacity: 0 }, 0); S("#" + id + "-fly", { x: who.x, y: who.y, scale: who.s, rotation: 0, opacity: 1 }, j); S("#" + id + "-i" + who.i, { opacity: 0 }, j);
+  T("#" + id + "-fly", { x: land.x }, j, .3, "none"); T("#" + id + "-fly", { y: who.y - 90 }, j, .1, "power2.out"); T("#" + id + "-fly", { y: land.y }, j + .1, .2, "power2.in"); T("#" + id + "-fly", { rotation: flat, scale: land.s }, j, .3, "none");
+  const k = j + .34; tl.fromTo("#" + id + "-ul", { scaleX: 0 }, { scaleX: 1, duration: slideD, ease: "none" }, k); T("#" + id + "-fly", { x: end }, k, slideD, "none");
+  T("#" + id + "-fly", { rotation: flat + 8 }, k + slideD, .06); T("#" + id + "-fly", { rotation: flat }, k + slideD + .06, .1);
+};
+closeup("x7", 13.3, 7, { i: 6, x: 790, y: 268, s: 1.19 }, { x: 186, y: 945, s: .66 }, 1062, .36, 90);
+// square the pair and take it
+const sweep = (o, c, ox, oy, t, d) => { T(c, { x: ox + 20, y: oy + 64, rotation: 0, scale: .82 }, t, .13, "power3.out"); T(o, { rotation: 0 }, t, .13, "power3.out"); T("#you", { x: ox + 70, y: oy + 180, rotation: -8 }, t, .13); 
+  T([o, c], { x: "+=900", y: "+=1100", rotation: 24 }, t + .2, d, "power2.in"); T("#you", { x: "+=900", y: "+=1100", rotation: 6 }, t + .2, d, "power2.in"); };
+S("#you", { x: 420, y: 1500 }, 15.5); sweep("#o7", "#c7", 262, 770, 15.56, .3);
+// the 5
+cut(16.02, 690, 960, 1.5); S("#o7,#c7", { x: OFF }, 16.02); S("#o5", { x: 700 }, 16.02); S("#o3", { x: OFF }, 16.02); S("#o3", { x: 246 }, 18.32); S("#c5", { x: 730, y: 1790, rotation: -7, scale: 1 }, 16.02); shC("#c5", .9, 16.02); S("#you", { x: 800, y: 1950, rotation: -10 }, 16.02);
+T("#c5", { x: 712, y: 1286, rotation: -1 }, 16.02, .19, "power3.in"); T("#you", { x: 790, y: 1450, rotation: -11 }, 16.02, .19, "power3.in"); shC("#c5", 0, 16.02, .19);
+closeup("x5", 16.4, 5, { i: 4, x: 759, y: 176, s: 1.5 }, { x: 215, y: 948, s: .52 }, 1052, .24, 0);
+S("#you", { x: 800, y: 1500 }, 17.85); sweep("#o5", "#c5", 700, 752, 17.87, .24);
+// the 3
+cut(18.32, 226, 1486, 1.5); S("#o5,#c5", { x: OFF }, 18.32); S("#c3", { x: 290, y: 2310, rotation: 8, scale: 1 }, 18.32); shC("#c3", .9, 18.32); S("#you", { x: 380, y: 2480, rotation: -4 }, 18.32);
+T("#c3", { x: 270, y: 1816, rotation: 2 }, 18.33, .18, "power3.in"); T("#you", { x: 350, y: 1980, rotation: -8 }, 18.33, .18, "power3.in"); shC("#c3", 0, 18.33, .18);
+sweep("#o3", "#c3", 246, 1296, 18.62, .19);
+// ---- MISSA
+cut(19.02, 540, 960, 1); S("#o3,#c3", { x: OFF }, 19.02); S("#g2", { x: 100, y: 1480 }, 19.02); S("#g1", { x: 880, y: 390 }, 19.02); S("#saucer", { x: 220, y: 330 }, 19.02); S("#pile", { x: 830, y: 1660, rotation: -8 }, 19.02);
+S("#you", { x: 580, y: 1580, rotation: -6 }, 19.02); shH("#you", 1, 19.02); T("#you", { y: 1470 }, 19.02, .06, "power2.in"); shH("#you", 0, 19.02, .06);
+for (let i = 0; i < 6; i++) tl.fromTo("#ml" + i, { scale: 1.5, y: -60, rotation: [-7, 6, -5, 7, -6, 9][i] }, { scale: 1, y: [0, -10, 4, -8, 6, -4][i], rotation: [-3, 2, -2, 2, -2, 5][i], duration: .09, ease: "power3.in" }, 19.02 + i * .035);
+for (let i = 0; i < 6; i++) { S("#ml" + i, { opacity: 0 }, 0); S("#ml" + i, { opacity: 1 }, 19.03 + i * .035); }
+[["#g1", -1, 0], ["#g2", 1, .03]].forEach(([g, k, o]) => { const t = 19.1 + o; 
+  T(g + "b", { y: -46, x: 10 * k, scale: 1.14, rotation: 9 * k }, t, .15, "power2.out"); T(g + "b", { y: 0, x: 0, scale: 1, rotation: -4 * k }, t + .15, .13, "power2.in"); T(g + "b", { y: -14, scale: 1.04, rotation: 3 * k }, t + .28, .09); T(g + "b", { y: 0, scale: 1, rotation: 0 }, t + .37, .08, "power2.in");
+  T(g + "s", { x: 30, y: 40, scale: .94 }, t, .15, "power2.out"); T(g + "s", { x: 0, y: 0, scale: 1 }, t + .15, .13, "power2.in"); });
+T("#saucer", { rotation: 14, x: 214 }, 19.1, .3); T("#pile", { rotation: -5, y: 1652 }, 19.1, .12);
+let sd = 41; const R = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+for (let i = 0; i < 40; i++) { const a = -.5 + R() * 2.5, d = 180 + R() * 620, x = 220 + Math.cos(a) * d, y = 330 + Math.sin(a) * d * 1.25, t = 19.1 + R() * .05, z = .34 + R() * .22;
+  S("#sd" + i, { x: 220 + Math.cos(a) * 90, y: 330 + Math.sin(a) * 90, rotation: R() * 360, scale: 1 }, 19.08); T("#sd" + i, { x, y, rotation: "+=" + (R() * 700 - 350) }, t, z, "power2.out"); T("#sd" + i, { scale: 1.5 }, t, z * .4); T("#sd" + i, { scale: 1 }, t + z * .4, z * .5, "power2.in"); }
+T("#you", { y: 2100, rotation: 4 }, 19.7, .4, "power2.in");
+S("#you", { x: 1000, y: 2200, rotation: -10 }, 20.3); T("#you", { x: 850, y: 1600 }, 20.45, .25); T("#you,#pile", { y: "+=700" }, 20.72, .2, "power2.in");
+
+// ---- 5. the pile is turned over: the back fills the frame
+tl.fromTo("#back", { x: 200, y: 900, scaleX: .05, scaleY: .5, rotation: 14 }, { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, duration: .3, ease: "power2.in" }, 20.9);
+tl.fromTo("#back", { x: 0, y: 0 }, { y: 8, duration: .05, yoyo: true, repeat: 1, immediateRender: false }, 21.2);
+[[-90, -40, -30], [120, -60, 24], [-140, 10, -18], [130, 30, 28], [-60, 90, -22]].forEach(([x, y, r], i) => tl.fromTo("#b" + i, { x: x * 1.6, y: y * 2.4, rotation: r, transformOrigin: "50% 50%" }, { x: 0, y: 0, rotation: 0, duration: .1, ease: "power2.in" }, 21.32 + i * .1));
+for (let i = 0; i < 5; i++) { S("#b" + i, { opacity: 0 }, 0); S("#b" + i, { opacity: 1 }, 21.33 + i * .1); }
+tl.fromTo("#lrest", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: .22, ease: "none" }, 21.86);
+S("#tag,#btn,#lien", { opacity: 0 }, 0); S("#tag", { opacity: 1 }, 22.12);
+tl.fromTo("#btn", { y: -14, scale: 1.08 }, { y: 0, scale: 1, duration: .1, ease: "power3.in" }, 22.32); S("#btn", { opacity: 1 }, 22.32); S("#lien", { opacity: 1 }, 22.55);
+S({}, {}, 25);
+window.__timelines = window.__timelines || {}; window.__timelines["main"] = tl;
+
+</script></body></html>

@@ -17,3 +17,16 @@ segoesc.ttf
 segoescb.ttf
 Inkfree.ttf
 DUBAI-BOLD.TTF
+# Test pictures and check logs
+tmp/
+.preview/
+__pycache__/
+check*.json
+check*.err
+comicbd.ttf
+georgia*.ttf
+Elephant.ttf
+# Helpers tied to one computer
+worldlook.py
+fr.sh
+8-7ellaq/art/raw/_.html

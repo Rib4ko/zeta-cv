@@ -1,4 +1,4 @@
-# Five Zeta CV reels: rules for all of them
+# Zeta CV reels: rules for all of them
 
 Zeta CV is a web app for Moroccan job seekers: paste a job offer, your CV is adapted to it, pick a
 layout, download a PDF. You can also start from zero. The reels make someone think "ah, that's me"
@@ -15,6 +15,8 @@ Moroccan art director made them. Each reel is one world with its own medium, pal
 - Everything that must be read or recognised sits in x 64-960, y 180-1400. Below 1400 is the app's own
   caption area and the right 120 px is its button rail: only scenery goes there. Scenery still fills the
   whole frame; no empty bands.
+- Fifteen Zeta CV reels exist already (taxi, chat, hanout, couscous, photocopier, old PC, recruiter's face, lie detector, paper
+  doll, red pen, table football, diary, plain app, instruction sheet, photo booth). Yours must not look like any of them.
 - Text to read: at least 44 px. Main lines 84-170 px. A line holds 0.5 s + 0.3 s a word at least, and
   is dead still while it is read.
 - The hero object of a shot fills at least 60% of the frame width.
@@ -67,6 +69,8 @@ The words IA, AI, ATS, score, garanti, gratuit, révolutionnaire. No claim beyon
 - Every `<audio>` has a unique id, `data-start`, `data-duration`, `data-volume`, `data-track-index`.
 - Set the start state explicitly (`fromTo` or `gsap.set`): the renderer seeks to any frame in any order.
 - `../../video/index.html` is a working example of the format. Do not copy its look.
+- Every visible change is a function of timeline time. A canvas is allowed when it is redrawn from the timeline's own time in
+  `onUpdate` and once at load, so any frame can be rendered alone.
 
 ## The logo (new, the owner asked for it in every reel)
 
@@ -87,8 +91,8 @@ types, it stays plain text.
   text run as [text, x, y, w, h] on a 794 x 1123 page, for exact highlights and landings.
 - `cv/photo-*.png`: the characters, 800 x 800.
 - `app/<who>-<step>.png`: the real app in French on a phone, 1170 x 2532 (3x of 390 x 844). Steps: start,
-  details, job-empty, job, design, done. In CSS px (multiply by 3): offer box x16 y303 w358 h196; blue
-  button "Améliorer mon CV" x123 y781 w251 h51; on done, "Télécharger le PDF" x16 y781 w358 h51.
+  details, job-empty, job, design, done; your SPEC names the ones to use. In CSS px (multiply by 3): offer box x16 y303 w358 h196;
+  blue button "Améliorer mon CV" x123 y781 w251 h51; on done, "Télécharger le PDF" x16 y781 w358 h51.
 - `fonts/`: Inter, Tajawal, DUBAI-BOLD.TTF (strong Arabic poster face), aldhabi.ttf (Arabic pen
   handwriting, set it large with a thin -webkit-text-stroke), segoescb.ttf (Latin handwriting), Inkfree.ttf.
 - `bgm/`: chaabi-darbuka (125 BPM), oud-warm, pizzicato-comic (104 BPM, 18 s), northafrican-hiphop
@@ -108,3 +112,13 @@ types, it stays plain text.
   anything look machine-made? Fix the weakest shot before you finish.
 - Finish with 0 errors in `check` and a report under 200 words: what each scene shows with its times,
   what you are least happy with, and anything in the SPEC you changed and why.
+
+## Lessons from the first five (the owner liked the drawn, story-led ones)
+
+- Nothing readable may be cut by the frame edge: check dates on a CV, the first letter of an Arabic word, the ends of signs.
+- Arabic letters have long tails in `aldhabi`: leave at least 8% of free room around the words inside a sign.
+- When you zoom on a CV, show its full width or crop it on purpose at a column, never through a word.
+- `Lien en bio` and the logo stay up together for at least 2.2 s, and nothing moves over them.
+- Isolated sounds peak near full level when the music is quiet: keep taps and clicks at 0.3-0.5, music at 0.5-0.7.
+- Words that mean something else in another language get misread (YOU YOU YOU): look at each frame as a stranger.
+- Draw things large. The usual weak spot is small objects floating in empty ground.

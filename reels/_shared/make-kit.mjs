@@ -149,16 +149,16 @@ const offers = {
 const shots = [["yassine", yassine, "casablanca", null], ["imane", imane, "agadir", "#6B3FA0"], ["ayoub", ayoub, "settat", null]];
 await Promise.all(shots.map(async ([who, doc, template, accent]) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: "fr-FR" });
-  await context.addCookies([{ name: "zeta_cv_lang", value: "fr", url: `http://localhost:${port}` }]);
+  await context.addCookies([{ name: "zeta_cv_lang", value: "fr", url: `http://127.0.0.1:${port}` }]);
   const app = await context.newPage();
   const states = [["start", ""], ["details", ""], ["job-empty", ""], ["job", offers[who] ?? ""], ["design", ""], ["done", ""]];
   for (const [label, offer] of states) {
     if (label === "job" && !offer) continue;
     const step = label.split("-")[0];
     const save = { doc, cvId: "cv-reel", step, template, accent, pageMode: "single", sourceText: "", jobDescription: offer, jobLanguage: null, embellishmentLevel: 5, overrides: { fontScale: 1, density: 0.5, marginMm: 12 }, useManualLayout: false, photoSource: null, improvement: null };
-    await app.goto(`http://localhost:${port}/`, { waitUntil: "domcontentloaded" });
+    await app.goto(`http://127.0.0.1:${port}/`, { waitUntil: "domcontentloaded" });
     await app.evaluate((s) => localStorage.setItem("zeta_cv_autosave_v1", s), JSON.stringify(save));
-    await app.goto(`http://localhost:${port}/`, { waitUntil: "networkidle" });
+    await app.goto(`http://127.0.0.1:${port}/`, { waitUntil: "networkidle" });
     await app.addStyleTag({ content: "nextjs-portal{display:none!important}" });
     await app.waitForTimeout(900);
     await app.screenshot({ path: `${out}/app/${who}-${label}.png` });

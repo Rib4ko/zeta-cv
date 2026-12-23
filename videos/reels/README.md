@@ -1,4 +1,4 @@
-# Five Zeta CV reels
+# Fifteen Zeta CV reels
 
 Vertical, 1080 x 1920, ready for Instagram Reels, TikTok and YouTube Shorts. No voice-over: music, real sounds and
 on-screen text. Put the site link in your bio before posting, because every reel ends on "Lien en bio".
@@ -10,6 +10,16 @@ on-screen text. Put the site link in your bio before posting, because every reel
 | `3-hanout-3emmi.mp4` | 25 s | "I have no experience", says the one who runs his uncle's shop all summer. | People starting from zero | Darija and French |
 | `4-couscous-du-vendredi.mp4` | 27 s | Friday couscous, and the whole family asks: "W l'khdma?" | Everyone with a family | Darija, Latin letters |
 | `5-photocopie-40-fois.mp4` | 22 s | The same CV photocopied 40 times, until the machine jams. | People who send one CV everywhere | French |
+| `6-ronda.mp4` | 26 s | A game of Ronda where everyone plays the same card. | People who send one CV everywhere | Darija, Latin letters |
+| `7-3essas.mp4` | 23 s | A parking guard helps a CV park inside one page. | People whose CV is too long | Darija, Latin letters |
+| `8-7ellaq.mp4` | 22 s | The barber gives a CV a new cut. | People choosing a layout | Darija, Latin letters |
+| `9-7ajitek-ma-jitek.mp4` | 28 s | A folk tale: one key does not open every door. | Everyone, families too | Darija, Arabic script |
+| `10-boite-de-sardines.mp4` | 23 s | The recruiter opens the inbox: a tin of identical sardines. | People applying to many offers | French |
+| `11-guichet.mp4` | 22 s | A counter that always wants one more paper. | People tired of paperwork | Darija and French |
+| `12-tifo.mp4` | 22 s | A whole stand holds up the same CV, except one person. | Football fans | Darija, Latin letters |
+| `13-musee-du-cv.mp4` | 26 s | A 2009 CV hangs in a museum, until its owner comes back for it. | People with an old CV | French |
+| `14-une-ligne.mp4` | 26 s | One line draws Morocco, then a first CV. | People starting from zero | French |
+| `15-niveau-1.mp4` | 27 s | A video game: "Débutant accepté (avec 5 ans d'expérience)". | New graduates | French |
 
 ## Captions to paste
 
@@ -18,6 +28,16 @@ on-screen text. Put the site link in your bio before posting, because every reel
 3. **Hanout:** `Khdemti f l7anout dyal 3emmek? Rah hadik tajriba. Lien en bio.`
 4. **Couscous:** `Chkoun li kaysewlek 3la l khdma kol jem3a? Tagih 😅 Lien en bio.`
 5. **Photocopie:** `Une offre, un CV. Pas 40 photocopies. Lien en bio.`
+6. **Ronda:** `Nefs lwerqa l kolchi? Haka ma katrbe7ch f Ronda. Lien en bio.`
+7. **3essas:** `Zid, zid, zid... 7BESS! CV dyalk page wa7da wla jouj? Lien en bio.`
+8. **7ellaq:** `CV dyalk ymken khasso ghir chi t7sina 💈 Lien en bio.`
+9. **7ajitek ma jitek:** `حاجيتك ما جيتك... ساروت واحد ما كيحلش كاع البيبان. Lien en bio.`
+10. **Sardines:** `Dans la boîte mail du recruteur, le tien ressemble à qui ? 🐟 Lien en bio.`
+11. **Guichet:** `Chno akher werqa tlbou lik? Kteb f commentaire. Lien en bio.`
+12. **Tifo:** `Kol offre, CV dyalha. Tagi sa7bek dyal l virage. Lien en bio.`
+13. **Musée:** `Ton CV date de quelle année ? Sois honnête 😄 Lien en bio.`
+14. **Une ligne:** `Par où commencer ? Par une ligne. Lien en bio.`
+15. **Niveau 1:** `« Débutant accepté », avec 5 ans d'expérience. Tagi li 3ach had l film 🎮 Lien en bio.`
 
 The people, names, companies and phone calls in the reels are invented for the stories.
 
