@@ -60,7 +60,7 @@ export function CvApp() {
         >
           <StepScreen key={`${nav.step}.${nav.panel?.section}.${nav.panel?.index}`} />
         </div>
-        <div className={cn("order-1 lg:order-2", mode === "inline" && "sticky top-(--header) z-10")}>
+        <div className={cn("order-1 min-w-0 lg:order-2", mode === "inline" && "sticky top-(--header) z-10")}>
           <PreviewPane />
         </div>
       </main>
