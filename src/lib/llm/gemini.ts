@@ -1,83 +1,69 @@
-import type { ResumeDocument } from "../schema";
-import { normalizeLlmResume } from "./normalize";
-import { buildPrompt, type PromptArgs } from "./prompts";
+import { TEMPERATURE, type LlmReply, type LlmRequest } from "./types";
 
-export interface ProviderResult {
-  provider: "gemini" | "groq";
-  model: string;
-  ok: boolean;
-  document?: ResumeDocument;
-  missingKeywords?: string[];
-  latencyMs: number;
-  error?: string;
-  rateLimited?: boolean;
+const TIMEOUT_MS = 30_000;
+const MODEL = "gemini-3.5-flash-lite";
+/**
+ * Used when the first model is busy or has reached its daily limit. Google answers requests for
+ * gemini-2.5-flash with 3.5 Flash-Lite and counts them there, so that one would be no backup.
+ */
+const BACKUP_MODEL = "gemini-3.1-flash-lite";
+
+export async function askGemini(request: LlmRequest): Promise<LlmReply> {
+  const model = process.env.GEMINI_MODEL?.trim() || MODEL;
+  const reply = await askModel(model, request);
+  if (reply.text || model === BACKUP_MODEL) return reply;
+  console.error(`[ai] ${reply.error}`);
+  const second = await askModel(BACKUP_MODEL, request);
+  return { ...second, rateLimited: second.rateLimited || reply.rateLimited };
 }
 
-export async function callGeminiTailor(args: PromptArgs): Promise<ProviderResult> {
+async function askModel(model: string, { system, user, schema }: LlmRequest): Promise<LlmReply> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
-  const t0 = performance.now();
+  if (!apiKey) return { model, error: "GEMINI_API_KEY is not configured." };
 
-  if (!apiKey) {
-    return { provider: "gemini", model, ok: false, latencyMs: 0, error: "GEMINI_API_KEY is not configured." };
-  }
-
-  const { system, user } = buildPrompt(args);
-  const isVertexExpress = apiKey.startsWith("AQ.");
-  const endpoint = isVertexExpress
-    ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent`
-    : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-
-  const body = {
+  // Google AI Studio and Vertex AI both hand out keys that start with "AQ.", and each key only works
+  // at its own address. Older AI Studio keys start with "AIza".
+  const endpoints = [
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    ...(apiKey.startsWith("AQ.")
+      ? [`https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent`]
+      : []),
+  ];
+  const body = JSON.stringify({
     systemInstruction: { parts: [{ text: system }] },
     contents: [{ role: "user", parts: [{ text: user }] }],
     generationConfig: {
-      temperature: Math.min(0.9, 0.15 + args.level * 0.065),
+      temperature: TEMPERATURE,
       responseMimeType: "application/json",
+      responseJsonSchema: schema.schema,
     },
-  };
-
-  try {
-    const res = await fetch(endpoint, {
+  });
+  const send = (endpoint: string) =>
+    fetch(endpoint, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(45000),
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 
-    const latencyMs = Math.round(performance.now() - t0);
+  try {
+    let res = await send(endpoints[0]);
+    if ((res.status === 401 || res.status === 403) && endpoints[1]) res = await send(endpoints[1]);
     if (!res.ok) {
-      const errText = await res.text().catch(() => "");
+      const detail = await res.text().catch(() => "");
       return {
-        provider: "gemini",
         model,
-        ok: false,
-        latencyMs,
         rateLimited: res.status === 429,
-        error: `Gemini ${res.status}: ${errText.slice(0, 220) || res.statusText}`,
+        error: `${model} ${res.status}: ${detail.replace(/\s+/g, " ").slice(0, 220)}`,
       };
     }
-
     const data = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
+      candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
     };
-    const rawText = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-    if (!rawText) {
-      return { provider: "gemini", model, ok: false, latencyMs, error: "Gemini returned an empty response." };
-    }
-
-    const result = normalizeLlmResume(rawText, args.language);
-    return { provider: "gemini", model, ok: true, ...result, latencyMs };
-  } catch (err) {
-    return {
-      provider: "gemini",
-      model,
-      ok: false,
-      latencyMs: Math.round(performance.now() - t0),
-      error: err instanceof Error ? err.message : "Gemini request failed.",
-    };
+    const parts = data.candidates?.[0]?.content?.parts ?? [];
+    const text = parts.filter((p) => !p.thought).map((p) => p.text ?? "").join("");
+    return text ? { model, text } : { model, error: `${model} returned an empty answer.` };
+  } catch (e) {
+    return { model, error: `${model}: ${e instanceof Error ? e.message : "request failed"}` };
   }
 }

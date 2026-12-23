@@ -1,106 +1,53 @@
-import { LLM_RESUME_JSON_SCHEMA } from "../schema";
-import { normalizeLlmResume } from "./normalize";
-import { buildPrompt, type PromptArgs } from "./prompts";
-import type { ProviderResult } from "./gemini";
+import { TEMPERATURE, type LlmReply, type LlmRequest } from "./types";
 
-const GROQ_FALLBACK_MODELS = [
-  "llama-3.3-70b-versatile",
-  "openai/gpt-oss-120b",
-  "qwen/qwen3-32b",
-  "llama-3.1-8b-instant",
-];
+const TIMEOUT_MS = 30_000;
+/** Groq retires models often, so an unknown one just moves on to the next. */
+const MODELS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
 
-export async function callGroqTailor(args: PromptArgs): Promise<ProviderResult> {
+export async function askGroq({ system, user, schema }: LlmRequest): Promise<LlmReply> {
   const apiKey = process.env.GROQ_API_KEY?.trim();
-  const preferredModel = process.env.GROQ_MODEL?.trim() || GROQ_FALLBACK_MODELS[0];
-  const modelsToTry = Array.from(new Set([preferredModel, ...GROQ_FALLBACK_MODELS]));
-  const t0 = performance.now();
+  const models = [...new Set([process.env.GROQ_MODEL?.trim() || MODELS[0], ...MODELS])];
+  if (!apiKey) return { model: models[0], error: "GROQ_API_KEY is not configured." };
 
-  if (!apiKey) {
-    return { provider: "groq", model: preferredModel, ok: false, latencyMs: 0, error: "GROQ_API_KEY is not configured." };
-  }
-
-  const { system, user } = buildPrompt(args);
-  let lastError = "Groq request failed.";
-  let lastModel = preferredModel;
+  let error = "";
   let rateLimited = false;
-
-  for (const model of modelsToTry) {
-    lastModel = model;
-    // Try strict json_schema first; fall back to json_object if a model doesn't support strict mode
-    for (const mode of ["json_schema", "json_object"] as const) {
+  for (const model of models) {
+    // Not every model can follow a schema. The prompt describes the shape too.
+    for (const response_format of [
+      { type: "json_schema", json_schema: { ...schema, strict: true } },
+      { type: "json_object" },
+    ]) {
       try {
-        const response_format =
-          mode === "json_schema"
-            ? { type: "json_schema", json_schema: LLM_RESUME_JSON_SCHEMA }
-            : { type: "json_object" };
-
         const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${apiKey}`,
-          },
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
           body: JSON.stringify({
             model,
-            temperature: Math.min(0.9, 0.15 + args.level * 0.065),
+            temperature: TEMPERATURE,
             messages: [
               { role: "system", content: system },
               { role: "user", content: user },
             ],
             response_format,
           }),
-          signal: AbortSignal.timeout(45000),
+          signal: AbortSignal.timeout(TIMEOUT_MS),
         });
-
-        if (!res.ok) {
-          const errText = await res.text().catch(() => "");
-          rateLimited ||= res.status === 429;
-          lastError = `Groq (${model}) ${res.status}: ${errText.slice(0, 220)}`;
-          // If schema mode unsupported, retry same model with json_object
-          if (res.status === 400 && mode === "json_schema") continue;
-          // If model unavailable or rate limited, try next model in fallback list
-          if (res.status === 404 || res.status === 400 || res.status === 429) break;
-          return {
-            provider: "groq",
-            model,
-            ok: false,
-            latencyMs: Math.round(performance.now() - t0),
-            rateLimited,
-            error: lastError,
-          };
-        }
-
-        const data = (await res.json()) as {
-          choices?: { message?: { content?: string } }[];
-        };
-        const rawText = data.choices?.[0]?.message?.content ?? "";
-        if (!rawText) {
-          lastError = `Groq (${model}) returned empty content.`;
+        if (res.ok) {
+          const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+          const text = data.choices?.[0]?.message?.content;
+          if (text) return { model, text };
+          error = `${model} returned an empty answer.`;
           continue;
         }
-
-        const result = normalizeLlmResume(rawText, args.language);
-        return {
-          provider: "groq",
-          model,
-          ok: true,
-          ...result,
-          latencyMs: Math.round(performance.now() - t0),
-        };
-      } catch (err) {
-        lastError = err instanceof Error ? err.message : "Groq network/parse error.";
-        if (mode === "json_schema") continue;
+        const detail = await res.text().catch(() => "");
+        rateLimited ||= res.status === 429;
+        error = `${model} ${res.status}: ${detail.replace(/\s+/g, " ").slice(0, 220)}`;
+        if (res.status !== 400) break;
+      } catch (e) {
+        error = `${model}: ${e instanceof Error ? e.message : "request failed"}`;
+        break;
       }
     }
   }
-
-  return {
-    provider: "groq",
-    model: lastModel,
-    ok: false,
-    latencyMs: Math.round(performance.now() - t0),
-    rateLimited,
-    error: lastError,
-  };
+  return { model: models.at(-1)!, error, rateLimited };
 }

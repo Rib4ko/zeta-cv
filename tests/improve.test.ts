@@ -1,10 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { toChangeLevel } from "@/lib/change-level";
-import { confirmMissingWords, flagFilledBlanks, openChecks, runClaimCheck } from "@/lib/claim-check";
-import { blankResume } from "@/lib/edit-resume";
-import { lostEntries, mergeImproved, resumeToText } from "@/lib/resume-text";
+import { levelsFor, levelToUse, recommendedLevel } from "@/lib/change-level";
+import {
+  confirmMissingWords,
+  foreignWords,
+  openChecks,
+  overstatedTasks,
+  problemsWith,
+  styleProblems,
+  type ClaimContext,
+} from "@/lib/claim-check";
+import { blankResume, schoolLine } from "@/lib/edit-resume";
+import { improveCv, type ImproveArgs } from "@/lib/llm/improve";
+import type { Asker, LlmRequest } from "@/lib/llm/types";
+import { resumeToText } from "@/lib/resume-text";
 import { SAMPLE_RESUMES, type ResumeDocument } from "@/lib/schema";
 import { deleteCv, loadCvs, saveCv, type SavedCv } from "@/lib/storage";
+import { ownText } from "@/lib/versions";
 
 /** Every piece of text on a CV, without ids and app-only fields. */
 function allText(doc: ResumeDocument): string[] {
@@ -33,91 +44,266 @@ describe("resumeToText", () => {
   });
 });
 
-describe("mergeImproved", () => {
-  const before: ResumeDocument = {
-    ...SAMPLE_RESUMES.fr,
-    basics: { ...SAMPLE_RESUMES.fr.basics, photoDataUrl: "data:photo" },
-    sectionOrder: ["education", "experience"],
+describe("the options", () => {
+  it("offers and recommends adapting only when there is a job post", () => {
+    expect(levelsFor("  ")).toEqual([0, 2]);
+    expect(levelsFor("Comptable")).toEqual([0, 2, 5]);
+    expect(recommendedLevel("")).toBe(2);
+    expect(recommendedLevel("Comptable")).toBe(5);
+  });
+
+  it("follows the user's choice while it is on offer", () => {
+    expect(levelToUse(0, "Comptable")).toBe(0);
+    expect(levelToUse(null, "Comptable")).toBe(5);
+    expect(levelToUse(5, "")).toBe(2);
+  });
+});
+
+describe("problemsWith", () => {
+  const context: ClaimContext = {
+    source: "Je fais la saisie dans Sage\nMes langues : français",
+    gaps: ["rapprochements"],
+    named: ["SAP"],
+    skills: ["Sage", "Saisie comptable"],
+  };
+  const found = (written: string, original: string) => problemsWith(written, original, context).join(" ");
+
+  it.each([
+    ["Saisie des factures dans Sage", "je fais la saisie des factures dans Sage"],
+    ["Gestion de 12 dossiers", "je gère 12 dossiers"],
+    ["خفض بنسبة ٤٢٪", "Down 42%"],
+    ["Rapprochement bancaire ponctuel", "des fois je fais le rapprochement bancaire"],
+    ["Help customers with their router", "help customers with their router"],
+    ["Gestion de la page Instagram de la boutique", "je gère la page Instagram de la boutique"],
+    ["Manage the shop's Instagram page", "I do the Instagram page of the shop"],
+  ])("accepts %s", (written, original) => {
+    expect(found(written, original)).toBe("");
+  });
+
+  it.each([
+    ["Gestion de 25 dossiers", "je gère des dossiers", "adds a number"],
+    ["Gestion de dossiers", "je gère 12 dossiers", "keep this figure"],
+    ["Saisie des factures", "je fais la saisie dans Sage", 'keep "Sage"'],
+    ["Saisie dans SAP", "je fais la saisie", "SAP"],
+    ["Rapprochement bancaire", "des fois je fais le rapprochement bancaire", "only sometimes"],
+    ["Déclaration de TVA", "j'aide le comptable pour la TVA", "only helping"],
+    ["Rapprochements mensuels", "je fais le rapprochement", "monthly"],
+    ["الجرد الشهري", "أقوم بالجرد", "monthly"],
+    ["Maîtrise de la saisie", "je fais la saisie", "rates the candidate"],
+    ["Responsable de la saisie", "je fais la saisie", "in charge"],
+    ["Vendeuse spécialisée dans le conseil", "je conseille les clientes", "rates the candidate"],
+    ["Operate a 14-room riad", "le riad a 14 chambres", "running the business"],
+    ["Gestion de la boutique", "je travaille dans la boutique", "running the business"],
+    ["Assistance ponctuelle au comptable", "j'aide le comptable", "only sometimes"],
+  ])("objects to %s", (written, original, problem) => {
+    expect(found(written, original)).toContain(problem);
+  });
+
+  it("notices a task that only the job post speaks of", () => {
+    const foreign = foreignWords("Document solutions, close tickets", "I write tickets");
+    const check = (written: string) => problemsWith(written, "I write tickets", { ...context, foreign });
+    expect(check("Document solutions and write tickets").join()).toContain("document");
+    expect(check("Write and close tickets")).toEqual([]);
+  });
+
+  it("notices a line in the first person or with an infinitive", () => {
+    expect(styleProblems("Je réponds aux clients", "je réponds")).toHaveLength(1);
+    expect(styleProblems("Répondre aux clients", "je réponds")).toHaveLength(1);
+    expect(styleProblems("Réponse aux clients", "je réponds")).toHaveLength(0);
+  });
+});
+
+describe("overstatedTasks", () => {
+  const bullets = [
+    "je fais la saisie des factures dans Sage",
+    "j'aide le comptable pour la déclaration de TVA",
+    "des fois je fais le rapprochement bancaire",
+  ];
+  const blank = blankResume("fr");
+  const doc: ResumeDocument = {
+    ...blank,
+    experience: [{ id: "exp-1", role: "Aide comptable", company: "Bennani Conseil", location: "", period: "", bullets }],
   };
 
-  it("never takes contact details from the AI", () => {
-    const next = structuredClone(SAMPLE_RESUMES.fr);
-    next.basics = { ...next.basics, name: "Wrong", phone: "000", email: "x@y.z", links: [] };
-    next.summary = "Better";
-    const merged = mergeImproved(before, next);
-    expect(merged.basics).toEqual(before.basics);
-    expect(merged.summary).toBe("Better");
-    expect(merged.sectionOrder).toEqual(before.sectionOrder);
+  it("finds small tasks that the summary makes big", () => {
+    const summary = "Aide comptable chez Bennani Conseil, saisie des factures, déclaration de TVA et rapprochements bancaires.";
+    expect(overstatedTasks(summary, doc)).toEqual(bullets.slice(1));
   });
 
-  it("uses the translated name when the language changes", () => {
-    const merged = mergeImproved(before, SAMPLE_RESUMES.ar);
-    expect(merged.basics.name).toBe(SAMPLE_RESUMES.ar.basics.name);
-    expect(merged.basics.phone).toBe(before.basics.phone);
-  });
-
-  it("notices when a job went missing", () => {
-    expect(lostEntries(before, before)).toBe(false);
-    expect(lostEntries(before, { ...before, experience: before.experience.slice(1) })).toBe(true);
+  it("accepts main tasks, and small ones that stay small", () => {
+    expect(overstatedTasks("Aide comptable, saisie des factures dans Sage.", doc)).toEqual([]);
+    expect(overstatedTasks("Saisie des factures et assistance à la déclaration de TVA.", doc)).toEqual([]);
   });
 });
 
-describe("change levels", () => {
-  it("maps the old scale to three choices", () => {
-    expect([0, 1, 2, 3, 4, 5, 7, 10].map(toChangeLevel)).toEqual([0, 2, 2, 2, 5, 5, 5, 5]);
+describe("improveCv", () => {
+  const doc: ResumeDocument = {
+    ...blankResume("fr"),
+    basics: { ...blankResume("fr").basics, name: "Salma Test", headline: "Aide comptable", phone: "0600000000", links: [] },
+    experience: [
+      {
+        id: "exp-1", role: "Aide comptable", company: "Cabinet Test", location: "Salé", period: "2024 - présent",
+        bullets: ["je fais la saisie dans Sage", "des fois je fais le rapprochement bancaire"],
+      },
+    ],
+    skills: [{ group: "", items: ["Sage", "Excel"] }],
+  };
+  const job = "Comptable : saisie comptable, rapprochements bancaires mensuels, maîtrise de SAP.";
+  const written = (lines: { from: string[]; text: string }[], skills = ["Sage", "Excel"]) => ({
+    headline: "Comptable", summary: "", lines, skills: [{ group: "Outils", items: skills }],
   });
-});
+  const match = { matches: [{ line: "L1", job: "saisie comptable" }], gaps: ["SAP"] };
 
-describe("runClaimCheck", () => {
-  const change = (revised: string, changeType: "rewritten" | "embellished" = "rewritten") => ({
-    section: "experience", target: "", original: "", revised, changeType, reason: "",
-  });
-  const empty = blankResume("en");
-
-  it("flags new numbers and stretched claims", () => {
-    const doc = {
-      ...empty,
-      aiChanges: [change("Cut costs by 87%."), change("Cut latency by 42%."), change("Led it", "embellished")],
+  /** Answers by the name of the question, and keeps what was asked. */
+  function fakeAi(answers: Record<string, unknown>) {
+    const asked: LlmRequest[] = [];
+    const asker: Asker = async (request) => {
+      asked.push(request);
+      const answer = answers[request.schema.name];
+      return answer ? { model: "fake", text: JSON.stringify(answer) } : { model: "fake", error: "no answer" };
     };
-    const checked = runClaimCheck(doc, "Reduced latency by 42%");
-    expect(checked.aiChanges.map((c) => c.ungroundedClaim)).toEqual([true, false, true]);
+    return { asked, askers: [asker] };
+  }
+  async function run(answers: Record<string, unknown>, args: Partial<ImproveArgs> = {}) {
+    const ai = fakeAi(answers);
+    const result = await improveCv({ doc, jobDescription: job, language: "fr", level: 5, ...args }, ai.askers);
+    return { ...ai, result, document: "document" in result ? result.document : null! };
+  }
+
+  it("changes the lines and leaves the facts around them alone", async () => {
+    const { document, result } = await run({
+      match,
+      rewrite: written([
+        { from: ["L1"], text: "Saisie comptable dans Sage." },
+        { from: ["L2"], text: "Rapprochement bancaire ponctuel" },
+      ]),
+    });
+    expect(document.experience[0]).toEqual({
+      ...doc.experience[0],
+      bullets: ["Saisie comptable dans Sage", "Rapprochement bancaire ponctuel"],
+    });
+    expect(document.basics).toEqual({ ...doc.basics, headline: "Comptable" });
+    expect(openChecks(document)).toEqual([]);
+    expect(result).toMatchObject({ missing: ["SAP"] });
   });
 
-  it("treats the same number written another way as known", () => {
-    const doc = { ...empty, aiChanges: [change("خفض بنسبة ٤٢٪"), change("2,4 M€ et 1 400 clients")] };
-    const checked = runClaimCheck(doc, "By 42%, $2.4M and 1,400 clients");
-    expect(checked.aiChanges.some((c) => c.ungroundedClaim)).toBe(false);
+  it("keeps the user's own line when the AI invents something and does not take it back", async () => {
+    const { document } = await run({
+      match,
+      rewrite: written([
+        { from: ["L1"], text: "Saisie comptable dans Sage et SAP" },
+        { from: ["L2"], text: "Rapprochement bancaire ponctuel" },
+      ]),
+    });
+    expect(document.experience[0].bullets[0]).toBe("Je fais la saisie dans Sage");
+    expect(JSON.stringify(document.experience)).not.toContain("SAP");
   });
 
-  it("finds a new number the AI did not mention, until the text is changed", () => {
-    const checked = runClaimCheck({ ...empty, summary: "Managed 25 people." }, "Managed people");
-    expect(openChecks(checked)).toHaveLength(1);
-    expect(openChecks({ ...checked, summary: "Managed people." })).toHaveLength(0);
+  it("uses a correction only when it is better", async () => {
+    const rewrite = written([
+      { from: ["L1"], text: "Saisie comptable dans Sage" },
+      { from: ["L2"], text: "Rapprochements bancaires mensuels" },
+    ]);
+    const good = await run({ match, rewrite, repair: { lines: [{ id: "L2", text: "Rapprochements bancaires ponctuels" }] } });
+    expect(good.document.experience[0].bullets).toContain("Rapprochements bancaires ponctuels");
+    expect(openChecks(good.document)).toEqual([]);
+    const bad = await run({ match, rewrite, repair: { lines: [{ id: "L2", text: "Maîtrise de 40 rapprochements mensuels" }] } });
+    expect(openChecks(bad.document).map((c) => c.revised)).toEqual(["Rapprochements bancaires mensuels"]);
+  });
+
+  it("puts back a line the AI forgot, and a skill", async () => {
+    const { document } = await run({
+      match,
+      rewrite: written([{ from: ["L1"], text: "Saisie comptable dans Sage" }], ["Sage"]),
+    });
+    expect(document.experience[0].bullets).toHaveLength(2);
+    expect(document.skills.flatMap((s) => s.items)).toEqual(["Sage", "Excel"]);
+  });
+
+  it("adds a skill only when the CV shows it", async () => {
+    const { document } = await run({
+      match,
+      rewrite: written(
+        [{ from: ["L1"], text: "Saisie comptable dans Sage" }],
+        ["Sage", "Excel", "Saisie comptable", "SAP", "Fiscalité", "Gérer la saisie"]
+      ),
+    });
+    expect(document.skills[0].items).toEqual(["Sage", "Excel", "Saisie comptable"]);
+  });
+
+  it("takes no proof from the phone number, and lists a newer version as missing", async () => {
+    const own = { ...doc, basics: { ...doc.basics, phone: "06 00 11 22 33" }, skills: [{ group: "", items: ["Windows 10"] }] };
+    const { asked, document, result } = await run(
+      {
+        match: { matches: [{ line: "L1", job: "Windows 11" }], gaps: [] },
+        rewrite: written([{ from: ["L1"], text: "Saisie dans Sage" }], ["Windows 10", "Windows 11"]),
+      },
+      { doc: own, jobDescription: "Technicien Windows 11" }
+    );
+    expect(document.skills.flatMap((s) => s.items)).toEqual(["Windows 10"]);
+    expect(result).toMatchObject({ missing: ["Windows 11"] });
+    expect(asked.find((r) => r.schema.name === "rewrite")!.user).not.toContain('calls "Windows 11"');
+  });
+
+  it.each([0, 2] as const)("never shows the job post to the writer at level %i, and keeps the title", async (level) => {
+    const { asked, document } = await run(
+      { match, rewrite: { ...written([{ from: ["L1"], text: "Saisie dans Sage" }]), headline: "Comptable senior" } },
+      { level }
+    );
+    const question = asked.find((r) => r.schema.name === "rewrite")!;
+    expect(question.system + question.user).not.toContain("SAP");
+    expect(document.basics.headline).toBe("Aide comptable");
+  });
+
+  it("never sends the name or the phone number to the writer", async () => {
+    const { asked } = await run({ match, rewrite: written([]) });
+    expect(JSON.stringify(asked)).not.toMatch(/Salma|0600000000/);
+  });
+
+  it("says so when the AI does not answer", async () => {
+    expect((await run({})).result).toEqual({ error: "failed" });
+    expect((await run({ rewrite: written([]) })).result).toEqual({ error: "failed" });
   });
 });
 
-describe("flagFilledBlanks", () => {
-  const before = structuredClone(SAMPLE_RESUMES.en);
-  before.experience[1].bullets = [];
+describe("ownText", () => {
+  const before: ResumeDocument = { ...structuredClone(SAMPLE_RESUMES.fr), aiChanges: [] };
+  const after = structuredClone(before);
+  after.summary = "Réécrit";
+  after.experience.forEach((e) => (e.bullets = e.bullets.map((b) => `Mieux : ${b}`)));
 
-  it("flags duties written for a job that had none, and leaves the others alone", () => {
-    const next = structuredClone(before);
-    next.aiChanges = [];
-    next.experience[0].bullets = ["Reworded"];
-    next.experience[1].bullets = ["Handled cash"];
-    const checks = openChecks(flagFilledBlanks(before, next));
-    expect(checks.map((c) => c.revised)).toEqual(["Handled cash"]);
+  it("is the text from before the AI, with the photo", () => {
+    const now = { ...after, basics: { ...after.basics, photoDataUrl: "data:photo" } };
+    expect(ownText({ before, after }, now)).toEqual({ ...before, basics: now.basics });
   });
 
-  it("finds the job by its company when the AI dropped another one, and lists nothing twice", () => {
-    const next = structuredClone(before);
-    next.experience = [{ ...next.experience[1], bullets: ["Handled cash"] }];
-    next.aiChanges = [
-      { section: "experience", target: "", original: "", revised: "Handled cash", changeType: "rewritten", reason: "" },
-    ];
-    const { aiChanges } = flagFilledBlanks(before, next);
-    expect(aiChanges).toHaveLength(1);
-    expect(aiChanges[0].ungroundedClaim).toBe(true);
+  it("keeps what the user changed since", () => {
+    const now = structuredClone(after);
+    now.experience[0].bullets[0] = "Écrit par moi";
+    now.experience = [{ ...now.experience[0], id: "exp-new", company: "Nouveau" }, ...now.experience.slice(0, 2)];
+    now.experience[1] = { ...after.experience[0], company: "Corrigé" };
+    now.skills = [{ group: "", items: ["SAP"] }];
+    const own = ownText({ before, after }, now);
+    expect(own.summary).toBe(before.summary);
+    expect(own.skills).toEqual(now.skills);
+    expect(own.experience).toEqual([
+      now.experience[0],
+      { ...before.experience[0], company: "Corrigé" },
+      before.experience[1],
+    ]);
+  });
+
+  it("does not mix two languages", () => {
+    const now = { ...structuredClone(SAMPLE_RESUMES.ar), summary: "تعديل", aiChanges: [] };
+    expect(ownText({ before, after: SAMPLE_RESUMES.ar }, now)).toEqual(now);
+  });
+});
+
+describe("schoolLine", () => {
+  it("names the city once", () => {
+    expect(schoolLine({ school: "EST Salé", location: "Salé" })).toBe("EST Salé");
+    expect(schoolLine({ school: "ENCG", location: "Settat" })).toBe("ENCG — Settat");
+    expect(schoolLine({ school: "ENCG", location: "" })).toBe("ENCG");
   });
 });
 
@@ -125,14 +311,14 @@ describe("confirmMissingWords", () => {
   it("keeps only words that are in the job post and not on the CV", () => {
     const job = "Nous cherchons un profil avec Docker, Kubernetes et gestion d’équipe.";
     const words = ["Kubernetes", "kubernetes", "Docker", "gestion d’équipe", "Terraform"];
-    expect(confirmMissingWords(words, SAMPLE_RESUMES.fr, job)).toEqual(["kubernetes", "gestion d’équipe"]);
+    expect(confirmMissingWords(words, resumeToText(SAMPLE_RESUMES.fr), job)).toEqual(["Kubernetes", "gestion d’équipe"]);
   });
 });
 
 describe("My CVs", () => {
   const cv = (id: string, summary = ""): SavedCv => ({
     id, updatedAt: "2026-12-22T10:00:00Z", template: "classic", pageMode: "single", sourceText: "",
-    jobDescription: "", embellishmentLevel: 2, doc: { ...SAMPLE_RESUMES.en, summary },
+    jobDescription: "", doc: { ...SAMPLE_RESUMES.en, summary },
   });
 
   it("updates a CV in place, and reports a full browser without losing any", () => {

@@ -1,0 +1,18 @@
+export interface LlmRequest {
+  system: string;
+  user: string;
+  /** JSON schema of the answer. Every object lists all its keys as required (Groq strict mode). */
+  schema: { name: string; schema: object };
+}
+
+export interface LlmReply {
+  model: string;
+  text?: string;
+  error?: string;
+  rateLimited?: boolean;
+}
+
+export type Asker = (request: LlmRequest) => Promise<LlmReply>;
+
+/** Low, because every option has to stay with the facts. The options differ in their instructions. */
+export const TEMPERATURE = 0.2;

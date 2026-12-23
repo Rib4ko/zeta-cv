@@ -1,22 +1,35 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { confirmMissingWords, runClaimCheck } from "@/lib/claim-check";
-import { toChangeLevel } from "@/lib/change-level";
 import { isBlankResume } from "@/lib/edit-resume";
-import { callGeminiTailor } from "@/lib/llm/gemini";
-import { callGroqTailor } from "@/lib/llm/groq";
-import { LanguageSchema, type ResumeDocument } from "@/lib/schema";
+import { improveCv } from "@/lib/llm/improve";
+import { normalizeLlmResume } from "@/lib/llm/normalize";
+import { importRequest } from "@/lib/llm/prompts";
+import { askLlm } from "@/lib/llm/provider";
+import {
+  ChangeLevelSchema,
+  LanguageSchema,
+  ResumeDocumentSchema,
+  type ResumeDocument,
+} from "@/lib/schema";
 
 export const runtime = "nodejs";
 
-const RequestSchema = z.object({
-  task: z.enum(["import", "improve"]),
-  sourceText: z.string().trim().min(10).max(60_000),
-  jobDescription: z.string().max(30_000).default(""),
-  language: LanguageSchema,
-  uiLanguage: LanguageSchema,
-  level: z.number().min(0).max(10).default(2).transform(toChangeLevel),
-});
+const RequestSchema = z.discriminatedUnion("task", [
+  /** Copies an uploaded CV into the form as it is. */
+  z.object({
+    task: z.literal("import"),
+    sourceText: z.string().trim().min(10).max(60_000),
+    language: LanguageSchema,
+  }),
+  /** Rewrites the CV in the form. */
+  z.object({
+    task: z.literal("improve"),
+    doc: ResumeDocumentSchema.refine((doc) => !isBlankResume(doc)),
+    jobDescription: z.string().max(30_000).default(""),
+    language: LanguageSchema,
+    level: ChangeLevelSchema,
+  }),
+]);
 
 /** The app turns these into a message in the user's language. */
 export type TailorError = "invalid" | "busy" | "failed";
@@ -25,33 +38,34 @@ export type TailorResponse =
   | { document: ResumeDocument; missing: string[] }
   | { error: TailorError };
 
-const fail = (error: TailorError, status: number) =>
-  NextResponse.json<TailorResponse>({ error }, { status });
+const MAX_BODY = 200_000;
+
+const answer = (body: TailorResponse, status = 200) => NextResponse.json(body, { status });
+const fail = (error: TailorError) =>
+  answer({ error }, { invalid: 400, busy: 429, failed: 502 }[error]);
 
 export async function POST(req: NextRequest) {
-  const parsed = RequestSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return fail("invalid", 400);
+  const body = await req.text().catch(() => "");
+  if (body.length > MAX_BODY) return fail("invalid");
+  let json: unknown;
+  try {
+    json = JSON.parse(body);
+  } catch {
+    return fail("invalid");
+  }
+  const parsed = RequestSchema.safeParse(json);
+  if (!parsed.success) return fail("invalid");
   const args = parsed.data;
 
-  let busy = false;
-  for (const call of [callGeminiTailor, callGroqTailor]) {
-    const result = await call(args);
-    const { document } = result;
-    if (result.ok && document && !isBlankResume(document)) {
-      if (args.task === "import") {
-        return NextResponse.json<TailorResponse>({
-          document: { ...document, aiChanges: [], targetKeywordsMatched: [] },
-          missing: [],
-        });
-      }
-      const checked = runClaimCheck(document, args.sourceText);
-      return NextResponse.json<TailorResponse>({
-        document: checked,
-        missing: confirmMissingWords(result.missingKeywords ?? [], checked, args.jobDescription),
-      });
-    }
-    busy ||= Boolean(result.rateLimited);
-    console.error(`[tailor] ${result.provider} failed: ${result.error ?? "empty CV"}`);
+  if (args.task === "improve") {
+    const result = await improveCv(args);
+    return "error" in result ? fail(result.error) : answer(result);
   }
-  return busy ? fail("busy", 429) : fail("failed", 502);
+  const result = await askLlm(importRequest(args.sourceText, args.language), (j) => {
+    const document = normalizeLlmResume(j, args.language);
+    if (isBlankResume(document)) throw new Error("The answer is an empty CV.");
+    return document;
+  });
+  if (result.value) return answer({ document: result.value, missing: [] });
+  return fail(result.rateLimited ? "busy" : "failed");
 }

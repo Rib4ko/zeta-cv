@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { LLM_RESUME_JSON_SCHEMA } from "@/lib/schema";
 import { normalizeLlmResume } from "@/lib/llm/normalize";
+import { parseJson } from "@/lib/llm/provider";
 
 function assertStrictObject(node: unknown, path = "$") {
   if (!node || typeof node !== "object") return;
@@ -23,7 +24,6 @@ function assertStrictObject(node: unknown, path = "$") {
 
 describe("LLM_RESUME_JSON_SCHEMA", () => {
   it("satisfies Groq strict json_schema rules at every nesting level", () => {
-    expect(LLM_RESUME_JSON_SCHEMA.strict).toBe(true);
     assertStrictObject(LLM_RESUME_JSON_SCHEMA.schema);
   });
 });
@@ -40,11 +40,9 @@ describe("normalizeLlmResume", () => {
       "education": [],
       "skills": [{ "group": "Core", "items": ["TypeScript", "SQL"] }],
       "languages": ["English"],
-      "certifications": [],
-      "targetKeywordsMatched": ["Next.js"],
-      "aiChanges": []
+      "certifications": []
     }\n\`\`\``;
-    const { document: res } = normalizeLlmResume(dirty, "en");
+    const res = normalizeLlmResume(parseJson(dirty), "en");
     expect(res.basics.name).toBe("Amina K.");
     expect(res.experience[0].bullets[0]).toBe("Shipped Next.js platform");
     expect(res.experience[0].bullets[1]).toBe("Cut cost by 30%");

@@ -1,5 +1,6 @@
 import { hasText } from "./edit-resume";
 import type { ResumeDocument } from "./schema";
+import { mentions, plain } from "./utils";
 
 const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 
@@ -7,88 +8,211 @@ const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
  * Only the digits of each number, so "2.4M" and "2,4 M" or "42%" and "٤٢٪" count as the same one
  * after a translation. Plain years are left out.
  */
-function numbersIn(text: string): string[] {
+export function numbersIn(text: string): string[] {
   const latin = text.replace(/[٠-٩]/g, (d) => String(ARABIC_DIGITS.indexOf(d)));
   return (latin.match(/\d+(?:[.,\u202f\u00a0 ]\d{3}\b)*(?:[.,]\d+)?/g) ?? [])
     .map((n) => n.replace(/\D/g, ""))
     .filter((n) => !/^(19|20)\d{2}$/.test(n));
 }
 
-/**
- * Marks what the user should check before sending the CV: any number that is not in their own text,
- * and anything the AI says it stretched. Numbers the AI did not mention changing are listed too.
- */
-export function runClaimCheck(doc: ResumeDocument, sourceText: string): ResumeDocument {
-  const known = new Set(numbersIn(sourceText));
-  const hasNewNumber = (text: string) => numbersIn(text).some((n) => !known.has(n));
+/** Words that make a claim smaller. Losing them turns "I sometimes help" into "I am in charge". */
+const MODEST: { said: RegExp; kept: RegExp; word: string }[] = [
+  {
+    word: "only sometimes",
+    said: /des fois|parfois|quelquefois|de temps en temps|occasionnel|ponctuel|sometimes|occasional|from time to time|أحيان/i,
+    kept: /parfois|de temps en temps|occasion|ponctuel|au besoin|selon les besoins|sometimes|occasional|at times|from time to time|(as|when) needed|أحيان|عند الحاجة|من حين|عرضي|بين الحين/i,
+  },
+  {
+    word: "only helping",
+    // Helping a colleague is a smaller role. Helping customers is the job itself.
+    said: /(j['’]\s?|^\s*)aid(e|er|é)\b(?! (les? |la |des? |aux? )?(client|visiteur|patient|élève))|\bassist(e|er|é|ance)\b|particip|^\s*(i )?(help|assist)(ed)?\b(?! (the |our )?(them|customer|client|guest|people|visitor|patient|student))|\bhelp(ed)? (with|out)|أساعد (?!ال?(زب|عمل|مرض|تلا))|المساعدة|أشارك/i,
+    kept: /\baid(e|er|é|ant)\b|assist|particip|contribu|appui|soutien|accompagn|orient|conseil|support|help|guid|advis|contribut|المساعد|مساعد|المساهم|مساهم|المشارك|مشارك|دعم/i,
+  },
+  {
+    word: "only basic",
+    said: /notions|débutant|bases? d|\bbasics?\b|beginner|مبتدئ|أساسيات/i,
+    kept: /notion|débutant|bases?\b|basic|beginner|elementary|fundamental|introduct|مبتدئ|أساسي|مبادئ/i,
+  },
+];
 
-  const aiChanges = doc.aiChanges.map((change) => ({
-    ...change,
-    ungroundedClaim:
-      hasNewNumber(change.revised) ||
-      change.changeType === "embellished" ||
-      change.changeType === "added",
-  }));
+/** How little a line claims, such as "only sometimes", or nothing when it is an ordinary task. */
+export const modestyOf = (line: string) =>
+  MODEST.filter(({ said }) => said.test(line)).map(({ word }) => word);
 
-  const listed = new Set(aiChanges.map((c) => c.revised));
-  const texts: [string, string][] = [
-    ["summary", doc.summary],
-    ...doc.experience.flatMap((e) => e.bullets.map((b): [string, string] => ["experience", b])),
-    ...doc.projects.map((p): [string, string] => ["projects", p.description]),
-    ...doc.education.map((e): [string, string] => ["education", e.details]),
-  ];
-  const unlisted = texts
-    .filter(([, text]) => !listed.has(text) && hasNewNumber(text))
-    .map(([section, text]) => toCheck(section, text));
+/** Small words that make a claim bigger. The AI likes to borrow them from the job post. */
+const BIGGER: { word: string; said: RegExp }[] = [
+  { word: "monthly", said: /mensuel|chaque mois|par mois|tous les mois|monthly|(every|each|per|a) month|شهري|كل شهر|في الشهر/i },
+  { word: "weekly", said: /hebdomadaire|(chaque|par) semaine|weekly|(every|each|per|a) week|أسبوعي|كل أسبوع|في الأسبوع/i },
+  { word: "daily", said: /quotidien|(chaque|par) jour|daily|(every|each|per|a) day|يومي|كل يوم|في اليوم/i },
+  { word: "yearly", said: /annuel|(chaque|par) an|annual|yearly|(every|each|per|a) year|سنوي|كل سنة/i },
+  { word: "quality", said: /qualit[ée]|quality|جودة/i },
+  { word: "checking", said: /contr[ôo]l|v[ée]rif|\bcheck(?![- ]?(in|out))|\baudit|inspect|make sure|مراقب|تحقق|تأكد|تدقيق/i },
+  { word: "leading people", said: /encadr|supervis|manage(ment|r)? d.(une |[ée])|\bled\b|\blead(ing)?\b|manag(e|ed|ing) (a |the )?(team|staff)|إشراف|يشرف|قيادة/i },
+  {
+    word: "running the business",
+    said: /\b(operat|run|ran|manag|direct|own)\w* (a|an|the) ([\w-]+ ){0,2}(riad|hotel|restaurant|shop|store|caf[eé]|boutique|business|company|warehouse)\b(?!['’]s)|(gestion|gérance|exploitation|direction) (du |de la |de l['’]|d['’]une? )([\p{L}-]+ )?(riad|hôtel|restaurant|magasin|café|boutique|entreprise|entrepôt)(?!\p{L})|(إدارة|تسيير) (ال)?(رياض|فندق|مطعم|متجر|محل|مقهى|شركة|مخزن)(?!\p{L})/iu,
+  },
+];
 
-  return { ...doc, aiChanges: [...aiChanges, ...unlisted] };
+const IN_CHARGE = /responsable d|en charge d|\bin charge of|responsible for|مسؤول(ة)? عن/i;
+
+/** Words from the job post without the parts that claim more than this line of the CV shows. */
+export function honestPart(jobWords: string, line: string): string {
+  const cut = BIGGER.filter(({ said }) => said.test(jobWords) && !said.test(line)).reduce(
+    (text, { said }) => text.replace(new RegExp(`\\s*(و|et |and |de |of )?\\S*(${said.source})\\S*`, "giu"), ""),
+    jobWords
+  );
+  return cut.trim();
 }
 
-/** An entry in the list of changes for a line the AI did not tell us about. */
-const toCheck = (section: string, revised: string): ResumeDocument["aiChanges"][number] => ({
-  section,
-  target: "",
-  original: "",
-  revised,
-  changeType: "added",
-  reason: "",
-  ungroundedClaim: true,
-});
+const YEARS_OF_EXPERIENCE =
+  /(\d+|\bune?|deux|trois|quatre|cinq|six|one|two|three|four|five|سنتين|ثلاث|أربع|خمس)\+?\s*(ans|an|années?|years?|سنوات|سنة|أعوام)(?!\p{L})/iu;
+
+const PRAISE =
+  /ma[iî]tris(e|ant)|\bexpert|confirmée?\b|solides?\b|approfondi|excellent|aguerri|exp[ée]riment[ée]|proficien|experienced|seasoned|\bstrong\b|\bsolid\b|extensive|proven|skilled|إتقان|متقن|خبير|sp[ée]cialisée? dans|speciali[sz]ing in|luxury|prestigi|de luxe|haut de gamme|فاخر|خبرة (واسعة|قوية|كبيرة|طويلة)/iu;
+
+const FIRST_PERSON = /(^|[\s,(])(je\s|j['’]|mon\s|mes\s|I\s|my\s)|^(أقوم|أستقبل|أرتب|أحضر|أسجل|أساعد|أعمل|أتأكد|قمت)/iu;
+
+/** "Répondre aux messages" among lines like "Accueil des clients". */
+export const FRENCH_INFINITIVE =
+  /(?:^|^\p{L}+ et )\p{L}*(er|ir|ettre|endre|ondre|crire|duire|ivre) (les?|la|l['’]|des|du|aux?|à|une?|en|et|sur) ?/iu;
+const LABEL = /^[^:]{2,45}[^\d\s:]\s?:\s/;
+
+/** Names in the job post that can't be a figure of speech, such as SAP, CNSS or CapCut. */
+export function namedTerms(job: string): string[] {
+  const words = job.match(/[\p{L}\p{N}]+/gu) ?? [];
+  return [...new Set(words)].filter(
+    (w) => (w.match(/\p{Lu}/gu) ?? []).length > 1 || (/\p{L}/u.test(w) && /\d/.test(w))
+  );
+}
+
+export interface ClaimContext {
+  /** Everything the user wrote on their CV. */
+  source: string;
+  /** What the job post asks for and the CV doesn't show. */
+  gaps: string[];
+  /** Named tools and labels in the job post. */
+  named: string[];
+  /** The user's skills. A tool named in a line has to stay in it. */
+  skills: string[];
+  /** See foreignWords. Empty when the AI has not seen the job post. */
+  foreign?: Set<string>;
+}
+
+/** The start of each longer word, enough to recognise it in another form. */
+export const stems = (text: string) =>
+  plain(text)
+    .split(" ")
+    .filter((w) => w.length > 3 || /\d/.test(w))
+    .map((w) => w.replace(/^ال/, "").slice(0, 5));
+
+/** Words of the job post that say nothing about this person, going by the CV and what matched it. */
+export function foreignWords(job: string, ...known: string[]): Set<string> {
+  const own = new Set(known.flatMap(stems));
+  return new Set(stems(job).filter((w) => w.length > 4 && !own.has(w)));
+}
+
+/** "Document solutions", when only the job post speaks of documenting and solutions. */
+const borrowedWords = (written: string, foreign: Set<string>) =>
+  plain(written)
+    .split(" ")
+    .filter((w) => stems(w).some((s) => foreign.has(s)));
+
+/** How a line is written, apart from what it claims. */
+export function styleProblems(written: string, original: string): string[] {
+  const problems: string[] = [];
+  if (FIRST_PERSON.test(written)) problems.push("It is written in the first person.");
+  if (FRENCH_INFINITIVE.test(written)) problems.push("It starts with an infinitive. Start with a noun.");
+  if (LABEL.test(written) && !LABEL.test(original)) {
+    problems.push("It starts with a label and a colon. Write one plain phrase.");
+  }
+  return problems;
+}
+
+/** What a rewritten text says that its original doesn't. The wording is for the AI, not the user. */
+export function problemsWith(
+  written: string,
+  original: string,
+  { source, gaps, named, skills, foreign = new Set() }: ClaimContext,
+  kind: "line" | "summary" | "skill" = "line"
+): string[] {
+  // The summary may use any fact on the CV. A line may only use its own.
+  const own = kind === "line" ? original : source;
+  const problems: string[] = [];
+
+  const known = new Set(numbersIn(own));
+  const now = new Set(numbersIn(written));
+  const added = [...now].filter((n) => !known.has(n));
+  if (added.length) problems.push(`It adds a number that is not in the original: ${added.join(", ")}.`);
+  if (kind === "line") {
+    const lost = [...known].filter((n) => !now.has(n));
+    if (lost.length) problems.push(`It must keep this figure, in digits: ${lost.join(", ")}.`);
+    for (const { word, said } of BIGGER) {
+      if (said.test(written) && !said.test(original)) {
+        problems.push(`It says "${word}" in some form, and the original does not.`);
+      }
+    }
+    // Only names, because other words change with grammar and language.
+    for (const tool of skills.filter((s) => /^\p{Lu}[\p{L}\p{N}. ]*$/u.test(s))) {
+      if (mentions(original, tool) && !mentions(written, tool)) problems.push(`It must keep "${tool}".`);
+    }
+    for (const { said, kept, word } of MODEST) {
+      if (said.test(original) && !kept.test(written)) {
+        problems.push(`The original says ${word}, and that is lost.`);
+      }
+    }
+    const [sometimes] = MODEST;
+    if (sometimes.kept.test(written) && !sometimes.said.test(original) && !sometimes.kept.test(original)) {
+      problems.push("It says this happened only sometimes, and the original does not.");
+    }
+  }
+  // One such word can be an ordinary synonym. Two are a task from the job post.
+  const borrowed = kind === "summary" ? [] : borrowedWords(written, foreign);
+  if (borrowed.length > 1) {
+    problems.push(`It takes this from the job post and not from the CV: "${borrowed.join('", "')}".`);
+  }
+  if (IN_CHARGE.test(written) && !IN_CHARGE.test(own)) {
+    problems.push("It says the candidate is in charge, and the original does not.");
+  }
+  if (YEARS_OF_EXPERIENCE.test(written) && !YEARS_OF_EXPERIENCE.test(source)) {
+    problems.push("It states a number of years that the CV does not state.");
+  }
+  if (PRAISE.test(written) && !PRAISE.test(own)) {
+    problems.push(`It rates the candidate ("${written.match(PRAISE)![0]}"), and the original does not.`);
+  }
+  for (const term of new Set([...gaps, ...named])) {
+    if (mentions(written, term) && !mentions(source, term)) {
+      problems.push(`It mentions "${term}", which the CV does not show.`);
+    }
+  }
+  return problems;
+}
 
 /**
- * Marks text the AI wrote where the user had left a part empty, such as the duties of a job that
- * had none. It has nothing to base that on, and it does not always mention it.
+ * Tasks the person only helps with or does now and then, which the summary presents like any other.
+ * A task is recognised by the words that nothing else on the CV has.
  */
-export function flagFilledBlanks(before: ResumeDocument, next: ResumeDocument): ResumeDocument {
-  /** The same entry in the earlier CV: by place, or by name when the lists differ in length. */
-  const find = <T,>(was: T[], now: T[], i: number, name: (item: T) => string) =>
-    was.length === now.length
-      ? was[i]
-      : was.find((x) => name(x).trim().toLowerCase() === name(now[i]).trim().toLowerCase());
-
-  const filled: [string, string][] = [
-    ...next.experience.flatMap((job, i): [string, string][] => {
-      const old = find(before.experience, next.experience, i, (e) => e.company);
-      return old?.bullets.some(hasText) ? [] : job.bullets.map((b) => ["experience", b]);
-    }),
-    ...next.projects.flatMap((p, i): [string, string][] => {
-      const old = find(before.projects, next.projects, i, (x) => x.name);
-      return hasText(old?.description ?? "") ? [] : [["projects", p.description]];
-    }),
-    ...next.education.flatMap((e, i): [string, string][] => {
-      const old = find(before.education, next.education, i, (x) => x.school);
-      return hasText(old?.details ?? "") ? [] : [["education", e.details]];
-    }),
-  ];
-  const added = new Map(filled.filter(([, text]) => hasText(text)).map(([s, text]) => [text, s]));
-  const aiChanges = next.aiChanges.map((c) =>
-    added.delete(c.revised) ? { ...c, ungroundedClaim: true } : c
+export function overstatedTasks(summary: string, doc: ResumeDocument): string[] {
+  // "Aide comptable" and "Bennani Conseil" are names, and say nothing about how small a task is.
+  const names = [doc.basics.headline, ...doc.experience.flatMap((e) => [e.role, e.company])];
+  const said = names.filter((name) => hasText(plain(name))).reduce(
+    (text, name) => text.replace(new RegExp(name.replace(/[^\p{L}\p{N}]+/gu, ".+?"), "giu"), ""),
+    summary
   );
-  return { ...next, aiChanges: [...aiChanges, ...[...added].map(([text, s]) => toCheck(s, text))] };
+  const written = new Set(stems(said));
+  const everything = visibleText({ ...doc, summary: "" });
+  return doc.experience.flatMap((e) => e.bullets).filter((line) => {
+    const modest = MODEST.filter((m) => m.said.test(line));
+    if (!modest.length || modest.some((m) => m.kept.test(said))) return false;
+    const others = new Set(stems(everything.replace(line, "")));
+    return stems(line).some(
+      (w) => written.has(w) && !others.has(w) && !modest.some((m) => m.said.test(w))
+    );
+  });
 }
 
 /** Everything a reader sees on the CV, in one string. */
-function visibleText(doc: ResumeDocument): string {
+export function visibleText(doc: ResumeDocument): string {
   return [
     doc.basics.headline,
     doc.summary,
@@ -111,16 +235,12 @@ export function openChecks(doc: ResumeDocument): ResumeDocument["aiChanges"] {
  * Keeps only the words that really are in the job post and really are missing from the CV. The AI
  * proposes them, because picking out what matters takes an understanding of all three languages.
  */
-export function confirmMissingWords(
-  proposed: string[],
-  doc: ResumeDocument,
-  jobDescription: string
-): string[] {
-  const job = jobDescription.toLowerCase();
-  const cv = visibleText(doc).toLowerCase();
-  const unique = [...new Map(proposed.map((w) => [w.trim().toLowerCase(), w.trim()])).entries()];
-  return unique
-    .filter(([low]) => low.length > 1 && low.length <= 40 && job.includes(low) && !cv.includes(low))
-    .map(([, word]) => word)
-    .slice(0, 8);
+export function confirmMissingWords(proposed: string[], cv: string, job: string): string[] {
+  const usable = proposed
+    .map((w) => w.trim())
+    .filter((w) => w.length > 1 && w.length <= 50 && mentions(job, w) && !mentions(cv, w));
+  // "SAP" and "SAP system" are one thing to the reader.
+  return usable.filter(
+    (w, i) => !usable.some((x, j) => i !== j && mentions(w, x) && (plain(w) !== plain(x) || j < i))
+  );
 }

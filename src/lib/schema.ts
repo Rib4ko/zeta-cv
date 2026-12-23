@@ -70,6 +70,9 @@ export const AiChangeSchema = z.object({
   ungroundedClaim: z.boolean().optional(),
 });
 
+/** The options in change-level.ts. */
+export const ChangeLevelSchema = z.union([z.literal(0), z.literal(2), z.literal(5)]);
+
 export const ResumeBasicsSchema = z.object({
   name: z.string(),
   headline: z.string(),
@@ -107,13 +110,12 @@ export type SkillGroup = z.infer<typeof SkillGroupSchema>;
 export type AiChange = z.infer<typeof AiChangeSchema>;
 
 /**
- * Schema sent to LLMs (omits photoDataUrl and ungroundedClaim which are client/server owned).
+ * What the AI returns when it copies an uploaded CV into the form.
  * Every object has `additionalProperties: false` and every property in `required` for
  * Groq strict json_schema mode AND Gemini structured output compatibility.
  */
 export const LLM_RESUME_JSON_SCHEMA = {
   name: "resume_document",
-  strict: true,
   schema: {
     type: "object",
     additionalProperties: false,
@@ -128,9 +130,6 @@ export const LLM_RESUME_JSON_SCHEMA = {
       "skills",
       "languages",
       "certifications",
-      "targetKeywordsMatched",
-      "missingKeywords",
-      "aiChanges",
     ],
     properties: {
       language: { type: "string", enum: ["en", "fr", "ar"] },
@@ -209,27 +208,6 @@ export const LLM_RESUME_JSON_SCHEMA = {
       },
       languages: { type: "array", items: { type: "string" } },
       certifications: { type: "array", items: { type: "string" } },
-      targetKeywordsMatched: { type: "array", items: { type: "string" } },
-      missingKeywords: { type: "array", items: { type: "string" } },
-      aiChanges: {
-        type: "array",
-        items: {
-          type: "object",
-          additionalProperties: false,
-          required: ["section", "target", "original", "revised", "changeType", "reason"],
-          properties: {
-            section: { type: "string" },
-            target: { type: "string" },
-            original: { type: "string" },
-            revised: { type: "string" },
-            changeType: {
-              type: "string",
-              enum: ["rewritten", "keyword_aligned", "embellished", "added"],
-            },
-            reason: { type: "string" },
-          },
-        },
-      },
     },
   },
 } as const;

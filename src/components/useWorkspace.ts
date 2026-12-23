@@ -24,26 +24,26 @@ import {
   loadAutosave,
   newCvId,
   serializeAutosave,
+  withoutPhoto,
   writeAutosave,
   type AutosaveResult,
   type AutosaveState,
 } from "@/lib/autosave";
-import { toChangeLevel, type ChangeLevel } from "@/lib/change-level";
+import { levelToUse, type ChangeLevel } from "@/lib/change-level";
 import {
   addBullet,
   addEntry,
   blankResume,
   entryHasContent,
+  hasText,
   isBlankResume,
   moveNode,
   pathKey,
   removeNode,
   splitBullet,
-  withoutBlanks,
   type ListKey,
   type ResumePath,
 } from "@/lib/edit-resume";
-import { flagFilledBlanks } from "@/lib/claim-check";
 import { useI18n } from "@/lib/i18n/context";
 import { detectLanguage, getDirection } from "@/lib/language";
 import {
@@ -52,7 +52,6 @@ import {
   loadRawProfilePhoto,
   type PhotoCrop,
 } from "@/lib/parse-input";
-import { lostEntries, mergeImproved, resumeToText } from "@/lib/resume-text";
 import {
   ResumeDocumentSchema,
   type ResumeDocument,
@@ -62,6 +61,7 @@ import {
 import { deleteCv, loadCvs, saveCv, type SavedCv } from "@/lib/storage";
 import { TEMPLATE_LAYOUTS } from "@/lib/templates";
 import { slugifyFilename } from "@/lib/utils";
+import { ownText } from "@/lib/versions";
 import { EDIT_BAR_ID, pathAtDepth, pathDepth, type SheetSelection } from "./resume/SheetEditor";
 import { screen, useNav, type Nav, type Panel } from "./useNav";
 
@@ -131,7 +131,8 @@ export function useWorkspace() {
   const [sourceText, setSourceText] = useState("");
   const [jobDescription, setJobDescription] = useState("");
   const [jobLanguage, setJobLanguage] = useState<ResumeLanguage | null>(null);
-  const [level, setLevel] = useState<ChangeLevel>(2);
+  const [chosenLevel, setLevel] = useState<ChangeLevel | null>(null);
+  const level = levelToUse(chosenLevel, jobDescription);
   const [improvement, setImprovement] = useState<AutosaveState["improvement"]>(null);
 
   const [photoSource, setPhotoSource] = useState<PhotoSource | null>(null);
@@ -160,6 +161,8 @@ export function useWorkspace() {
   } | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
+  /** Versions made since the page was opened, so going back to one is instant. */
+  const versionsRef = useRef(new Map<string, { document: ResumeDocument; missing: string[] }>());
   const savedJsonRef = useRef("");
   const sheetRef = useRef<HTMLElement | null>(null);
   const paneRef = useRef<HTMLDivElement | null>(null);
@@ -192,7 +195,7 @@ export function useWorkspace() {
       sourceText,
       jobDescription,
       jobLanguage,
-      embellishmentLevel: level,
+      chosenLevel,
       improvement,
       photoSource,
     }),
@@ -208,7 +211,7 @@ export function useWorkspace() {
       sourceText,
       jobDescription,
       jobLanguage,
-      level,
+      chosenLevel,
       improvement,
       photoSource,
     ]
@@ -233,7 +236,7 @@ export function useWorkspace() {
       setSourceText(saved.sourceText);
       setJobDescription(saved.jobDescription);
       setJobLanguage(saved.jobLanguage);
-      setLevel(saved.embellishmentLevel);
+      setLevel(saved.chosenLevel);
       setImprovement(saved.improvement);
       setPhotoSource(saved.photoSource);
       savedJsonRef.current = serializeAutosave(saved);
@@ -551,7 +554,7 @@ export function useWorkspace() {
       pageMode: s.pageMode,
       sourceText: s.sourceText,
       jobDescription: s.jobDescription,
-      embellishmentLevel: s.embellishmentLevel,
+      chosenLevel: s.chosenLevel,
       doc: s.doc,
     });
     setCvs(loadCvs(window.localStorage));
@@ -565,6 +568,7 @@ export function useWorkspace() {
     setCvId(id);
     setDoc(next);
     setImprovement(null);
+    setLevel(null);
     setJobLanguage(null);
     setUndo(null);
     return true;
@@ -595,7 +599,7 @@ export function useWorkspace() {
     setPageMode(cv.pageMode);
     setSourceText(cv.sourceText);
     setJobDescription(cv.jobDescription);
-    setLevel(toChangeLevel(cv.embellishmentLevel));
+    setLevel(cv.chosenLevel ?? null);
     setPhotoSource(null);
     setCvsOpen(false);
     go(screen("details"));
@@ -620,6 +624,7 @@ export function useWorkspace() {
     setSourceText("");
     setJobDescription("");
     setJobLanguage(null);
+    setLevel(null);
     setImprovement(null);
     setUndo(null);
     go(screen("start"));
@@ -694,26 +699,42 @@ export function useWorkspace() {
     await importCv(text);
   };
 
-  const improve = async () => {
+  /** Always starts from the user's own text, so trying several versions never piles up changes. */
+  const improve = async (wanted: ChangeLevel = level) => {
     commitActiveField();
-    const before = snapshotRef.current.doc;
-    const answer = await ask("improve", {
-      sourceText: resumeToText(before),
+    const { doc: now, improvement: last } = snapshotRef.current;
+    const before = last ? ownText(last, now) : now;
+    const body = {
+      doc: { ...withoutPhoto(before), aiChanges: [] },
       jobDescription,
       language: targetLanguage,
-      level,
-    });
+      level: wanted,
+    };
+    const key = JSON.stringify(body);
+    const answer = versionsRef.current.get(key) ?? (await ask("improve", body));
     if (!answer) return;
-    const visible = withoutBlanks(before);
-    setDoc(mergeImproved(before, flagFilledBlanks(visible, answer.document)));
-    setImprovement({
-      before,
-      missing: answer.missing,
-      lost: lostEntries(before, answer.document),
-    });
+    versionsRef.current.set(key, answer);
+    const { photoDataUrl } = now.basics;
+    const after = { ...answer.document, basics: { ...answer.document.basics, photoDataUrl } };
+    setLevel(wanted);
+    setDoc(after);
+    setImprovement({ before, after, missing: answer.missing, level: wanted });
     setUndo(null);
     window.scrollTo(0, 0);
   };
+
+  /** Something from the job post that the user says is true. */
+  const addSkill = (skill: string) =>
+    setDoc((prev) => {
+      const groups = prev.skills.length ? prev.skills : [{ group: "", items: [] }];
+      const last = groups.length - 1;
+      return {
+        ...prev,
+        skills: groups.map((g, i) =>
+          i === last ? { ...g, items: [...g.items.filter(hasText), skill] } : g
+        ),
+      };
+    });
 
   const undoImprovement = () => {
     if (!improvement) return;
@@ -849,6 +870,7 @@ export function useWorkspace() {
     improvement,
     improve,
     undoImprovement,
+    addSkill,
     approveCheck,
 
     cvs,

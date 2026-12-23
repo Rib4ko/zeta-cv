@@ -249,12 +249,14 @@ export function ChoiceList<T extends string | number>({
   value,
   options,
   onChange,
+  note,
   disabled,
 }: {
   title: string;
   value: T;
-  options: { value: T; label: string; hint?: string }[];
+  options: { value: T; label: string; hint?: string; badge?: string }[];
   onChange: (value: T) => void;
+  note?: string;
   disabled?: boolean;
 }) {
   const name = useId();
@@ -275,7 +277,14 @@ export function ChoiceList<T extends string | number>({
               className="sr-only"
             />
             <span className="min-w-0 flex-1">
-              <span className="block text-[17px] leading-snug">{o.label}</span>
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[17px] leading-snug">
+                {o.label}
+                {o.badge && (
+                  <span className="rounded-full bg-tint-soft px-2 py-0.5 text-[13px] font-semibold text-tint">
+                    {o.badge}
+                  </span>
+                )}
+              </span>
               {o.hint && (
                 <span className="mt-0.5 block text-[15px] leading-snug text-ink-2">{o.hint}</span>
               )}
@@ -288,20 +297,23 @@ export function ChoiceList<T extends string | number>({
           </label>
         ))}
       </div>
+      {note && <p className="mt-2 px-4 text-[14px] leading-snug text-ink-2">{note}</p>}
     </fieldset>
   );
 }
 
-export function Segmented<T extends string>({
+export function Segmented<T extends string | number>({
   label,
   value,
   options,
   onChange,
+  disabled,
 }: {
   label: string;
   value: T;
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
+  disabled?: boolean;
 }) {
   return (
     <div role="group" aria-label={label} className="flex rounded-[12px] bg-fill p-[3px]">
@@ -310,6 +322,7 @@ export function Segmented<T extends string>({
           key={o.value}
           type="button"
           aria-pressed={o.value === value}
+          disabled={disabled}
           onClick={() => onChange(o.value)}
           className={cn(
             "min-h-11 flex-1 rounded-[9px] px-2 text-[15px] transition-colors",

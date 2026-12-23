@@ -29,11 +29,11 @@ function makeState(): AutosaveState {
     sourceText: "Mon parcours",
     jobDescription: "Offre",
     jobLanguage: "fr",
-    embellishmentLevel: 5,
+    chosenLevel: 5,
     overrides: { fontScale: 1.1, density: 0.2, marginMm: 14 },
     useManualLayout: true,
     photoSource: { raw: RAW, crop: { zoom: 1.6, offsetX: 0.1, offsetY: -0.4 } },
-    improvement: { before: structuredClone(doc), missing: ["SAP"], lost: false },
+    improvement: { before: structuredClone(doc), after: structuredClone(doc), missing: ["SAP"], level: 5 },
   };
 }
 
@@ -57,7 +57,9 @@ describe("autosave", () => {
     expect(writeAutosave(store, state)).toBe("saved");
     const back = loadAutosave(store)!;
     expect(back.improvement?.before.basics.photoDataUrl).toBeUndefined();
+    expect(back.improvement?.after.basics.photoDataUrl).toBeUndefined();
     back.improvement!.before.basics.photoDataUrl = PHOTO;
+    back.improvement!.after.basics.photoDataUrl = PHOTO;
     expect(back).toEqual(state);
     clearAutosave(store);
     expect(loadAutosave(store)).toBeNull();
@@ -69,7 +71,7 @@ describe("autosave", () => {
 
     const a = makeStore(full - 1);
     expect(writeAutosave(a, state)).toBe("saved");
-    expect(loadAutosave(a)).toMatchObject({ photoSource: null, improvement: { lost: false } });
+    expect(loadAutosave(a)).toMatchObject({ photoSource: null, improvement: { level: 5 } });
 
     const b = makeStore(full - RAW.length - 200);
     expect(writeAutosave(b, state)).toBe("saved");
@@ -124,12 +126,12 @@ describe("saves from before the guided steps", () => {
     activeProvider: "gemini",
   };
 
-  it("still open, with the strongest change level brought down", () => {
+  it("still open, and let the app recommend an option", () => {
     expect(parseAutosave(JSON.stringify(old))).toMatchObject({
       doc: { summary: "Mon profil" },
       template: "rabat",
       step: "start",
-      embellishmentLevel: 5,
+      chosenLevel: null,
       improvement: null,
     });
   });

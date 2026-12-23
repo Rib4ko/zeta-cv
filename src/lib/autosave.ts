@@ -1,12 +1,12 @@
 import { z } from "zod";
 import {
+  ChangeLevelSchema,
   LanguageSchema,
   ResumeDocumentSchema,
   SAMPLE_RESUMES,
   TemplateIdSchema,
   type ResumeDocument,
 } from "./schema";
-import { toChangeLevel } from "./change-level";
 import { blankResume } from "./edit-resume";
 import { ACCENT_PATTERN } from "./templates";
 
@@ -32,8 +32,8 @@ const AutosaveSchema = z.object({
   jobDescription: z.string().catch(""),
   /** Language the improved CV is written in, once the user has chosen one. */
   jobLanguage: LanguageSchema.nullable().catch(null),
-  /** Older saves use a 0–10 scale. */
-  embellishmentLevel: z.number().catch(2).transform(toChangeLevel),
+  /** Null until the user picks an option. Until then the app uses the one it recommends. */
+  chosenLevel: ChangeLevelSchema.nullable().catch(null),
   overrides: z
     .object({ fontScale: z.number(), density: z.number(), marginMm: z.number() })
     .catch({ fontScale: 1, density: 0.5, marginMm: 12 }),
@@ -46,7 +46,13 @@ const AutosaveSchema = z.object({
     .nullable()
     .catch(null),
   improvement: z
-    .object({ before: ResumeDocumentSchema, missing: z.array(z.string()), lost: z.boolean() })
+    .object({
+      before: ResumeDocumentSchema,
+      /** As the AI left it, to tell the user's later edits apart. */
+      after: ResumeDocumentSchema,
+      missing: z.array(z.string()),
+      level: ChangeLevelSchema,
+    })
     .nullable()
     .catch(null),
 });
@@ -65,12 +71,16 @@ export function isUntouchedSample(doc: ResumeDocument): boolean {
   return JSON.stringify(withoutPhoto(doc)) === JSON.stringify(SAMPLE_RESUMES[doc.language]);
 }
 
-/** The live résumé already holds the photo, so the earlier version doesn't need its own copy. */
+/** The live résumé already holds the photo, so the earlier versions don't need their own copy. */
 export function serializeAutosave(state: AutosaveState): string {
   const { improvement } = state;
   return JSON.stringify({
     ...state,
-    improvement: improvement && { ...improvement, before: withoutPhoto(improvement.before) },
+    improvement: improvement && {
+      ...improvement,
+      before: withoutPhoto(improvement.before),
+      after: withoutPhoto(improvement.after),
+    },
   });
 }
 

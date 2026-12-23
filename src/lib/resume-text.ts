@@ -57,32 +57,3 @@ export function resumeToText(input: ResumeDocument): string {
     .join("\n")
     .trim();
 }
-
-/**
- * Turns the AI's answer into the CV to show. Contact details are facts, so they are never taken
- * from the AI, and it knows nothing about the photo or the order the user gave the sections.
- */
-export function mergeImproved(before: ResumeDocument, next: ResumeDocument): ResumeDocument {
-  const translated = before.language !== next.language;
-  const keep = (mine: string, theirs: string) => (translated && hasText(theirs) ? theirs : mine);
-  return {
-    ...next,
-    basics: {
-      ...before.basics,
-      name: keep(before.basics.name, next.basics.name),
-      location: keep(before.basics.location, next.basics.location),
-      headline: hasText(next.basics.headline) ? next.basics.headline : before.basics.headline,
-    },
-    sectionOrder: before.sectionOrder,
-    openBlanks: before.openBlanks,
-  };
-}
-
-/** True when the AI's version has fewer entries than the CV it was given. */
-export function lostEntries(before: ResumeDocument, next: ResumeDocument): boolean {
-  const a = withoutBlanks(before);
-  const b = withoutBlanks(next);
-  return (["experience", "education", "projects", "languages", "certifications"] as const).some(
-    (key) => b[key].length < a[key].length
-  );
-}

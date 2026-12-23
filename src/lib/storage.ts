@@ -1,5 +1,6 @@
 "use client";
 
+import type { ChangeLevel } from "./change-level";
 import type { ResumeDocument, TemplateId } from "./schema";
 
 /** A CV in "My CVs". The one being worked on lives in the autosave until the user leaves it. */
@@ -15,7 +16,8 @@ export interface SavedCv {
   pageMode: "single" | "multi";
   sourceText: string;
   jobDescription: string;
-  embellishmentLevel: number;
+  /** Missing on CVs saved before the app recommended an option. */
+  chosenLevel?: ChangeLevel | null;
   doc: ResumeDocument;
 }
 
