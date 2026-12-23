@@ -6,6 +6,7 @@ import { STEPS, type Step } from "@/lib/autosave";
 import { LANGUAGE_NAMES, UI_LANGUAGES, type UiLanguage } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
+import { Logo } from "./Logo";
 import { screen } from "./useNav";
 import { useCv } from "./useWorkspace";
 
@@ -72,10 +73,8 @@ export function Header() {
   const cv = useCv();
   return (
     <header className="zeta-no-print sticky top-0 z-30 border-b border-line bg-canvas/95 backdrop-blur-xl lg:h-(--header)">
-      <div className="relative flex min-h-14 flex-wrap items-center gap-x-3 px-4 lg:h-full lg:px-6">
-        <span className="whitespace-nowrap text-[18px] font-bold tracking-[-0.02em]" dir="ltr">
-          Zeta CV
-        </span>
+      <div className="relative flex min-h-14 flex-wrap items-center gap-x-2 px-4 lg:h-full xl:gap-x-3 xl:px-6">
+        <Logo className="h-4 w-auto shrink-0 xl:h-5" />
         <SaveState />
         <div className="hidden lg:block">
           <StepBar />
