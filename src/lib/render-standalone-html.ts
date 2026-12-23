@@ -111,8 +111,8 @@ export function getResumeCss(
 ): string {
   const th = resolveTheme(template, accent);
   const fontStack = isRtl
-    ? `'${th.arabicFont}', 'Inter', sans-serif`
-    : `'Inter', '${th.arabicFont}', sans-serif`;
+    ? `'Tajawal', 'Inter', sans-serif`
+    : `'Inter', 'Tajawal', sans-serif`;
 
   return `
 ${fontFaceCss}
@@ -283,8 +283,6 @@ export function buildPublicFontFaceCss(): string {
 @font-face { font-family: 'Inter'; src: url('/fonts/Inter-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: block; }
 @font-face { font-family: 'Tajawal'; src: url('/fonts/Tajawal-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: block; }
 @font-face { font-family: 'Tajawal'; src: url('/fonts/Tajawal-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: block; }
-@font-face { font-family: 'Noto Sans Arabic'; src: url('/fonts/NotoSansArabic-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: block; }
-@font-face { font-family: 'Noto Sans Arabic'; src: url('/fonts/NotoSansArabic-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: block; }
 `;
 }
 

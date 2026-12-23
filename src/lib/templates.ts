@@ -9,7 +9,6 @@ export interface TemplateTheme {
   nameColor: string;
   headerBorderWidth: string;
   photoRadius: string;
-  arabicFont: string;
 }
 
 export interface TemplateLayout {
@@ -90,7 +89,6 @@ const THEMES: Record<TemplateId, TemplateTheme> = {
     nameColor: "#0F172A",
     headerBorderWidth: "1.4pt",
     photoRadius: "4pt",
-    arabicFont: "Noto Sans Arabic",
   },
   modern: {
     accent: "#0A66C2",
@@ -99,7 +97,6 @@ const THEMES: Record<TemplateId, TemplateTheme> = {
     nameColor: "#0F172A",
     headerBorderWidth: "1.6pt",
     photoRadius: "8pt",
-    arabicFont: "Tajawal",
   },
   compact: {
     accent: "#1F2937",
@@ -108,7 +105,6 @@ const THEMES: Record<TemplateId, TemplateTheme> = {
     nameColor: "#111827",
     headerBorderWidth: "1.1pt",
     photoRadius: "5pt",
-    arabicFont: "Tajawal",
   },
   rabat: {
     accent: "#1F4E79",
@@ -117,7 +113,6 @@ const THEMES: Record<TemplateId, TemplateTheme> = {
     nameColor: "#15171C",
     headerBorderWidth: "0",
     photoRadius: "4pt",
-    arabicFont: "Tajawal",
   },
   settat: {
     accent: "#1C6E5A",
@@ -126,7 +121,6 @@ const THEMES: Record<TemplateId, TemplateTheme> = {
     nameColor: "#15171C",
     headerBorderWidth: "0",
     photoRadius: "9pt",
-    arabicFont: "Tajawal",
   },
   casablanca: {
     accent: "#1F3A5F",
@@ -135,7 +129,6 @@ const THEMES: Record<TemplateId, TemplateTheme> = {
     nameColor: "#15171C",
     headerBorderWidth: "0",
     photoRadius: "50%",
-    arabicFont: "Tajawal",
   },
   agadir: {
     accent: "#0B7285",
@@ -144,7 +137,6 @@ const THEMES: Record<TemplateId, TemplateTheme> = {
     nameColor: "#FFFFFF",
     headerBorderWidth: "0",
     photoRadius: "50%",
-    arabicFont: "Tajawal",
   },
 };
 
