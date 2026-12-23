@@ -7,24 +7,29 @@ const slide = (name, bg, title, body, act) => {
   const s = document.createElement("section"); s.className = `slide ${bg}`; s.dataset.name = name;
   s.innerHTML = `${title ? `<h1>${title}</h1>` : ""}${body}<svg class="logo" style="z-index:9" viewBox="0 -1.34 516.26 102.89"><path fill="${bg === "k" ? C.w : C.k}" d="${LOGO_PATH}"/></svg><div class="act" style="z-index:9">${act}</div>`;
   document.body.append(s);
+  // Each headline line starts at the same place to the eye, whatever its first letter.
+  const h = s.querySelector("h1"); if (!h) return;
+  h.innerHTML = h.innerHTML.split("<br>").map((l) => `<span class="l">${l}</span>`).join("");
+  document.fonts.load("700 112px Rubik").then(() => { const c = document.createElement("canvas").getContext("2d"); c.font = "700 112px Rubik"; h.querySelectorAll(".l").forEach((l) => { l.style.marginLeft = `${64 + c.measureText(l.textContent).actualBoundingBoxLeft}px`; }); });
 };
-const THREAD = { a: 706, b: 1088 };
+const THREAD = { a: 679, b: 1131 };
 // A piece of a real CV or screen: file, crop in its own CSS pixels, place and scale on the post.
 const crop = (file, own, x, y, w, h, cx, cy, k, css = "") => `<div style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:#fff url(${file}) ${-cx * k}px ${-cy * k}px / ${own * k}px auto no-repeat;${css}"></div>`;
 const face = (who, x, y, s, r = s / 2, fix = (a) => a) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 400 400"><clipPath id="c${who}${x | 0}"><rect width="400" height="400" rx="${r / s * 400}"/></clipPath><g clip-path="url(#c${who}${x | 0})">${fix(FACES[who]).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</g></svg>`;
 
 /* 1. Word */
 {
-  const px = 150, py = 452, pw = 780, P = [
+  const px = 176, py = 446, pw = 728, P = [
     // still hanging on the page
     [205, 505, 300, 30, C.p, 0], [205, 560, 210, 18, C.k, 3], [212, 610, 330, 18, C.k, 9], [250, 690, 380, 18, C.k, -13], [640, 742, 220, 18, C.k, 38], [330, 792, 200, 26, C.p, 24],
     // in the air
     [90, 838, 250, 18, C.k, -52], [560, 850, 330, 18, C.k, 17], [820, 880, 210, 18, C.k, -64], [240, 912, 340, 18, C.k, 33], [470, 948, 260, 26, C.p, -38],
     // on the heap
+    [170, 968, 240, 18, C.k, -41], [640, 948, 250, 18, C.k, 29], [30, 1040, 260, 20, C.k, -8], [760, 1044, 300, 20, C.p, 9], [420, 1088, 300, 20, C.k, -12], [180, 1108, 260, 20, C.k, 19], [700, 1130, 300, 20, C.k, 7], [500, 1140, 260, 20, C.k, -6],
     [20, 1010, 300, 20, C.k, 24], [690, 1000, 330, 20, C.k, -21], [330, 1032, 380, 20, C.k, 11], [120, 1072, 330, 20, C.k, -17], [560, 1062, 400, 20, C.k, 14], [850, 1080, 240, 28, C.p, -33], [-40, 1098, 300, 20, C.k, 6],
     [250, 1120, 420, 20, C.k, 5], [620, 1122, 340, 20, C.k, -9], [40, 1150, 380, 28, C.p, -5], [430, 1160, 420, 20, C.k, -3], [800, 1158, 330, 20, C.k, 4], [-30, 1184, 420, 20, C.k, 1], [400, 1190, 330, 28, C.p, 2], [740, 1188, 380, 20, C.k, -1]];
   slide("word", "y", `J’ai bougé<br>la photo<br>de <span style="color:${C.r}">1 mm.</span>`, svg(`
-    <rect x="${px}" y="${py}" width="${pw}" height="560" fill="#fff"/>
+    <rect x="${px}" y="${py}" width="${pw}" height="752" fill="#fff"/>
     <rect x="676" y="500" width="196" height="196" rx="24" fill="none" stroke="${C.k}" stroke-width="4" stroke-dasharray="4 13" stroke-linecap="round"/>
     ${face("khalid", 690, 508, 196, 24)}
     <path d="M905 604h62m-20-20l22 20l-22 20" fill="none" stroke="${C.r}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
@@ -33,12 +38,12 @@ const face = (who, x, y, s, r = s / 2, fix = (a) => a) => `<svg x="${x}" y="${y}
 
 /* 2. The red thread between the offer and the CV */
 {
-  const app = "../../../reels/_shared/app/hicham-job.png", k = 952 / 358, top = 330, cv = 872;
+  const app = "../../../reels/_shared/app/hicham-job.png", k = 952 / 358, top = 326, cv = 868;
   slide("offre", "v", `Colle l’offre.<br>Ton CV répond.`,
-    crop(app, 390, 64, top, 952, 512, 16, 304, k, "border-radius:44px;") +
-    crop("../_kit/lang-fr.png", 794, 64, cv, 952, 328, 33, 331, k, "border-radius:44px;") + svg(`
-    <path d="M238 ${THREAD.a}H930C1064 ${THREAD.a} 1064 ${THREAD.b} 930 ${THREAD.b}H128" fill="none" stroke="${C.r}" stroke-width="12" stroke-linecap="round"/>
-    <g transform="translate(128 ${THREAD.b}) rotate(-9)"><path d="M10 0C-6 -15 -34 -13 -118 0C-34 13 -6 15 10 0Z" fill="${C.k}"/><path d="M-26 0h22" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g>`, 3), "Lien en bio");
+    crop(app, 390, 64, top, 952, 502, 16, 304, k, "border-radius:44px;") +
+    crop("../_kit/lang-fr.png", 794, 64, cv, 952, 338, 36, 331, 2.45, "border-radius:44px;") + svg(`
+    <path d="M238 ${THREAD.a}H930C1064 ${THREAD.a} 1064 ${THREAD.b} 930 ${THREAD.b}H142" fill="none" stroke="${C.r}" stroke-width="10" stroke-linecap="round"/>
+    <g transform="translate(142 ${THREAD.b}) rotate(-9)"><path d="M10 0C-6 -15 -34 -13 -118 0C-34 13 -6 15 10 0Z" fill="${C.k}"/><path d="M-26 0h22" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g>`, 3), "Lien en bio");
 }
 
 /* 3. Send me your CV now */
@@ -117,5 +122,5 @@ const face = (who, x, y, s, r = s / 2, fix = (a) => a) => `<svg x="${x}" y="${y}
   const u = 8.55, x0 = (1080 - 88 * u) / 2, y0 = 326, h = 14 * u, items = [[0, 88, "Le poste de l’offre, en titre"], [47, 37, "Bon numéro"], [25.5, 37, "Vrai e-mail"], [4, 37, "Une page"], [0, 88, "PDF, pas Word"]];
   slide("cinq", "y", `5 lignes à vérifier<br>avant d’envoyer.`, svg(items.map(([x, w, t], i) => { const X = x0 + x * u, Y = y0 + i * 21.5 * u;
     return bar(X, Y, w * u, h, C.k) + T(X + (w > 50 ? 50 : w * u / 2), Y + h / 2 + 16, t, 46, C.w, w > 50 ? "" : 'text-anchor="middle"'); }).join("") +
-    `<path d="M${x0 + 88 * u - 96} ${y0 + 56}l34 36l84-104" fill="none" stroke="${C.r}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>`), "Enregistre-le.");
+    `<path d="M${x0 + 88 * u - 74} ${y0 + 54}l32 34l86-108" fill="none" stroke="${C.r}" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>`), "Enregistre-le.");
 }
