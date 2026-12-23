@@ -9,6 +9,7 @@ import type {
   SkillGroup,
 } from "./schema";
 import type { TemplateLayout } from "./templates";
+import { mentions } from "./utils";
 
 /** Sections made of separate entries that can be added, deleted and moved. */
 export const LIST_KEYS = [
@@ -72,6 +73,10 @@ export function withoutBlanks(doc: ResumeDocument): ResumeDocument {
     certifications: doc.certifications.filter(hasText),
   };
 }
+
+/** "EST Salé" already says where it is, so Salé is not repeated after it. */
+export const schoolLine = ({ school, location }: { school: string; location: string }) =>
+  [school, mentions(school, location) ? "" : location].filter(hasText).join(" — ");
 
 export function entryHasContent(doc: ResumeDocument, key: ListKey, index: number): boolean {
   const entry = doc[key][index];

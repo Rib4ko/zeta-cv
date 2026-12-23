@@ -1,6 +1,6 @@
 import type { ResumeDocument, TemplateId } from "./schema";
 import { SECTION_LABELS, escapeHtml, renderBidiHtml } from "./language";
-import { hasText, orderSections, withoutBlanks } from "./edit-resume";
+import { hasText, orderSections, schoolLine, withoutBlanks } from "./edit-resume";
 import { layoutVarsToInlineCss, type LayoutVars } from "./autofit";
 import {
   ICON_PATHS,
@@ -371,7 +371,7 @@ export function renderStandaloneResumeHtml(args: {
         .map(
           (ed) => `<article class="zeta-entry compact">
   <div class="zeta-entry-head">
-    <div><div class="zeta-entry-title"><strong>${t(ed.degree)}</strong></div><div class="zeta-company">${[ed.school, ed.location].filter(hasText).map(t).join(" — ")}</div></div>
+    <div><div class="zeta-entry-title"><strong>${t(ed.degree)}</strong></div><div class="zeta-company">${t(schoolLine(ed))}</div></div>
     <div class="zeta-period" dir="ltr">${escapeHtml(ed.period)}</div>
   </div>
   ${ed.details.trim() ? `<p class="zeta-desc">${t(ed.details)}</p>` : ""}

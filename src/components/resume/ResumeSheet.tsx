@@ -9,6 +9,7 @@ import {
   hasText,
   orderSections,
   parsePath,
+  schoolLine,
   sectionHasContent,
   type ListKey,
   type ResumePath,
@@ -410,7 +411,7 @@ export function ResumeSheet({
       )),
     education: () =>
       doc.education.map((edu, eIdx) => {
-        const school = [edu.school, edu.location].filter(hasText).join(" — ");
+        const school = schoolLine(edu);
         return (
           <article key={eIdx} {...entryProps("education", eIdx, "zeta-entry compact")}>
             <div className="zeta-entry-head">

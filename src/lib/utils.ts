@@ -16,6 +16,20 @@ export function cleanPlainText(input: string): string {
     .trim();
 }
 
+/** Lower case without accents or punctuation, so small spelling differences don't matter. */
+export const plain = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f\u064b-\u065f]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/[^\p{L}\p{N}+#]+/gu, " ")
+    .trim();
+
+/** True when the words of `term` appear in `text` in that order, as whole words. */
+export const mentions = (text: string, term: string) =>
+  plain(term) !== "" && ` ${plain(text)} `.includes(` ${plain(term)} `);
+
 export function slugifyFilename(name: string): string {
   const base = name
     .normalize("NFKD")

@@ -79,7 +79,7 @@ describe("deleting", () => {
       "exp-1",
       "exp-3",
     ]);
-    expect(headings(removeNode(en, { section: "projects" }))).not.toContain("Selected Projects");
+    expect(headings(removeNode(en, { section: "projects" }))).not.toContain("Projects");
     expect(headings(removeNode(en, { section: "summary" }))).not.toContain("Summary");
   });
 
@@ -103,7 +103,7 @@ describe("moving", () => {
   it("moves a section past hidden ones, in the PDF too", () => {
     // Certifications is empty, so Languages must jump over it in one step.
     const { doc } = moveNode(en, { section: "languages" }, -1, classic)!;
-    expect(headings(doc).slice(-2)).toEqual(["Languages", "Technical Skills"]);
+    expect(headings(doc).slice(-2)).toEqual(["Languages", "Skills"]);
     expect(moveNode(en, { section: "summary" }, -1, classic)).toBeNull();
     expect(moveNode(en, { section: "languages" }, 1, classic)).toBeNull();
   });
@@ -114,10 +114,10 @@ describe("moving", () => {
       "Summary",
       "Experience",
       "Education",
-      "Selected Projects",
+      "Projects",
     ]);
     const second = moveNode(first, { section: "languages" }, -1, casablanca)!.doc;
-    expect(headings(second, "casablanca").slice(4)).toEqual(["Contact", "Languages", "Technical Skills"]);
+    expect(headings(second, "casablanca").slice(4)).toEqual(["Contact", "Languages", "Skills"]);
     expect(headings(second).slice(0, 4)).toEqual(headings(first).slice(0, 4));
     expect([...second.sectionOrder!].sort()).toEqual([...new Set(second.sectionOrder)].sort());
     expect(second.sectionOrder).toHaveLength(8);
