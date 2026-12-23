@@ -1,0 +1,6 @@
+.hyperframes/
+node_modules/
+.thumbnails/
+assets/bgm/
+assets/sfx/
+.media/

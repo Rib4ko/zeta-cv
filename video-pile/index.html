@@ -45,14 +45,12 @@
   .scanbeam { left: 0; top: 0; width: 1920px; height: 8px; opacity: 0; z-index: 5; }
   .scanbeam.red { background: #ff2d44; box-shadow: 0 0 60px 22px rgba(255,45,68,.6); }
   .scanbeam.green { left: 570px; width: 780px; background: #c8ff4d; box-shadow: 0 0 60px 20px rgba(200,255,77,.55); }
-  .counter { position: absolute; right: 60px; top: 220px; z-index: 7; background: rgba(7,8,12,.88); border: 3px solid #333846; border-radius: 24px; padding: 16px 30px; text-align: right; }
-  .counter b { display: block; font-size: 84px; line-height: 1; font-variant-numeric: tabular-nums; min-width: 190px; }
-  .counter span { font-size: 28px; color: #aab0bd; }
   .bigstamp { position: absolute; left: 610px; top: 440px; width: 700px; z-index: 9; font-size: 130px; font-weight: 700; text-align: center; color: #ff2d44; border: 14px solid #ff2d44; border-radius: 26px; padding: 14px 0; background: rgba(255,255,255,.95); opacity: 0; }
   .lines { position: absolute; left: 0; top: -100px; width: 1920px; height: 1280px; background: repeating-linear-gradient(transparent 0 26px, rgba(255,255,255,.14) 26px 32px); }
   .tri { position: absolute; left: 810px; top: 440px; display: flex; z-index: 9; }
   .tri i { display: block; width: 0; height: 0; border-top: 100px solid transparent; border-bottom: 100px solid transparent; border-right: 150px solid #fff; }
-  .cvbox { position: absolute; width: 700px; height: 990px; left: 610px; top: 45px; perspective: 2000px; }
+  .cvwrap { position: absolute; left: 610px; top: 45px; width: 700px; height: 990px; }
+  .cvbox { position: absolute; width: 700px; height: 990px; left: 0; top: 0; perspective: 2000px; }
   .cvbox img { position: absolute; left: 0; top: 0; width: 700px; height: 990px; }
   .piece { position: absolute; width: 350px; height: 110px; background-image: url("assets/cv-agadir.png"); background-size: 700px 990px; }
   .side { position: absolute; top: 440px; width: 500px; font-size: 76px; font-weight: 700; letter-spacing: -.035em; line-height: 1.08; z-index: 8; }
@@ -68,24 +66,14 @@
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="34" data-width="1920" data-height="1080">
+<div id="root" data-composition-id="main" data-start="0" data-duration="30.5" data-width="1920" data-height="1080">
   <div class="abs" id="glow"></div>
   <div class="abs" id="dust"></div>
   <div class="abs" id="world">
-  <div id="c1" class="scene clip" style="z-index:1" data-start="0" data-duration="3.6" data-track-index="1">
-    <div class="card" id="job" style="left:560px;top:150px;width:800px">
-      <small>Offre d’emploi</small><b>Chargé(e) de clientèle</b><span>Atlas Services · Casablanca</span>
-    </div>
-    <div class="ring" id="ring1"></div>
-    <div class="big cap" id="one" style="top:500px;font-size:230px">1 offre</div>
-    <div class="big cap" id="alone" style="top:790px;font-size:90px"><span class="dim">Une seule.</span></div>
-  </div>
-
-  <div id="c2" class="scene clip" style="z-index:1" data-start="3.6" data-duration="12.5" data-track-index="1">
+  <div id="c2" class="scene clip" style="z-index:1" data-start="0" data-duration="12.6" data-track-index="1">
     <div class="abs world" id="pileWrap"><div class="abs" id="pile"><div id="grid"></div></div></div>
     <div class="abs scanbeam red" id="scan"></div>
     <div class="abs veilTop"></div>
-    <div class="counter" id="counter"><b id="count">0</b><span>candidatures</span></div>
     <div class="big cap" id="many" style="top:70px;font-size:100px">des centaines de CV</div>
     <div class="big cap" id="yours" style="top:840px;font-size:100px">le <span class="lime">vôtre</span> est là… quelque part</div>
     <div class="big cap" id="soft" style="top:60px;font-size:96px">un logiciel fait le tri</div>
@@ -100,7 +88,7 @@
     <div class="big cap" id="again" style="top:790px;font-size:90px">On recommence.</div>
   </div>
 
-  <div id="c3" class="scene clip" style="z-index:1" data-start="16.1" data-duration="8.35" data-track-index="1">
+  <div id="c3" class="scene clip" style="z-index:1" data-start="12.6" data-duration="8.35" data-track-index="1">
     <div class="ring" id="ring2"></div><div class="ring" id="ring3"></div>
     <div class="big cap" id="zeta" style="top:350px;font-size:260px">Zeta <span class="lime">CV</span></div>
     <div class="big cap" id="this" style="top:260px;font-size:70px"><span class="dim">Cette fois, avec</span></div>
@@ -111,15 +99,14 @@
     </div>
     <div class="big cap" id="ai" style="top:70px;font-size:80px">L’IA lit l’offre</div>
     <div class="big cap" id="grab" style="top:70px;font-size:80px">elle attrape <span class="lime">ses mots</span></div>
-    <div class="big cap" id="build" style="top:500px;font-size:74px"></div>
-    <div class="cvbox" id="asm"></div>
+    <div class="cvwrap"><div class="cvbox" id="asm"></div></div>
     <div class="side" id="s-build" style="left:90px;width:480px">Reconstruit pour <span class="lime">ce poste</span></div>
     <div class="word" id="w0">relation client</div><div class="word" id="w1">CRM</div><div class="word" id="w2">suivi des réclamations</div><div class="word" id="w3">travail en équipe</div><div class="word" id="w4">français courant</div>
     <div id="burst3" class="abs"></div>
   </div>
 
-  <div id="c4" class="scene clip" style="z-index:1" data-start="24.45" data-duration="3.7" data-track-index="1">
-    <div class="cvbox" id="cvbox"><img id="cvA" src="assets/cv-agadir.png" alt="" /><img id="cvB" src="assets/cv-casablanca.png" alt="" /><div class="hl" id="h0" style="left:36px;top:335px;width:290px"></div><div class="hl" id="h1" style="left:36px;top:360px;width:290px"></div><div class="hl" id="h2" style="left:36px;top:382px;width:290px"></div></div>
+  <div id="c4" class="scene clip" style="z-index:1" data-start="20.95" data-duration="3.7" data-track-index="1">
+    <div class="cvwrap"><div class="cvbox" id="cvbox"><img id="cvA" src="assets/cv-agadir.png" alt="" /><img id="cvB" src="assets/cv-casablanca.png" alt="" /><div class="hl" id="h0" style="left:36px;top:335px;width:290px"></div><div class="hl" id="h1" style="left:36px;top:360px;width:290px"></div><div class="hl" id="h2" style="left:36px;top:382px;width:290px"></div></div></div>
     <div class="side" id="s-soft" style="left:70px">Clair pour le <span class="lime">logiciel</span></div>
     <div class="side" id="s-human" style="left:1380px;width:500px">Beau pour le <span class="lime">recruteur</span></div>
     <div class="pill" id="ok" style="left:150px;top:690px">Lisible ✓</div>
@@ -127,7 +114,7 @@
     <div id="burst4" class="abs"></div>
   </div>
 
-  <div id="c5" class="scene clip" style="z-index:1" data-start="28.15" data-duration="5.85" data-track-index="1">
+  <div id="c5" class="scene clip" style="z-index:1" data-start="24.65" data-duration="5.85" data-track-index="1">
     <div class="abs world"><div class="abs" id="pile2"><div id="grid2"></div></div></div>
     <div class="ring" id="ring4"></div>
     <div class="abs" id="hero"><img src="assets/cv-agadir.png" alt="" /></div>
@@ -139,41 +126,32 @@
   </div>
   </div>
   <div class="abs" id="flash"></div>
-  <audio id="vo" src="assets/voice/b3.wav" data-start="1.2" data-duration="30.65" data-volume="1" data-track-index="30"></audio>
-  <audio id="bgm" src="assets/bgm/bed.mp3" data-start="0" data-duration="34" data-volume="0.26" data-track-index="10"></audio>
-  <audio id="x0" src="assets/sfx/impact-bass-1.mp3" data-start="0.2" data-duration="2.12" data-volume="0.7" data-track-index="11"></audio>
-  <audio id="x1" src="assets/sfx/pop.mp3" data-start="2.7" data-duration="0.72" data-volume="0.5" data-track-index="11"></audio>
-  <audio id="x2" src="assets/sfx/whoosh-cinematic.mp3" data-start="3.3" data-duration="3" data-volume="0.45" data-track-index="12"></audio>
-  <audio id="x3" src="assets/sfx/whoosh-short.mp3" data-start="7.55" data-duration="0.57" data-volume="0.5" data-track-index="11"></audio>
-  <audio id="x4" src="assets/sfx/error.mp3" data-start="9.2" data-duration="0.8" data-volume="0.4" data-track-index="11"></audio>
-  <audio id="x5" src="assets/sfx/impact-bass-2.mp3" data-start="9.22" data-duration="0.9" data-volume="0.5" data-track-index="12"></audio>
-  <audio id="x6" src="assets/sfx/error.mp3" data-start="10.15" data-duration="0.8" data-volume="0.45" data-track-index="11"></audio>
-  <audio id="x7" src="assets/sfx/impact-bass-2.mp3" data-start="10.17" data-duration="0.9" data-volume="0.55" data-track-index="12"></audio>
-  <audio id="x8" src="assets/sfx/build.mp3" data-start="11" data-duration="2.3" data-volume="0.35" data-track-index="11"></audio>
-  <audio id="x9" src="assets/sfx/error.mp3" data-start="11.2" data-duration="0.8" data-volume="0.5" data-track-index="12"></audio>
-  <audio id="x10" src="assets/sfx/impact-bass-2.mp3" data-start="11.22" data-duration="0.9" data-volume="0.65" data-track-index="13"></audio>
-  <audio id="x11" src="assets/sfx/heart.mp3" data-start="12" data-duration="1.35" data-volume="0.9" data-track-index="12"></audio>
-  <audio id="x12" src="assets/sfx/impact-bass-2.mp3" data-start="13.3" data-duration="1" data-volume="0.9" data-track-index="11"></audio>
-  <audio id="x13" src="assets/sfx/glitch-2.mp3" data-start="13.3" data-duration="1" data-volume="0.45" data-track-index="13"></audio>
-  <audio id="x14" src="assets/sfx/click.mp3" data-start="14.3" data-duration="0.37" data-volume="0.8" data-track-index="11"></audio>
-  <audio id="x15" src="assets/sfx/rewind.mp3" data-start="14.9" data-duration="1.2" data-volume="0.65" data-track-index="11"></audio>
-  <audio id="x16" src="assets/sfx/impact-bass-1.mp3" data-start="16.1" data-duration="2.12" data-volume="0.8" data-track-index="11"></audio>
-  <audio id="x17" src="assets/sfx/sparkle.mp3" data-start="17" data-duration="1.8" data-volume="0.45" data-track-index="12"></audio>
-  <audio id="x18" src="assets/sfx/whoosh-short.mp3" data-start="18.3" data-duration="0.57" data-volume="0.45" data-track-index="11"></audio>
-  <audio id="x19" src="assets/sfx/pop.mp3" data-start="20.7" data-duration="0.72" data-volume="0.45" data-track-index="11"></audio>
-  <audio id="x20" src="assets/sfx/pop.mp3" data-start="20.95" data-duration="0.72" data-volume="0.4" data-track-index="12"></audio>
-  <audio id="x21" src="assets/sfx/pop.mp3" data-start="21.2" data-duration="0.72" data-volume="0.4" data-track-index="13"></audio>
-  <audio id="x22" src="assets/sfx/whoosh.mp3" data-start="21.9" data-duration="0.57" data-volume="0.5" data-track-index="11"></audio>
-  <audio id="x23" src="assets/sfx/chime.mp3" data-start="23.9" data-duration="1.6" data-volume="0.4" data-track-index="11"></audio>
-  <audio id="x24" src="assets/sfx/ping.mp3" data-start="25" data-duration="1.32" data-volume="0.35" data-track-index="12"></audio>
-  <audio id="x25" src="assets/sfx/whoosh.mp3" data-start="26.2" data-duration="0.57" data-volume="0.55" data-track-index="11"></audio>
-  <audio id="x26" src="assets/sfx/sparkle.mp3" data-start="26.5" data-duration="1.8" data-volume="0.4" data-track-index="12"></audio>
-  <audio id="x27" src="assets/sfx/whoosh-cinematic.mp3" data-start="28" data-duration="2.5" data-volume="0.5" data-track-index="11"></audio>
-  <audio id="x28" src="assets/sfx/impact-bass-1.mp3" data-start="28.15" data-duration="2.12" data-volume="0.75" data-track-index="13"></audio>
-  <audio id="x29" src="assets/sfx/chime.mp3" data-start="29.6" data-duration="2.5" data-volume="0.4" data-track-index="12"></audio>
-  <audio id="x30" src="assets/sfx/click.mp3" data-start="32.3" data-duration="0.37" data-volume="0.7" data-track-index="11"></audio>
+  <audio id="vo" src="assets/voice/b3-cut.wav" data-start="0.46" data-duration="27.89" data-volume="1" data-track-index="30"></audio>
+  <audio id="bgm" src="assets/bgm/bed-cut.mp3" data-start="0" data-duration="30.5" data-volume="0.26" data-track-index="10"></audio>
+  <audio id="x0" src="assets/sfx/error.mp3" data-start="5.7" data-duration="0.8" data-volume="0.4" data-track-index="11"></audio>
+  <audio id="x1" src="assets/sfx/impact-bass-2.mp3" data-start="5.72" data-duration="0.9" data-volume="0.5" data-track-index="12"></audio>
+  <audio id="x2" src="assets/sfx/error.mp3" data-start="6.65" data-duration="0.8" data-volume="0.45" data-track-index="11"></audio>
+  <audio id="x3" src="assets/sfx/impact-bass-2.mp3" data-start="6.67" data-duration="0.9" data-volume="0.55" data-track-index="12"></audio>
+  <audio id="x4" src="assets/sfx/error.mp3" data-start="7.7" data-duration="0.8" data-volume="0.5" data-track-index="11"></audio>
+  <audio id="x5" src="assets/sfx/impact-bass-2.mp3" data-start="7.72" data-duration="0.9" data-volume="0.65" data-track-index="12"></audio>
+  <audio id="x6" src="assets/sfx/heart.mp3" data-start="8.5" data-duration="1.35" data-volume="0.9" data-track-index="11"></audio>
+  <audio id="x7" src="assets/sfx/impact-bass-2.mp3" data-start="9.8" data-duration="1" data-volume="0.9" data-track-index="12"></audio>
+  <audio id="x8" src="assets/sfx/glitch-2.mp3" data-start="9.8" data-duration="1" data-volume="0.45" data-track-index="13"></audio>
+  <audio id="x9" src="assets/sfx/click.mp3" data-start="10.8" data-duration="0.37" data-volume="0.8" data-track-index="11"></audio>
+  <audio id="x10" src="assets/sfx/impact-bass-1.mp3" data-start="12.6" data-duration="2.12" data-volume="0.8" data-track-index="11"></audio>
+  <audio id="x11" src="assets/sfx/sparkle.mp3" data-start="13.5" data-duration="1.8" data-volume="0.45" data-track-index="12"></audio>
+  <audio id="x12" src="assets/sfx/pop.mp3" data-start="17.2" data-duration="0.72" data-volume="0.45" data-track-index="11"></audio>
+  <audio id="x13" src="assets/sfx/pop.mp3" data-start="17.45" data-duration="0.72" data-volume="0.4" data-track-index="12"></audio>
+  <audio id="x14" src="assets/sfx/pop.mp3" data-start="17.7" data-duration="0.72" data-volume="0.4" data-track-index="13"></audio>
+  <audio id="x15" src="assets/sfx/chime.mp3" data-start="20.4" data-duration="1.6" data-volume="0.4" data-track-index="11"></audio>
+  <audio id="x16" src="assets/sfx/ping.mp3" data-start="21.5" data-duration="1.32" data-volume="0.35" data-track-index="12"></audio>
+  <audio id="x17" src="assets/sfx/sparkle.mp3" data-start="23" data-duration="1.8" data-volume="0.4" data-track-index="11"></audio>
+  <audio id="x18" src="assets/sfx/impact-bass-1.mp3" data-start="24.65" data-duration="2.12" data-volume="0.75" data-track-index="12"></audio>
+  <audio id="x19" src="assets/sfx/chime.mp3" data-start="26.1" data-duration="2.5" data-volume="0.4" data-track-index="11"></audio>
+  <audio id="x20" src="assets/sfx/click.mp3" data-start="28.8" data-duration="0.37" data-volume="0.7" data-track-index="11"></audio>
 </div>
 <script>
+  const L = {"W":1920,"H":1080,"cut":3.5,"glow":"1300px 800px","grid":{"x0":-77,"y0":-340,"cols":17,"rows":11,"mine":[8,5]},"rain":[1300,2100],"fall":[1200,1700],"drop":900,"read":640,"scan2":[60,1030],"bZeta":[960,470],"spots":[[200,300],[1430,270],[620,500],[180,760],[1270,720]],"from":[760,500],"fly":[790,180,130],"hit":[940,190],"bBuilt":[960,540],"bFlip":[960,520],"bHero":[960,560],"bBrand":[960,520],"cursor":[1600,1100,1075,800]};
   // Everything "random" comes from a seed, so each render is the same.
   let seed = 7;
   const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * (seed / 2147483647); };
@@ -207,57 +185,43 @@
 
   // drifting dust, the whole way through
   for (let i = 0; i < 70; i++) {
-    const s = rnd(3, 8), d = el($("dust"), "dot", `left:${rnd(0, 1920)}px;top:${rnd(100, 1500)}px;width:${s}px;height:${s}px;opacity:${rnd(0.12, 0.45)}`);
+    const s = rnd(3, 8), d = el($("dust"), "dot", `left:${rnd(0, L.W)}px;top:${rnd(100, L.H * 1.4)}px;width:${s}px;height:${s}px;opacity:${rnd(0.12, 0.45)}`);
     tl.fromTo(d, { x: 0, y: 0 }, { x: rnd(-90, 90), y: -rnd(250, 700), duration: 34, ease: "none" }, 0);
   }
-  const glow = (color, at) => tl.to("#glow", { background: `radial-gradient(ellipse 1300px 800px at 50% 55%, ${color}, transparent 70%)`, duration: 0.6 }, at);
+  const glow = (color, at) => tl.to("#glow", { background: `radial-gradient(ellipse ${L.glow} at 50% 55%, ${color}, transparent 70%)`, duration: 0.6 }, at);
 
   // ---- the piles -----------------------------------------------------
   const accents = ["#777c88", "#5b7aa8", "#9a7b62", "#6f8f7a", "#8a6f9c"];
   function pile(id) {
     const list = [];
-    for (let r = 0; r < 11; r++) for (let c = 0; c < 17; c++) {
-      const t = el($(id), "t" + (rnd() > 0.55 ? " face" : ""), `left:${-77 + c * 122}px;top:${-340 + r * 162}px;--a:${accents[Math.floor(rnd(0, 5))]}`);
-      t.cx = -77 + c * 122 + 50; t.cy = -340 + r * 162 + 70; t.tilt = rnd(-5, 5);
+    const G = L.grid;
+    for (let r = 0; r < G.rows; r++) for (let c = 0; c < G.cols; c++) {
+      const t = el($(id), "t" + (rnd() > 0.55 ? " face" : ""), `left:${G.x0 + c * 122}px;top:${G.y0 + r * 162}px;--a:${accents[Math.floor(rnd(0, 5))]}`);
+      t.cx = G.x0 + c * 122 + 50; t.cy = G.y0 + r * 162 + 70; t.tilt = rnd(-5, 5);
       list.push(t);
     }
     return list;
   }
   const tiles = pile("grid");
-  const mine = tiles[5 * 17 + 8];
+  const mine = tiles[L.grid.mine[1] * L.grid.cols + L.grid.mine[0]];
   mine.className = "t face mine";
   const you = el(mine, "you"); you.innerHTML = "<u>VOUS</u>";
   const others = tiles.filter((t) => t !== mine);
   others.forEach((t) => { t.mark = document.createElement("i"); t.mark.textContent = "REFUSÉ"; t.mark.setAttribute("data-layout-allow-overlap", ""); t.appendChild(t.mark); });
   gsap.set(you, { opacity: 0, scale: 1.8 });
 
-  // ---- 1. one offer --------------------------------------------------
-  tl.fromTo("#job", { y: -700, rotation: -9 }, { y: 0, rotation: 0, duration: 0.4, ease: "power4.in" }, 0.05);
-  shake(0.45, 22);
-  ring("#ring1", 0.45, "#5b7aa8");
-  tl.fromTo("#job", { scale: 1 }, { scale: 1.06, duration: 0.7, ease: "none", immediateRender: false }, 0.5);
-  gsap.set(["#one", "#alone"], { opacity: 0 });
-  tl.to("#job", { y: -620, scale: 0.6, opacity: 0, duration: 0.25, ease: "power3.in" }, 1.1);
-  slam("#one", 1.25, 2.6); shake(1.4, 14);
-  tl.to("#one", { scale: 1.12, duration: 1.9, ease: "none" }, 1.5);
-  slam("#alone", 2.72);
-
   // ---- 2. hundreds of CVs rain down ----------------------------------
   tiles.forEach((t, i) => {
-    tl.fromTo(t, { x: rnd(-260, 260), y: -rnd(1300, 2100), rotation: rnd(-220, 220), rotationX: rnd(-160, 160) },
+    tl.fromTo(t, { x: rnd(-260, 260), y: -rnd(L.rain[0], L.rain[1]), rotation: rnd(-220, 220), rotationX: rnd(-160, 160) },
       { x: 0, y: 0, rotation: t.tilt, rotationX: 0, duration: rnd(0.55, 0.95), ease: "power2.in" }, 3.55 + (t === mine ? 0.7 : rnd(0, 1.5)));
   });
   tl.fromTo("#pileWrap", { rotationX: 48, scale: 1.5, transformPerspective: 1500 }, { rotationX: 0, scale: 1, duration: 2.3, ease: "power2.inOut" }, 3.6);
-  const n = { v: 0 };
-  const show = () => ($("count").textContent = Math.round(n.v));
-  tl.fromTo(n, { v: 1 }, { v: 247, duration: 3.3, ease: "power2.in", onUpdate: show }, 3.6);
-  tl.fromTo("#counter", { x: 500 }, { x: 0, duration: 0.35, ease: "back.out(1.6)" }, 3.6);
   gsap.set(["#many", "#yours", "#soft", "#r1", "#r2", "#r3", "#and", "#stop", "#again", "#rewind", "#freeze"], { opacity: 0 });
   slam("#many", 3.95); gone("#many", 5.7);
   // there is yours... then it sinks into the crowd
   tl.to(you, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(3)" }, 5.85);
   tl.to(others, { opacity: 0.35, duration: 0.3 }, 5.85);
-  tl.to("#pile", { scale: 1.9, transformOrigin: "949px 540px", duration: 0.7, ease: "power3.inOut" }, 5.8);
+  tl.to("#pile", { scale: 1.9, transformOrigin: `${mine.cx}px ${mine.cy}px`, duration: 0.7, ease: "power3.inOut" }, 5.8);
   tl.to(mine, { rotation: 9, duration: 0.09, yoyo: true, repeat: 5 }, 6.3);
   slam("#yours", 6.05); gone("#yours", 7.45);
   tl.to("#pile", { scale: 1, duration: 0.5, ease: "power3.inOut" }, 7.1);
@@ -268,8 +232,8 @@
   glow("rgba(255,45,68,.3)", 7.6);
   slam("#soft", 7.65); gone("#soft", 9.05);
   tl.to("#scan", { opacity: 1, duration: 0.1 }, 7.6);
-  tl.fromTo("#scan", { y: -20 }, { y: 1100, duration: 0.75, ease: "power1.inOut", yoyo: true, repeat: 1, immediateRender: false }, 7.65);
-  tl.to("#scan", { y: 1100, duration: 0.5 }, 9.3);
+  tl.fromTo("#scan", { y: -20 }, { y: L.H + 20, duration: 0.75, ease: "power1.inOut", yoyo: true, repeat: 1, immediateRender: false }, 7.65);
+  tl.to("#scan", { y: L.H + 20, duration: 0.5 }, 9.3);
   tl.to("#scan", { opacity: 0, duration: 0.2 }, 12.0);
   const wave = others.map(() => Math.floor(rnd(0, 3)));
   [9.2, 10.16, 11.2].forEach((at, w) => {
@@ -277,15 +241,13 @@
       if (wave[i] !== w) return;
       const d = rnd(0, 0.22);
       tl.fromTo(t.mark, { opacity: 0, scale: 3, rotation: rnd(-18, 18) }, { opacity: 1, scale: 1, duration: 0.12, ease: "power4.in", immediateRender: false }, at + d);
-      tl.to(t, { y: rnd(1200, 1700), rotation: rnd(-140, 140), duration: rnd(0.7, 1.1), ease: "power2.in" }, at + d + 0.28);
+      tl.to(t, { y: rnd(L.fall[0], L.fall[1]), rotation: rnd(-140, 140), duration: rnd(0.7, 1.1), ease: "power2.in" }, at + d + 0.28);
     });
     const id = "#r" + (w + 1);
     slam(id, at, 2.4); gone(id, at + 0.82);
     shake(at + 0.02, 16 + w * 9); flash(at, "#ff2d44", 0.22 + w * 0.1, 0.35);
   });
-  tl.to(n, { v: 1, duration: 2.8, ease: "power1.in", onUpdate: show }, 9.2);
   // only yours is left
-  tl.to("#counter", { x: 500, duration: 0.25 }, 12.0);
   tl.to(you, { opacity: 1, scale: 1, duration: 0.25 }, 12.0);
   tl.to("#pile", { scale: 2.7, duration: 1.3, ease: "power2.in" }, 12.0);
   slam("#and", 12.18); gone("#and", 13.2);
@@ -313,8 +275,6 @@
     tl.to(t.mark, { opacity: 0, duration: 0.2 }, at + 0.2);
   });
   tl.to(mine, { filter: "grayscale(0) brightness(1)", duration: 0.4 }, 15.1);
-  tl.to("#counter", { x: 0, duration: 0.2 }, 14.95);
-  tl.to(n, { v: 247, duration: 0.8, ease: "none", onUpdate: show }, 15.0);
   gone("#again", 15.95);
 
   // ---- 5. Zeta CV ----------------------------------------------------
@@ -323,26 +283,26 @@
   gsap.set(["#zeta", "#this", "#offer", "#ai", "#grab", "#s-build"], { opacity: 0 });
   slam("#this", 16.15);
   slam("#zeta", 17.0, 2.8); shake(17.14, 18);
-  burst("burst3", 960, 470, 17.1, 60, 900);
+  burst("burst3", ...L.bZeta, 17.1, 60, 900);
   tl.to("#zeta", { scale: 1.08, duration: 0.9, ease: "none" }, 17.25);
   tl.to(["#zeta", "#this"], { opacity: 0, y: -300, duration: 0.2, ease: "power3.in" }, 18.05);
   // reads the offer
   tl.fromTo("#offer", { opacity: 0, y: 700, rotationX: 50, transformPerspective: 1600 }, { opacity: 1, y: 0, rotationX: 0, duration: 0.45, ease: "back.out(1.2)", immediateRender: false }, 18.2);
   slam("#ai", 18.35); gone("#ai", 20.55);
-  tl.fromTo("#read", { y: -90 }, { y: 640, duration: 1.0, ease: "none", yoyo: true, repeat: 1 }, 18.6);
+  tl.fromTo("#read", { y: -90 }, { y: L.read, duration: 1.0, ease: "none", yoyo: true, repeat: 1 }, 18.6);
   tl.fromTo("#offer em", { backgroundSize: "0% 100%" }, { backgroundSize: "100% 100%", duration: 0.2, stagger: 0.28 }, 18.9);
   // grabs its words
   slam("#grab", 20.7);
   tl.to("#offer", { opacity: 0, scale: 0.5, duration: 0.4, ease: "power3.in" }, 20.85);
-  const spots = [[200, 300], [1430, 270], [620, 500], [180, 760], [1270, 720]];
+  const spots = L.spots;
   spots.forEach(([x, y], i) => {
     const w = "#w" + i, at = 20.75 + i * 0.13;
     gsap.set(w, { opacity: 0 });
-    tl.fromTo(w, { x: 760, y: 500, opacity: 0, scale: 0.3 }, { x, y, opacity: 1, scale: 1.15, duration: 0.35, ease: "back.out(1.8)", immediateRender: false }, at);
+    tl.fromTo(w, { x: L.from[0], y: L.from[1], opacity: 0, scale: 0.3 }, { x, y, opacity: 1, scale: 1.15, duration: 0.35, ease: "back.out(1.8)", immediateRender: false }, at);
     tl.to(w, { x: x + rnd(-50, 50), y: y + rnd(-40, 40), rotation: rnd(-7, 7), duration: 0.5, ease: "sine.inOut" }, at + 0.36);
-    tl.to(w, { x: 790, y: 180 + i * 130, scale: 0.45, rotation: 0, duration: 0.45, ease: "power3.in" }, 22.1 + i * 0.17);
+    tl.to(w, { x: L.fly[0], y: L.fly[1] + i * L.fly[2], scale: 0.45, rotation: 0, duration: 0.45, ease: "power3.in" }, 22.1 + i * 0.17);
     tl.to(w, { opacity: 0, scale: 1.4, duration: 0.12 }, 22.55 + i * 0.17);
-    burst("burst3", 940, 190 + i * 130, 22.55 + i * 0.17, 10, 320);
+    burst("burst3", L.hit[0], L.hit[1] + i * L.fly[2], 22.55 + i * 0.17, 10, 320);
   });
   gone("#grab", 21.85);
   // and rebuilds the CV piece by piece
@@ -355,13 +315,13 @@
   slam("#s-build", 22.4);
   flash(23.95, "#ffffff", 0.45, 0.35);
   tl.fromTo("#asm", { scale: 1 }, { scale: 1.035, duration: 0.18, yoyo: true, repeat: 1, immediateRender: false }, 23.95);
-  burst("burst3", 960, 540, 23.95, 50, 820);
+  burst("burst3", ...L.bBuilt, 23.95, 50, 820);
 
   // ---- 6. software first, then the recruiter -------------------------
   gsap.set(["#cvB", "#s-human", "#s-soft", "#ok", ".hl"], { opacity: 0 });
   slam("#s-soft", 24.5);
   tl.to("#scan2", { opacity: 1, duration: 0.05 }, 24.55);
-  tl.fromTo("#scan2", { y: 60 }, { y: 1030, duration: 1.25, ease: "power1.inOut", immediateRender: false }, 24.55);
+  tl.fromTo("#scan2", { y: L.scan2[0] }, { y: L.scan2[1], duration: 1.25, ease: "power1.inOut", immediateRender: false }, 24.55);
   tl.fromTo(".hl", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, opacity: 1, duration: 0.2, stagger: 0.13 }, 24.95);
   tl.to("#scan2", { opacity: 0, duration: 0.15 }, 25.8);
   tl.fromTo("#ok", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(3)", immediateRender: false }, 25.15);
@@ -372,33 +332,35 @@
   tl.set("#cvB", { opacity: 1 }, 26.38);
   tl.fromTo("#cvbox", { rotationY: -90 }, { rotationY: 0, duration: 0.4, ease: "back.out(1.7)", immediateRender: false }, 26.38);
   slam("#s-human", 26.4);
-  burst("burst4", 960, 520, 26.55, 50, 850);
+  burst("burst4", ...L.bFlip, 26.55, 50, 850);
   tl.to("#cvbox", { scale: 0.45, y: 300, opacity: 0, duration: 0.25, ease: "power3.in" }, 27.9);
 
   // ---- 7. out of the pile --------------------------------------------
   const tiles2 = pile("grid2");
   tiles2.forEach((t) => {
-    const dx = t.cx - 960, dy = t.cy - 540, d = Math.hypot(dx, dy) || 1;
+    const dx = t.cx - L.W / 2, dy = t.cy - L.H / 2, d = Math.hypot(dx, dy) || 1;
     gsap.set(t, { opacity: 0.4, rotation: t.tilt });
     // the shockwave throws the other CVs away
     tl.to(t, { x: (dx / d) * rnd(900, 1600), y: (dy / d) * rnd(900, 1600), rotation: rnd(-220, 220), rotationY: rnd(-180, 180), opacity: 0, duration: rnd(0.8, 1.2), ease: "power3.in" }, 28.5 + d / 4000);
   });
   glow("rgba(200,255,77,.34)", 28.15);
   flash(28.15, "#c8ff4d", 0.6, 0.4);
-  tl.fromTo("#hero", { y: 900, scale: 0.3, rotation: -18 }, { y: 0, scale: 1, rotation: 0, duration: 0.55, ease: "back.out(1.4)" }, 28.15);
-  shake(28.5, 24, 8); ring("#ring4", 28.45); burst("burst5", 960, 560, 28.5, 90, 1100);
+  tl.fromTo("#hero", { y: L.drop, scale: 0.3, rotation: -18 }, { y: 0, scale: 1, rotation: 0, duration: 0.55, ease: "back.out(1.4)" }, 28.15);
+  shake(28.5, 24, 8); ring("#ring4", 28.45); burst("burst5", ...L.bHero, 28.5, 90, 1100);
   gsap.set(["#out", "#brand", "#cta"], { opacity: 0 });
   slam("#out", 28.2, 2.4); gone("#out", 29.4);
-  tl.to("#hero", { y: 900, rotation: 8, opacity: 0, duration: 0.3, ease: "power3.in" }, 29.4);
-  slam("#brand", 29.62, 2.8); shake(29.76, 14); burst("burst5", 960, 520, 29.75, 60, 900);
+  tl.to("#hero", { y: L.drop, rotation: 8, opacity: 0, duration: 0.3, ease: "power3.in" }, 29.4);
+  slam("#brand", 29.62, 2.8); shake(29.76, 14); burst("burst5", ...L.bBrand, 29.75, 60, 900);
   tl.fromTo("#cta", { opacity: 0, y: 200, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(2)", immediateRender: false }, 30.85);
   tl.to("#brand", { y: -40, duration: 0.4, ease: out }, 30.85);
-  tl.fromTo("#cursor", { x: 1600, y: 1100, opacity: 1 }, { x: 1075, y: 800, opacity: 1, duration: 0.7, ease: "power2.inOut", immediateRender: false }, 31.5);
+  tl.fromTo("#cursor", { x: L.cursor[0], y: L.cursor[1], opacity: 1 }, { x: L.cursor[2], y: L.cursor[3], opacity: 1, duration: 0.7, ease: "power2.inOut", immediateRender: false }, 31.5);
   tl.to("#cta", { scale: 0.92, duration: 0.09, yoyo: true, repeat: 1 }, 32.3);
   tl.to("#cursor", { scale: 0.85, duration: 0.09, yoyo: true, repeat: 1 }, 32.3);
-  burst("burst5", 1075, 800, 32.36, 40, 500);
+  burst("burst5", L.cursor[2], L.cursor[3], 32.36, 40, 500);
   tl.to("#brand", { scale: 1.06, duration: 2.6, ease: "none" }, 31.3);
 
+  // the film was timed with an opening scene that is gone: pull everything back
+  tl.shiftChildren(-L.cut, false, 1);
   window.__timelines = window.__timelines || {};
   window.__timelines["main"] = tl;
 </script>

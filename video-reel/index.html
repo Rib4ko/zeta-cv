@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "Inter"; font-weight: 400; src: url("assets/fonts/Inter-Regular.ttf"); }
+  @font-face { font-family: "Inter"; font-weight: 500; src: url("assets/fonts/Inter-Medium.ttf"); }
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("assets/fonts/Inter-SemiBold.ttf"); }
+  @font-face { font-family: "Inter"; font-weight: 700; src: url("assets/fonts/Inter-Bold.ttf"); }
+  :root { --tint: #0066cc; --ink: #1c1c1e; --ink2: #5f5f64; --canvas: #f2f2f7; --hl: #ffe27a; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #fff; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Inter", sans-serif; color: var(--ink); }
+  .scene { position: absolute; inset: 0; overflow: hidden; background: #fff; }
+  .abs { position: absolute; }
+  .fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .center { position: absolute; left: 0; right: 0; text-align: center; }
+  .glow { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,102,204,.26), rgba(0,102,204,0)); }
+  .step { position: absolute; left: 130px; width: 620px; font-size: 76px; line-height: 1.1; font-weight: 700; letter-spacing: -.035em; }
+  .step b { display: block; font-size: 36px; color: var(--tint); margin-bottom: 18px; letter-spacing: 0; }
+  .menubar { position: absolute; top: 0; left: 0; right: 0; height: 52px; background: rgba(255,255,255,.55); display: flex; justify-content: space-between; align-items: center; padding: 0 30px; font-size: 24px; font-weight: 500; }
+  .menubar span { margin-right: 34px; }
+  .note { position: absolute; right: 60px; top: 100px; width: 800px; padding: 34px 38px; border-radius: 36px; background: rgba(255,255,255,.94); box-shadow: 0 30px 70px rgba(10,30,60,.28); display: flex; gap: 28px; }
+  .mail { flex: none; width: 88px; height: 88px; border-radius: 22px; background: linear-gradient(#2f9bff, #0058c9); display: flex; align-items: center; justify-content: center; }
+  .mail svg { width: 54px; height: 54px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linejoin: round; }
+  .note small { display: flex; justify-content: space-between; font-size: 24px; color: var(--ink2); margin-bottom: 8px; }
+  .note strong { display: block; font-size: 33px; line-height: 1.3; font-weight: 600; margin-bottom: 8px; }
+  .note p { font-size: 30px; line-height: 1.35; }
+  .note > div:last-child { flex: 1; }
+  .win { position: absolute; border-radius: 28px; background: var(--canvas); box-shadow: 0 40px 100px rgba(10,40,90,.2); overflow: hidden; }
+  .bar { height: 64px; background: #fff; border-bottom: 1px solid #dcdce1; display: flex; align-items: center; gap: 12px; padding: 0 26px; font-weight: 700; font-size: 24px; }
+  .bar i { width: 16px; height: 16px; border-radius: 50%; background: #d3d3d9; }
+  .bar span { margin-left: 18px; }
+  .label { font-size: 24px; font-weight: 600; color: var(--ink2); margin-bottom: 10px; }
+  .field { background: #fff; border-radius: 16px; padding: 20px 26px; font-size: 32px; line-height: 1.4; margin-bottom: 24px; min-height: 86px; }
+  .field span { display: inline-block; white-space: nowrap; }
+  .btn { display: inline-block; background: var(--tint); color: #fff; font-weight: 600; font-size: 34px; padding: 24px 52px; border-radius: 18px; white-space: nowrap; }
+  .offer { background: #fff; border-radius: 20px; padding: 36px 42px; box-shadow: 0 20px 50px rgba(10,40,90,.14); font-size: 31px; line-height: 1.75; }
+  .offer h3 { font-size: 40px; line-height: 1.3; margin-bottom: 4px; }
+  .offer em { display: block; font-style: normal; color: var(--ink2); font-size: 26px; margin-bottom: 14px; }
+  .kw { display: inline-block; white-space: nowrap; padding: 0 8px; border-radius: 8px; background: linear-gradient(var(--hl), var(--hl)) left / 0% 100% no-repeat; }
+  .fly { position: absolute; left: 0; top: 0; background: var(--hl); border-radius: 10px; padding: 8px 18px; font-size: 30px; font-weight: 600; white-space: nowrap; box-shadow: 0 10px 26px rgba(120,90,0,.22); opacity: 0; }
+  .paper { position: absolute; background: #fff; box-shadow: 0 30px 80px rgba(10,30,60,.22); }
+  .paper img { display: block; width: 100%; height: 100%; }
+  .mark { position: absolute; background: var(--hl); mix-blend-mode: multiply; border-radius: 4px; transform-origin: left center; }
+  .name { position: absolute; top: 40px; width: 140%; left: -20%; text-align: center; font-size: 34px; font-weight: 600; }
+  .room { position: absolute; inset: 0; background: radial-gradient(circle at 18% 28%, rgba(255,214,150,.85), transparent 30%), radial-gradient(circle at 84% 22%, rgba(120,180,255,.6), transparent 32%), radial-gradient(circle at 80% 85%, rgba(255,160,120,.45), transparent 34%), linear-gradient(160deg, #f4e9de, #cfdcec); }
+  .rig { position: absolute; inset: 0; }
+  .phone { position: absolute; z-index: 2; left: 700px; top: 40px; width: 520px; height: 1000px; border-radius: 84px; background: #111318; padding: 15px; box-shadow: 0 50px 90px rgba(20,20,40,.35), inset 0 0 0 3px #555a66; }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 70px; overflow: hidden; background: linear-gradient(170deg, #0e2a57, #2b6fc2 55%, #f0a56b); color: #fff; }
+  .island { position: absolute; top: 20px; left: 50%; margin-left: -70px; width: 140px; height: 40px; border-radius: 20px; background: #000; }
+  .date { margin-top: 100px; text-align: center; font-size: 30px; font-weight: 600; }
+  .time { text-align: center; font-size: 140px; font-weight: 700; line-height: 1.1; letter-spacing: -.03em; }
+  .push { position: absolute; left: 16px; right: 16px; top: 380px; padding: 30px 28px; border-radius: 40px; background: rgba(255,255,255,.95); color: var(--ink); box-shadow: 0 24px 50px rgba(0,0,0,.28); }
+  .ph-row { display: flex; align-items: center; gap: 14px; font-size: 24px; color: var(--ink2); margin-bottom: 18px; }
+  .ph-row .mail { width: 52px; height: 52px; border-radius: 13px; }
+  .ph-row .mail svg { width: 34px; height: 34px; }
+  .ph-row .now { margin-left: auto; }
+  .push strong { display: block; font-size: 40px; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 10px; }
+  .push p { font-size: 30px; line-height: 1.35; }
+  .homebar { position: absolute; bottom: 16px; left: 50%; margin-left: -90px; width: 180px; height: 8px; border-radius: 4px; background: #fff; }
+  .logo { font-size: 180px; font-weight: 700; letter-spacing: -.05em; }
+  .logo span { color: var(--tint); }
+  svg.cursor { position: absolute; left: 0; top: 0; width: 64px; height: 64px; opacity: 0; filter: drop-shadow(0 6px 8px rgba(0,0,0,.3)); }
+
+  /* 9:16 layout. The top 200px and bottom 200px stay free of key text. */
+  .stage { position: absolute; left: -900px; top: 140px; width: 1920px; height: 1080px; transform: scale(1.5); transform-origin: 0 0; }
+  .stage svg { overflow: visible; }
+  .glow { left: -110px !important; top: 360px !important; width: 1300px !important; height: 1200px !important; }
+  .step { left: 60px; width: 960px !important; top: 220px !important; text-align: center; font-size: 72px; }
+  #q { top: 800px !important; font-size: 140px !important; line-height: 1.15; }
+  #w3 { left: 60px !important; top: 570px !important; }
+  #w4 { left: 60px !important; top: 540px !important; }
+  #offer5 { left: 190px !important; top: 450px !important; }
+  #cam { left: 195px !important; top: 840px !important; }
+  #t6, #t7 { top: 220px !important; }
+  #ask { top: 780px !important; line-height: 1.15; }
+  #logo { top: 620px !important; }
+  #tag { top: 880px !important; }
+  #cta { font-size: 44px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="25.2" data-width="1080" data-height="1920">
+
+  <!-- 1. The result: the email on Salma's phone -->
+  <div id="s1" class="scene clip" data-start="0" data-duration="3" data-track-index="0">
+    <div class="room"></div>
+    <div class="stage"><div class="rig" id="arig">
+      <svg class="abs" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080">
+        <path d="M900 1300 C880 1100 800 1010 705 930 C640 870 640 720 720 660 L1190 640 C1300 720 1330 880 1250 990 C1200 1060 1190 1150 1200 1300 Z" fill="#dc9f78"/>
+        <path d="M860 1300 C850 1160 880 1090 900 1060 L1210 1050 C1195 1130 1200 1220 1215 1300 Z" fill="#1f3a5f"/>
+      </svg>
+      <div class="phone">
+        <div class="screen">
+          <div class="island"></div>
+          <div class="date">mardi 22 décembre</div>
+          <div class="time">9:41</div>
+          <div class="push" id="anote"><div class="ph-row"><div class="mail"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg></div><span>Atlas Services</span><span class="now">maintenant</span></div><strong>Félicitations Salma&nbsp;!</strong><p>Vous êtes retenue pour le poste de chargée de clientèle.</p></div>
+          <div class="homebar"></div>
+        </div>
+      </div>
+      <svg class="abs" style="left:0;top:0;z-index:3" width="1920" height="1080" viewBox="0 0 1920 1080">
+        <g fill="#e8ae86" stroke="#cf8f68" stroke-width="3">
+          <rect x="650" y="650" width="100" height="74" rx="37"/>
+          <rect x="640" y="732" width="114" height="76" rx="38"/>
+          <rect x="648" y="816" width="108" height="74" rx="37"/>
+          <rect x="668" y="898" width="96" height="68" rx="34"/>
+          <path d="M1262 985 C1228 900 1180 850 1168 780 C1160 720 1176 672 1206 668 C1240 664 1252 712 1268 760 C1292 830 1330 880 1318 945 Z"/>
+        </g>
+      </svg>
+    </div></div>
+  </div>
+
+  <!-- 2. Rewind -->
+  <div id="s2" class="scene clip" data-start="3" data-duration="1.7" data-track-index="0">
+    <div class="glow" style="width:1300px;height:900px;left:310px;top:90px"></div>
+    <div class="center" id="q" style="top:462px;font-size:128px;font-weight:700;letter-spacing:-.045em">Comment<br>elle a fait&nbsp;?</div>
+  </div>
+
+  <!-- 3. Paste the offer -->
+  <div id="s3" class="scene clip" data-start="4.7" data-duration="2.7" data-track-index="0">
+    <div class="glow" style="width:1300px;height:1100px;left:780px;top:-10px"></div>
+    <div class="step" id="t3" style="top:420px"><b>1</b>Collez l’offre d’emploi</div>
+    <div class="win" id="w3" style="left:830px;top:130px;width:960px;height:820px">
+      <div class="bar"><i></i><i></i><i></i><span>Zeta CV</span></div>
+      <div style="padding:36px 48px">
+        <div style="font-size:42px;font-weight:700;margin-bottom:26px">Est-ce pour une offre précise&nbsp;?</div>
+        <div class="label">Offre d’emploi</div>
+        <div style="height:520px;background:#fff;border-radius:16px;position:relative">
+          <div class="abs" id="ph" style="left:28px;top:24px;font-size:28px;color:#9a9aa0">Collez l’offre d’emploi ici</div>
+          <div class="offer" id="offer3" style="position:absolute;inset:0;box-shadow:none">
+            <h3>Chargé(e) de clientèle</h3><em>Atlas Services · Casablanca</em>
+            <p>Vous assurez la <span class="kw k3">relation client</span> et le <span class="kw k3">suivi des réclamations</span> dans notre <span class="kw k3">CRM</span>.</p>
+            <p><span class="kw k3">Français courant</span> et <span class="kw k3">travail en équipe</span> exigés.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. About you -->
+  <div id="s4" class="scene clip" data-start="7.4" data-duration="2.6" data-track-index="0">
+    <div class="glow" style="width:1300px;height:1100px;left:780px;top:-10px"></div>
+    <div class="step" id="t4" style="top:420px"><b>2</b>Ajoutez votre photo et votre parcours</div>
+    <div class="win" id="w4" style="left:830px;top:100px;width:960px;height:880px">
+      <div class="bar"><i></i><i></i><i></i><span>Zeta CV</span></div>
+      <div style="padding:36px 48px">
+        <div style="display:flex;justify-content:center;margin-bottom:28px"><img id="photo" src="assets/salma.png" alt="" style="width:200px;height:200px;border-radius:50%;border:8px solid #fff;box-shadow:0 14px 34px rgba(10,40,90,.2)" /></div>
+        <div class="label">Nom complet</div><div class="field"><span class="type">Salma Idrissi</span></div>
+        <div class="label">Poste recherché</div><div class="field"><span class="type">Chargée de clientèle</span></div>
+        <div class="label">Ce que vous avez fait</div><div class="field"><span class="type">3 ans en relation client à Casablanca</span></div>
+        <div style="text-align:center;margin-top:8px"><div class="btn" id="go">Améliorer mon CV</div></div>
+      </div>
+    </div>
+    <svg class="cursor" id="cur4" viewBox="0 0 24 24"><path d="M4 2l16 11-7 1.2L9.5 21z" fill="#111" stroke="#fff" stroke-width="1.5"/></svg>
+  </div>
+
+  <!-- 5. The CV adapts to the offer -->
+  <div id="s5" class="scene clip" data-start="10" data-duration="5.4" data-track-index="0">
+    <div class="glow" style="width:1400px;height:1200px;left:720px;top:-60px"></div>
+    <div id="left5" class="abs" style="left:0;top:0;width:900px;height:1080px">
+      <div class="step" id="t5" style="top:100px;width:760px"><b>3</b>Votre CV s’adapte à l’offre</div>
+      <div class="offer abs" id="offer5" style="left:130px;top:460px;width:700px">
+        <h3>Chargé(e) de clientèle</h3><em>Atlas Services · Casablanca</em>
+        <p><span class="kw k5">relation client</span> · <span class="kw k5">CRM</span></p>
+        <p><span class="kw k5">suivi des réclamations</span></p>
+        <p><span class="kw k5">travail en équipe</span></p>
+      </div>
+    </div>
+    <div id="cam" class="abs" style="left:1040px;top:52px;width:690px;height:976px">
+      <div class="paper" id="cv5" style="left:0;top:0;width:690px;height:976px">
+        <img src="assets/cv-agadir.png" alt="" />
+        <!-- Positions come from tools/make-assets.mjs, scaled by 690/794. -->
+        <div class="mark" style="left:61px;top:336px;width:84px;height:16px"></div>
+        <div class="mark" style="left:247px;top:358px;width:29px;height:16px"></div>
+        <div class="mark" style="left:61px;top:358px;width:136px;height:16px"></div>
+        <div class="mark" style="left:61px;top:381px;width:103px;height:16px"></div>
+      </div>
+    </div>
+    <div class="fly" id="f0">relation client</div>
+    <div class="fly" id="f1">CRM</div>
+    <div class="fly" id="f2">suivi des réclamations</div>
+    <div class="fly" id="f3">travail en équipe</div>
+  </div>
+
+  <!-- 6. Pick a layout -->
+  <div id="s6" class="scene clip" data-start="15.4" data-duration="2" data-track-index="0">
+    <div class="glow" style="width:1500px;height:1200px;left:210px;top:0"></div>
+    <div class="center" id="t6" style="top:70px;font-size:80px;font-weight:700;letter-spacing:-.035em">Choisissez votre style</div>
+    <div class="paper p6" style="left:75px;top:390px;width:440px;height:622px"><img src="assets/cv-rabat.png" alt="" /><div class="name" style="top:640px">Rabat</div></div>
+    <div class="paper p6" style="left:565px;top:390px;width:440px;height:622px"><img src="assets/cv-casablanca.png" alt="" /><div class="name" style="top:640px">Casablanca</div></div>
+    <div class="paper p6" style="left:320px;top:1100px;width:440px;height:622px"><img src="assets/cv-agadir.png" alt="" /><div class="name" style="top:640px">Agadir</div></div>
+  </div>
+
+  <!-- 7. One CV per offer -->
+  <div id="s7" class="scene clip" data-start="17.4" data-duration="2.8" data-track-index="0">
+    <div class="glow" style="width:1500px;height:1200px;left:210px;top:0"></div>
+    <div class="center" id="t7" style="top:70px;font-size:80px;font-weight:700;letter-spacing:-.035em">Un CV pour chaque offre</div>
+    <div class="abs c7" style="left:50px;top:350px;width:480px">
+      <div class="offer" style="padding:16px 28px;font-size:28px;text-align:center"><b>Chargé(e) de clientèle</b></div>
+      <div class="paper" style="left:40px;top:110px;width:400px;height:566px"><img src="assets/cv-agadir.png" alt="" /></div>
+    </div>
+    <div class="abs c7" style="left:550px;top:350px;width:480px">
+      <div class="offer" style="padding:16px 28px;font-size:28px;text-align:center"><b>Assistante commerciale</b></div>
+      <div class="paper" style="left:40px;top:110px;width:400px;height:566px"><img src="assets/cv-commercial.png" alt="" /></div>
+    </div>
+    <div class="abs c7" style="left:300px;top:1060px;width:480px">
+      <div class="offer" style="padding:16px 28px;font-size:28px;text-align:center"><b>Conseillère de vente</b></div>
+      <div class="paper" style="left:40px;top:110px;width:400px;height:566px"><img src="assets/cv-vente.png" alt="" /></div>
+    </div>
+  </div>
+
+  <!-- 8. Your turn, then back to the phone so it loops -->
+  <div id="s8" class="scene clip" data-start="20.2" data-duration="5" data-track-index="0">
+    
+    <div class="room"></div>
+    <div class="stage"><div class="rig" id="zrig">
+      <svg class="abs" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080">
+        <path d="M900 1300 C880 1100 800 1010 705 930 C640 870 640 720 720 660 L1190 640 C1300 720 1330 880 1250 990 C1200 1060 1190 1150 1200 1300 Z" fill="#dc9f78"/>
+        <path d="M860 1300 C850 1160 880 1090 900 1060 L1210 1050 C1195 1130 1200 1220 1215 1300 Z" fill="#1f3a5f"/>
+      </svg>
+      <div class="phone">
+        <div class="screen">
+          <div class="island"></div>
+          <div class="date">mardi 22 décembre</div>
+          <div class="time">9:41</div>
+          
+          <div class="homebar"></div>
+        </div>
+      </div>
+      <svg class="abs" style="left:0;top:0;z-index:3" width="1920" height="1080" viewBox="0 0 1920 1080">
+        <g fill="#e8ae86" stroke="#cf8f68" stroke-width="3">
+          <rect x="650" y="650" width="100" height="74" rx="37"/>
+          <rect x="640" y="732" width="114" height="76" rx="38"/>
+          <rect x="648" y="816" width="108" height="74" rx="37"/>
+          <rect x="668" y="898" width="96" height="68" rx="34"/>
+          <path d="M1262 985 C1228 900 1180 850 1168 780 C1160 720 1176 672 1206 668 C1240 664 1252 712 1268 760 C1292 830 1330 880 1318 945 Z"/>
+        </g>
+      </svg>
+    </div></div>
+    <div id="end" class="abs" style="inset:0;background:#fff;z-index:5">
+      <div class="glow" style="width:1300px;height:1000px;left:310px;top:40px"></div>
+      <div class="center" id="ask" style="top:440px;font-size:104px;font-weight:700;letter-spacing:-.04em">Et vous, c’est<br>pour quel poste&nbsp;?</div>
+      <div class="center logo" id="logo" style="top:270px">Zeta <span>CV</span></div>
+      <div class="center" id="tag" style="top:525px;font-size:46px;color:var(--ink2)">Un CV adapté à chaque offre</div>
+      <div class="center" style="top:1040px"><div class="btn" id="cta">Créer mon CV</div></div>
+      <svg class="cursor" id="cur8" viewBox="0 0 24 24"><path d="M4 2l16 11-7 1.2L9.5 21z" fill="#111" stroke="#fff" stroke-width="1.5"/></svg>
+    </div>
+  </div>
+
+  <!-- Voice: Gemini TTS, Laomedeia (fr) -->
+  <audio id="vo1" src="assets/voice/a1.wav" data-start="0.7" data-duration="1.97" data-volume="1" data-track-index="30"></audio>
+  <audio id="vo2" src="assets/voice/a2.wav" data-start="2.85" data-duration="21.48" data-volume="1" data-track-index="31"></audio>
+  <!-- Sound -->
+  <audio id="bgm" src="assets/bgm/track.mp3" data-start="0" data-duration="25.2" data-volume="0.22" data-fade-in="0.2" data-fade-out="1.0" data-track-index="10"></audio>
+  <audio id="sfx0" src="assets/sfx/notification.mp3" data-start="0.4" data-duration="1.6" data-volume="0.7" data-track-index="11"></audio>
+  <audio id="sfx2" src="assets/sfx/pop.mp3" data-start="5" data-duration="0.72" data-volume="0.45" data-track-index="13"></audio>
+  <audio id="sfx3" src="assets/sfx/pop.mp3" data-start="7.65" data-duration="0.72" data-volume="0.45" data-track-index="14"></audio>
+  <audio id="sfx4" src="assets/sfx/typing.mp3" data-start="7.95" data-duration="1.3" data-volume="0.3" data-track-index="15"></audio>
+  <audio id="sfx5" src="assets/sfx/click.mp3" data-start="9.55" data-duration="0.36" data-volume="0.6" data-track-index="16"></audio>
+  <audio id="sfx7" src="assets/sfx/sparkle.mp3" data-start="13.2" data-duration="1.8" data-volume="0.35" data-track-index="18"></audio>
+  <audio id="sfx10" src="assets/sfx/click.mp3" data-start="24" data-duration="0.36" data-volume="0.6" data-track-index="21"></audio>
+</div>
+
+<script>
+  const tl = gsap.timeline({ paused: true });
+  const out = "power3.out";
+  const rise = (sel, at, y = 50, dur = 0.55) =>
+    tl.fromTo(sel, { opacity: 0, y, filter: "blur(14px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: dur, ease: out }, at);
+  // scenes cut hard; no fades between them
+  const leave = (sel, at) => tl.to(sel, { opacity: 0, filter: "blur(16px)", duration: 0.3, ease: "power2.in" }, at);
+
+  // 1: buzz, the email lands, push in
+  tl.to("#arig", { x: 9, duration: 0.05, yoyo: true, repeat: 7 }, 0.35);
+  tl.fromTo("#anote", { opacity: 0, y: -200, scale: 0.7 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, 0.45);
+  tl.fromTo("#arig", { scale: 1 }, { scale: 1.15, transformOrigin: "960px 520px", duration: 1.5, ease: "power2.inOut", immediateRender: false }, 0.95);
+  tl.to("#arig", { scale: 0.4, rotation: -14, x: -900, opacity: 0, filter: "blur(24px)", duration: 0.32, ease: "power3.in" }, 2.68);
+  // 2
+  tl.fromTo("#q", { x: 700, opacity: 0, filter: "blur(30px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.3, ease: out }, 3.0);
+  tl.fromTo("#q", { scale: 1 }, { scale: 1.08, duration: 1.4, ease: "none", immediateRender: false }, 3.3);
+  // 3
+  rise("#t3", 4.7, 50, 0.3);
+  rise("#w3", 4.7, 120, 0.4);
+  tl.fromTo("#offer3", { opacity: 0, y: -260, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.3)" }, 5.0);
+  tl.to("#ph", { opacity: 0, duration: 0.1 }, 5.0);
+  tl.fromTo(".k3", { backgroundSize: "0% 100%" }, { backgroundSize: "100% 100%", duration: 0.25, stagger: 0.2, ease: "power1.inOut" }, 5.6);
+  tl.to("#w3", { scale: 1.07, duration: 1.5, ease: "none" }, 5.6);
+  // 4
+  rise("#t4", 7.4, 50, 0.3);
+  rise("#w4", 7.4, 120, 0.4);
+  tl.fromTo("#photo", { scale: 0 }, { scale: 1, duration: 0.35, ease: "back.out(1.8)" }, 7.65);
+  [7.95, 8.35, 8.75].forEach((at, i) =>
+    tl.fromTo(document.querySelectorAll(".type")[i], { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "steps(20)" }, at));
+  tl.fromTo("#cur4", { x: 900, y: 1700, opacity: 1 }, { x: 570, y: 1345, opacity: 1, duration: 0.4, ease: "power2.inOut", immediateRender: false }, 9.05);
+  tl.to("#go", { scale: 0.93, duration: 0.1, yoyo: true, repeat: 1 }, 9.55);
+  // 5
+  rise("#t5", 10, 50, 0.3);
+  rise("#offer5", 10.05, 50, 0.3);
+  tl.fromTo("#cv5", { clipPath: "inset(0 0 100% 0)", y: 60 }, { clipPath: "inset(0 0 0% 0)", y: 0, duration: 0.8, ease: "power2.inOut" }, 10.1);
+  tl.fromTo(".k5", { backgroundSize: "0% 100%" }, { backgroundSize: "100% 100%", duration: 0.25, stagger: 0.1, ease: "none" }, 10.7);
+  const marks = document.querySelectorAll("#cv5 .mark");
+  [[220, 640], [560, 640], [220, 694], [220, 747]].forEach((from, i) => {
+    const m = marks[i], at = 11.3 + i * 0.3;
+    tl.fromTo("#f" + i, { x: from[0], y: from[1], opacity: 1, scale: 1 },
+      { x: 195 + parseFloat(m.style.left) - 10, y: 840 + parseFloat(m.style.top) - 14, scale: 0.55, transformOrigin: "0% 50%", duration: 0.55, ease: "power3.inOut", immediateRender: false }, at);
+    tl.to("#f" + i, { opacity: 0, duration: 0.15 }, at + 0.55);
+    tl.fromTo(m, { scaleX: 0 }, { scaleX: 1, duration: 0.2, ease: out }, at + 0.5);
+  });
+  tl.to("#left5", { opacity: 0, x: -200, duration: 0.35, ease: "power2.in" }, 13.0);
+  tl.to("#cam", { x: -41, y: -242, scale: 1.55, transformOrigin: "30% 36%", duration: 0.7, ease: "power3.inOut" }, 13.05);
+  tl.to("#cam", { y: -380, duration: 1.6, ease: "none" }, 13.75);
+  // 6
+  rise("#t6", 15.4, 40, 0.3);
+  tl.fromTo(".p6", { y: 500, opacity: 0, rotation: (i) => (i - 1) * 8 }, { y: 0, opacity: 1, rotation: 0, duration: 0.45, stagger: 0.08, ease: "back.out(1.15)" }, 15.4);
+  [0, 1, 2].forEach((i) => {
+    const el = document.querySelectorAll(".p6")[i], at = 16.15 + i * 0.38;
+    tl.to(el, { scale: 1.09, y: -22, duration: 0.18, ease: out }, at);
+    tl.to(el, { scale: 1, y: 0, duration: 0.18, ease: "power2.inOut" }, at + 0.3);
+  });
+  // 7
+  rise("#t7", 17.4, 40, 0.3);
+  tl.fromTo(".c7", { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.6, ease: out }, 17.55);
+  // 8
+  gsap.set("#zrig", { opacity: 0 });
+  tl.set("#zrig", { opacity: 1 }, 24.75);
+  rise("#ask", 20.2, 60, 0.35);
+  tl.fromTo("#ask", { scale: 1 }, { scale: 1.06, duration: 1.7, ease: "none", immediateRender: false }, 20.55);
+  tl.to("#ask", { opacity: 0, y: -80, duration: 0.25 }, 22.0);
+  rise("#logo", 22.15, 50, 0.35);
+  rise("#tag", 22.3, 30, 0.35);
+  rise("#cta", 22.45, 30, 0.35);
+  tl.fromTo("#cur8", { x: 900, y: 1650, opacity: 1 }, { x: 635, y: 1098, opacity: 1, duration: 0.6, ease: "power2.inOut", immediateRender: false }, 23.35);
+  tl.to("#cta", { scale: 0.93, duration: 0.1, yoyo: true, repeat: 1 }, 24.0);
+  tl.to("#end", { opacity: 0, duration: 0.35 }, 24.8);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "Inter"; font-weight: 400; src: url("assets/fonts/Inter-Regular.ttf"); }
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("assets/fonts/Inter-SemiBold.ttf"); }
+  @font-face { font-family: "Inter"; font-weight: 700; src: url("assets/fonts/Inter-Bold.ttf"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #07080c; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Inter", sans-serif; color: #fff; background: #07080c; }
+  .scene, #world, #flash, #dust, #glow, .world, #pile, #pile2, #rewind { position: absolute; inset: 0; }
+  .scene { overflow: hidden; }
+  .abs { position: absolute; }
+  #glow { background: radial-gradient(ellipse 1300px 800px at 50% 55%, rgba(90,110,200,.28), transparent 70%); }
+  #flash { z-index: 50; opacity: 0; pointer-events: none; }
+  .dot { position: absolute; border-radius: 50%; background: #fff; }
+  .big { position: absolute; left: 0; right: 0; text-align: center; font-weight: 700; letter-spacing: -.045em; line-height: 1.02; white-space: nowrap; z-index: 8; text-shadow: 0 6px 40px rgba(0,0,0,.9), 0 0 14px rgba(0,0,0,.8); }
+  .lime { color: #c8ff4d; }
+  .red { color: #ff4658; }
+  .dim { color: #aab0bd; }
+  .veilTop { left: 0; top: 0; width: 1920px; height: 300px; background: linear-gradient(rgba(7,8,12,.95), rgba(7,8,12,0)); z-index: 4; }
+  .card { position: absolute; z-index: 6; background: #171a22; border: 3px solid #333846; border-radius: 34px; padding: 46px 56px; box-shadow: 0 40px 90px rgba(0,0,0,.6); }
+  .card small { display: block; font-size: 30px; font-weight: 600; color: #c8ff4d; margin-bottom: 14px; }
+  .card b { display: block; font-size: 58px; letter-spacing: -.03em; }
+  .card span { display: block; font-size: 34px; color: #aab0bd; margin-top: 10px; }
+  .card.light { background: #fff; border-color: #fff; color: #10131a; overflow: hidden; }
+  .card.light small { color: #0066cc; }
+  .card p { font-size: 38px; line-height: 1.75; margin-top: 24px; }
+  .card em { font-style: normal; font-weight: 600; background: linear-gradient(#c8ff4d, #c8ff4d) 0 0 / 0% 100% no-repeat; border-radius: 6px; padding: 2px 6px; }
+  .beam { position: absolute; left: 0; right: 0; top: 0; height: 90px; background: linear-gradient(transparent, rgba(0,102,204,.35)); border-bottom: 5px solid #0066cc; }
+  .ring { position: absolute; left: 860px; top: 440px; width: 200px; height: 200px; border-radius: 50%; border: 10px solid #c8ff4d; opacity: 0; }
+  .t { position: absolute; width: 100px; height: 140px; border-radius: 6px; background:
+       linear-gradient(var(--a), var(--a)) 12px 14px / 46px 9px no-repeat,
+       linear-gradient(#a7abb5, #a7abb5) 12px 31px / 70px 4px no-repeat,
+       repeating-linear-gradient(transparent 0 9px, #b9bdc5 9px 13px) 12px 48px / 76px 78px no-repeat,
+       #e4e6ea; }
+  .t.face::after { content: ""; position: absolute; right: 10px; top: 10px; width: 24px; height: 24px; border-radius: 50%; background: var(--a); }
+  .t i { position: absolute; left: -4px; top: 52px; width: 108px; font: 700 21px/34px "Inter", sans-serif; font-style: normal; text-align: center; color: #ff2d44; border: 4px solid #ff2d44; border-radius: 6px; background: rgba(255,255,255,.92); opacity: 0; }
+  .t.mine { z-index: 3; }
+  .you { position: absolute; left: -7px; top: -7px; width: 114px; height: 154px; border: 7px solid #c8ff4d; border-radius: 12px; box-shadow: 0 0 50px 10px rgba(200,255,77,.6); }
+  .you u { position: absolute; left: 12px; top: -46px; font: 700 22px/32px "Inter", sans-serif; text-decoration: none; background: #c8ff4d; color: #07080c; border-radius: 8px; padding: 0 14px; }
+  .scanbeam { left: 0; top: 0; width: 1920px; height: 8px; opacity: 0; z-index: 5; }
+  .scanbeam.red { background: #ff2d44; box-shadow: 0 0 60px 22px rgba(255,45,68,.6); }
+  .scanbeam.green { left: 570px; width: 780px; background: #c8ff4d; box-shadow: 0 0 60px 20px rgba(200,255,77,.55); }
+  .bigstamp { position: absolute; left: 610px; top: 440px; width: 700px; z-index: 9; font-size: 130px; font-weight: 700; text-align: center; color: #ff2d44; border: 14px solid #ff2d44; border-radius: 26px; padding: 14px 0; background: rgba(255,255,255,.95); opacity: 0; }
+  .lines { position: absolute; left: 0; top: -100px; width: 1920px; height: 1280px; background: repeating-linear-gradient(transparent 0 26px, rgba(255,255,255,.14) 26px 32px); }
+  .tri { position: absolute; left: 810px; top: 440px; display: flex; z-index: 9; }
+  .tri i { display: block; width: 0; height: 0; border-top: 100px solid transparent; border-bottom: 100px solid transparent; border-right: 150px solid #fff; }
+  .cvwrap { position: absolute; left: 610px; top: 45px; width: 700px; height: 990px; }
+  .cvbox { position: absolute; width: 700px; height: 990px; left: 0; top: 0; perspective: 2000px; }
+  .cvbox img { position: absolute; left: 0; top: 0; width: 700px; height: 990px; }
+  .piece { position: absolute; width: 350px; height: 110px; background-image: url("assets/cv-agadir.png"); background-size: 700px 990px; }
+  .side { position: absolute; top: 440px; width: 500px; font-size: 76px; font-weight: 700; letter-spacing: -.035em; line-height: 1.08; z-index: 8; }
+  .word { position: absolute; left: 0; top: 0; z-index: 8; font-size: 46px; font-weight: 700; color: #07080c; background: #c8ff4d; padding: 10px 28px; border-radius: 14px; white-space: nowrap; box-shadow: 0 0 40px rgba(200,255,77,.5); }
+  .hl { position: absolute; height: 26px; border-radius: 5px; background: rgba(200,255,77,.55); }
+  .pill { position: absolute; font-size: 44px; font-weight: 700; color: #07080c; background: #c8ff4d; border-radius: 60px; padding: 14px 40px; }
+  .spark { position: absolute; width: 18px; height: 18px; border-radius: 4px; opacity: 0; }
+  #hero { left: 735px; top: 250px; width: 450px; height: 636px; border: 9px solid #c8ff4d; border-radius: 14px; overflow: hidden; box-shadow: 0 0 110px rgba(200,255,77,.55); z-index: 3; }
+  #hero img { width: 100%; height: 100%; }
+  .center { position: absolute; left: 0; right: 0; display: flex; justify-content: center; z-index: 8; }
+  .btn { font-size: 54px; font-weight: 700; color: #07080c; background: #c8ff4d; border-radius: 26px; padding: 30px 80px; box-shadow: 0 0 60px rgba(200,255,77,.45); }
+  .cursor { position: absolute; left: 0; top: 0; width: 76px; height: 76px; z-index: 9; opacity: 0; }
+  /* 9:16 layout. The top 200px and bottom 320px stay free of key text (app buttons sit there). */
+  #glow { background: radial-gradient(ellipse 900px 1300px at 50% 55%, rgba(90,110,200,.28), transparent 70%); }
+  .veilTop { width: 1080px; height: 620px; }
+  .scanbeam { width: 1080px; }
+  .scanbeam.green { left: 100px; width: 880px; }
+  .ring { left: 440px; top: 860px; }
+  .big { line-height: 1.08; }
+  .bigstamp { left: 190px; top: 880px; }
+  .lines { width: 1080px; height: 2120px; }
+  .tri { left: 390px; top: 860px; }
+  .card p { font-size: 46px; }
+  .card b { font-size: 62px; }
+  .cvwrap { left: 120px; top: 400px; transform: scale(1.2); transform-origin: 0 0; }
+  .side { top: 240px; font-size: 74px; text-align: center; }
+  .word { font-size: 52px; }
+  #hero { left: 190px; top: 480px; width: 700px; height: 990px; }
+  .btn { font-size: 60px; padding: 34px 90px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="30.5" data-width="1080" data-height="1920">
+  <div class="abs" id="glow"></div>
+  <div class="abs" id="dust"></div>
+  <div class="abs" id="world">
+  <div id="c2" class="scene clip" style="z-index:1" data-start="0" data-duration="12.6" data-track-index="1">
+    <div class="abs world" id="pileWrap"><div class="abs" id="pile"><div id="grid"></div></div></div>
+    <div class="abs scanbeam red" id="scan"></div>
+    <div class="abs veilTop"></div>
+    <div class="big cap" id="many" style="top:250px;font-size:150px">des centaines<br>de CV</div>
+    <div class="big cap" id="yours" style="top:1230px;font-size:112px">le <span class="lime">vôtre</span> est là…<br>quelque part</div>
+    <div class="big cap" id="soft" style="top:250px;font-size:132px">un logiciel<br>fait le tri</div>
+    <div class="big cap" id="r1" style="top:1200px;font-size:170px"><span class="red">Refusé.</span></div>
+    <div class="big cap" id="r2" style="top:1190px;font-size:210px"><span class="red">Refusé.</span></div>
+    <div class="big cap" id="r3" style="top:1170px;font-size:248px"><span class="red">Refusé.</span></div>
+    <div class="big cap" id="and" style="top:330px;font-size:130px">Et le <span class="lime">vôtre</span>&nbsp;?</div>
+    <div class="bigstamp" id="mine-stamp">REFUSÉ</div>
+    <div class="abs" id="rewind"><div class="lines" id="lines"></div><div class="tri" id="tri"><i></i><i></i></div></div>
+    <div class="abs" id="freeze" style="inset:0;background:#000"></div>
+    <div class="big cap" id="stop" style="top:520px;font-size:260px">STOP&nbsp;!</div>
+    <div class="big cap" id="again" style="top:1180px;font-size:100px">On recommence.</div>
+  </div>
+
+  <div id="c3" class="scene clip" style="z-index:1" data-start="12.6" data-duration="8.35" data-track-index="1">
+    <div class="ring" id="ring2"></div><div class="ring" id="ring3"></div>
+    <div class="big cap" id="zeta" style="top:810px;font-size:230px">Zeta <span class="lime">CV</span></div>
+    <div class="big cap" id="this" style="top:700px;font-size:80px"><span class="dim">Cette fois, avec</span></div>
+    <div class="card light" id="offer" style="left:80px;top:520px;width:920px">
+      <small>Offre d’emploi</small><b>Chargé(e) de clientèle</b>
+      <p>Vous assurez la <em>relation client</em> et le <em>suivi des réclamations</em> dans notre <em>CRM</em>. <em>Français courant</em> et <em>travail en équipe</em> exigés.</p>
+      <div class="beam" id="read"></div>
+    </div>
+    <div class="big cap" id="ai" style="top:280px;font-size:92px">L’IA lit l’offre</div>
+    <div class="big cap" id="grab" style="top:250px;font-size:108px">elle attrape<br><span class="lime">ses mots</span></div>
+    <div class="cvwrap"><div class="cvbox" id="asm"></div></div>
+    <div class="side" id="s-build" style="left:0;width:1080px">Reconstruit pour <span class="lime">ce poste</span></div>
+    <div class="word" id="w0">relation client</div><div class="word" id="w1">CRM</div><div class="word" id="w2">suivi des réclamations</div><div class="word" id="w3">travail en équipe</div><div class="word" id="w4">français courant</div>
+    <div id="burst3" class="abs"></div>
+  </div>
+
+  <div id="c4" class="scene clip" style="z-index:1" data-start="20.95" data-duration="3.7" data-track-index="1">
+    <div class="cvwrap"><div class="cvbox" id="cvbox"><img id="cvA" src="assets/cv-agadir.png" alt="" /><img id="cvB" src="assets/cv-casablanca.png" alt="" /><div class="hl" id="h0" style="left:36px;top:335px;width:290px"></div><div class="hl" id="h1" style="left:36px;top:360px;width:290px"></div><div class="hl" id="h2" style="left:36px;top:382px;width:290px"></div></div></div>
+    <div class="side" id="s-soft" style="left:0;width:1080px">Clair pour le <span class="lime">logiciel</span></div>
+    <div class="side" id="s-human" style="left:0;width:1080px">Beau pour le <span class="lime">recruteur</span></div>
+    <div class="pill" id="ok" style="left:405px;top:1500px">Lisible ✓</div>
+    <div class="abs scanbeam green" id="scan2"></div>
+    <div id="burst4" class="abs"></div>
+  </div>
+
+  <div id="c5" class="scene clip" style="z-index:1" data-start="24.65" data-duration="5.85" data-track-index="1">
+    <div class="abs world"><div class="abs" id="pile2"><div id="grid2"></div></div></div>
+    <div class="ring" id="ring4"></div>
+    <div class="abs" id="hero"><img src="assets/cv-agadir.png" alt="" /></div>
+    <div class="big cap" id="out" style="top:200px;font-size:128px">Sortez du <span class="lime">lot</span></div>
+    <div class="big cap" id="brand" style="top:720px;font-size:230px">Zeta <span class="lime">CV</span></div>
+    <div class="center" style="top:1130px"><div class="btn" id="cta">Créer mon CV</div></div>
+    <svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 11-7 1.2L9.5 21z" fill="#fff" stroke="#07080c" stroke-width="1.5"/></svg>
+    <div id="burst5" class="abs"></div>
+  </div>
+  </div>
+  <div class="abs" id="flash"></div>
+  <audio id="vo" src="assets/voice/b3-cut.wav" data-start="0.46" data-duration="27.89" data-volume="1" data-track-index="30"></audio>
+  <audio id="bgm" src="assets/bgm/bed-cut.mp3" data-start="0" data-duration="30.5" data-volume="0.26" data-track-index="10"></audio>
+  <audio id="x0" src="assets/sfx/error.mp3" data-start="5.7" data-duration="0.8" data-volume="0.4" data-track-index="11"></audio>
+  <audio id="x1" src="assets/sfx/impact-bass-2.mp3" data-start="5.72" data-duration="0.9" data-volume="0.5" data-track-index="12"></audio>
+  <audio id="x2" src="assets/sfx/error.mp3" data-start="6.65" data-duration="0.8" data-volume="0.45" data-track-index="11"></audio>
+  <audio id="x3" src="assets/sfx/impact-bass-2.mp3" data-start="6.67" data-duration="0.9" data-volume="0.55" data-track-index="12"></audio>
+  <audio id="x4" src="assets/sfx/error.mp3" data-start="7.7" data-duration="0.8" data-volume="0.5" data-track-index="11"></audio>
+  <audio id="x5" src="assets/sfx/impact-bass-2.mp3" data-start="7.72" data-duration="0.9" data-volume="0.65" data-track-index="12"></audio>
+  <audio id="x6" src="assets/sfx/heart.mp3" data-start="8.5" data-duration="1.35" data-volume="0.9" data-track-index="11"></audio>
+  <audio id="x7" src="assets/sfx/impact-bass-2.mp3" data-start="9.8" data-duration="1" data-volume="0.9" data-track-index="12"></audio>
+  <audio id="x8" src="assets/sfx/glitch-2.mp3" data-start="9.8" data-duration="1" data-volume="0.45" data-track-index="13"></audio>
+  <audio id="x9" src="assets/sfx/click.mp3" data-start="10.8" data-duration="0.37" data-volume="0.8" data-track-index="11"></audio>
+  <audio id="x10" src="assets/sfx/impact-bass-1.mp3" data-start="12.6" data-duration="2.12" data-volume="0.8" data-track-index="11"></audio>
+  <audio id="x11" src="assets/sfx/sparkle.mp3" data-start="13.5" data-duration="1.8" data-volume="0.45" data-track-index="12"></audio>
+  <audio id="x12" src="assets/sfx/pop.mp3" data-start="17.2" data-duration="0.72" data-volume="0.45" data-track-index="11"></audio>
+  <audio id="x13" src="assets/sfx/pop.mp3" data-start="17.45" data-duration="0.72" data-volume="0.4" data-track-index="12"></audio>
+  <audio id="x14" src="assets/sfx/pop.mp3" data-start="17.7" data-duration="0.72" data-volume="0.4" data-track-index="13"></audio>
+  <audio id="x15" src="assets/sfx/chime.mp3" data-start="20.4" data-duration="1.6" data-volume="0.4" data-track-index="11"></audio>
+  <audio id="x16" src="assets/sfx/ping.mp3" data-start="21.5" data-duration="1.32" data-volume="0.35" data-track-index="12"></audio>
+  <audio id="x17" src="assets/sfx/sparkle.mp3" data-start="23" data-duration="1.8" data-volume="0.4" data-track-index="11"></audio>
+  <audio id="x18" src="assets/sfx/impact-bass-1.mp3" data-start="24.65" data-duration="2.12" data-volume="0.75" data-track-index="12"></audio>
+  <audio id="x19" src="assets/sfx/chime.mp3" data-start="26.1" data-duration="2.5" data-volume="0.4" data-track-index="11"></audio>
+  <audio id="x20" src="assets/sfx/click.mp3" data-start="28.8" data-duration="0.37" data-volume="0.7" data-track-index="11"></audio>
+</div>
+<script>
+  const L = {"W":1080,"H":1920,"cut":3.5,"glow":"900px 1300px","grid":{"x0":-120,"y0":-406,"cols":11,"rows":17,"mine":[5,8]},"rain":[2300,3100],"fall":[2000,2600],"drop":1700,"read":800,"scan2":[430,1570],"bZeta":[540,920],"spots":[[80,480],[760,640],[200,860],[100,1220],[470,1420]],"from":[420,780],"fly":[360,620,150],"hit":[540,640],"bBuilt":[540,990],"bFlip":[540,990],"bHero":[540,930],"bBrand":[540,850],"cursor":[900,2000,640,1215]};
+  // Everything "random" comes from a seed, so each render is the same.
+  let seed = 7;
+  const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * (seed / 2147483647); };
+  const el = (parent, cls, css = "") => { const d = document.createElement("div"); d.className = cls; d.style.cssText = css; parent.appendChild(d); return d; };
+  const $ = (id) => document.getElementById(id);
+
+  const tl = gsap.timeline({ paused: true });
+  const out = "power3.out";
+  const slam = (sel, at, from = 1.7) => tl.fromTo(sel, { opacity: 0, scale: from, filter: "blur(20px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.22, ease: "power4.out" }, at);
+  const gone = (sel, at) => tl.to(sel, { opacity: 0, scale: 0.9, duration: 0.14 }, at);
+  const flash = (at, color, strength = 0.7, d = 0.4) => tl.fromTo("#flash", { opacity: strength, backgroundColor: color }, { opacity: 0, duration: d, ease: "power2.out", immediateRender: false }, at);
+  function shake(at, amp, n = 6) {
+    for (let i = 0; i < n; i++) {
+      const k = 1 - i / n;
+      tl.to("#world", { x: rnd(-amp, amp) * k, y: rnd(-amp, amp) * k, duration: 0.045, ease: "none" }, at + i * 0.045);
+    }
+    tl.to("#world", { x: 0, y: 0, duration: 0.05 }, at + n * 0.045);
+  }
+  function ring(sel, at, color = "#c8ff4d", to = 13) {
+    tl.fromTo(sel, { opacity: 1, scale: 0.2, borderColor: color }, { opacity: 0, scale: to, duration: 0.75, ease: "power2.out", immediateRender: false }, at);
+  }
+  function burst(id, x, y, at, n = 46, spread = 700) {
+    const colors = ["#c8ff4d", "#ffffff", "#4da3ff", "#c8ff4d"];
+    for (let i = 0; i < n; i++) {
+      const p = el($(id), "spark", `background:${colors[i % 4]}`);
+      const a = rnd(0, Math.PI * 2), r = rnd(spread * 0.35, spread);
+      tl.fromTo(p, { x, y, opacity: 1, scale: rnd(0.6, 1.5), rotation: 0 },
+        { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r + 120, opacity: 0, scale: 0.2, rotation: rnd(-360, 360), duration: rnd(0.7, 1.3), ease: "power3.out", immediateRender: false }, at);
+    }
+  }
+
+  // drifting dust, the whole way through
+  for (let i = 0; i < 70; i++) {
+    const s = rnd(3, 8), d = el($("dust"), "dot", `left:${rnd(0, L.W)}px;top:${rnd(100, L.H * 1.4)}px;width:${s}px;height:${s}px;opacity:${rnd(0.12, 0.45)}`);
+    tl.fromTo(d, { x: 0, y: 0 }, { x: rnd(-90, 90), y: -rnd(250, 700), duration: 34, ease: "none" }, 0);
+  }
+  const glow = (color, at) => tl.to("#glow", { background: `radial-gradient(ellipse ${L.glow} at 50% 55%, ${color}, transparent 70%)`, duration: 0.6 }, at);
+
+  // ---- the piles -----------------------------------------------------
+  const accents = ["#777c88", "#5b7aa8", "#9a7b62", "#6f8f7a", "#8a6f9c"];
+  function pile(id) {
+    const list = [];
+    const G = L.grid;
+    for (let r = 0; r < G.rows; r++) for (let c = 0; c < G.cols; c++) {
+      const t = el($(id), "t" + (rnd() > 0.55 ? " face" : ""), `left:${G.x0 + c * 122}px;top:${G.y0 + r * 162}px;--a:${accents[Math.floor(rnd(0, 5))]}`);
+      t.cx = G.x0 + c * 122 + 50; t.cy = G.y0 + r * 162 + 70; t.tilt = rnd(-5, 5);
+      list.push(t);
+    }
+    return list;
+  }
+  const tiles = pile("grid");
+  const mine = tiles[L.grid.mine[1] * L.grid.cols + L.grid.mine[0]];
+  mine.className = "t face mine";
+  const you = el(mine, "you"); you.innerHTML = "<u>VOUS</u>";
+  const others = tiles.filter((t) => t !== mine);
+  others.forEach((t) => { t.mark = document.createElement("i"); t.mark.textContent = "REFUSÉ"; t.mark.setAttribute("data-layout-allow-overlap", ""); t.appendChild(t.mark); });
+  gsap.set(you, { opacity: 0, scale: 1.8 });
+
+  // ---- 2. hundreds of CVs rain down ----------------------------------
+  tiles.forEach((t, i) => {
+    tl.fromTo(t, { x: rnd(-260, 260), y: -rnd(L.rain[0], L.rain[1]), rotation: rnd(-220, 220), rotationX: rnd(-160, 160) },
+      { x: 0, y: 0, rotation: t.tilt, rotationX: 0, duration: rnd(0.55, 0.95), ease: "power2.in" }, 3.55 + (t === mine ? 0.7 : rnd(0, 1.5)));
+  });
+  tl.fromTo("#pileWrap", { rotationX: 48, scale: 1.5, transformPerspective: 1500 }, { rotationX: 0, scale: 1, duration: 2.3, ease: "power2.inOut" }, 3.6);
+  gsap.set(["#many", "#yours", "#soft", "#r1", "#r2", "#r3", "#and", "#stop", "#again", "#rewind", "#freeze"], { opacity: 0 });
+  slam("#many", 3.95); gone("#many", 5.7);
+  // there is yours... then it sinks into the crowd
+  tl.to(you, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(3)" }, 5.85);
+  tl.to(others, { opacity: 0.35, duration: 0.3 }, 5.85);
+  tl.to("#pile", { scale: 1.9, transformOrigin: `${mine.cx}px ${mine.cy}px`, duration: 0.7, ease: "power3.inOut" }, 5.8);
+  tl.to(mine, { rotation: 9, duration: 0.09, yoyo: true, repeat: 5 }, 6.3);
+  slam("#yours", 6.05); gone("#yours", 7.45);
+  tl.to("#pile", { scale: 1, duration: 0.5, ease: "power3.inOut" }, 7.1);
+  tl.to(others, { opacity: 1, duration: 0.3 }, 7.1);
+  tl.to(you, { opacity: 0, scale: 0.7, duration: 0.3 }, 7.25);
+
+  // ---- 3. the software sorts: three waves of refusals ----------------
+  glow("rgba(255,45,68,.3)", 7.6);
+  slam("#soft", 7.65); gone("#soft", 9.05);
+  tl.to("#scan", { opacity: 1, duration: 0.1 }, 7.6);
+  tl.fromTo("#scan", { y: -20 }, { y: L.H + 20, duration: 0.75, ease: "power1.inOut", yoyo: true, repeat: 1, immediateRender: false }, 7.65);
+  tl.to("#scan", { y: L.H + 20, duration: 0.5 }, 9.3);
+  tl.to("#scan", { opacity: 0, duration: 0.2 }, 12.0);
+  const wave = others.map(() => Math.floor(rnd(0, 3)));
+  [9.2, 10.16, 11.2].forEach((at, w) => {
+    others.forEach((t, i) => {
+      if (wave[i] !== w) return;
+      const d = rnd(0, 0.22);
+      tl.fromTo(t.mark, { opacity: 0, scale: 3, rotation: rnd(-18, 18) }, { opacity: 1, scale: 1, duration: 0.12, ease: "power4.in", immediateRender: false }, at + d);
+      tl.to(t, { y: rnd(L.fall[0], L.fall[1]), rotation: rnd(-140, 140), duration: rnd(0.7, 1.1), ease: "power2.in" }, at + d + 0.28);
+    });
+    const id = "#r" + (w + 1);
+    slam(id, at, 2.4); gone(id, at + 0.82);
+    shake(at + 0.02, 16 + w * 9); flash(at, "#ff2d44", 0.22 + w * 0.1, 0.35);
+  });
+  // only yours is left
+  tl.to(you, { opacity: 1, scale: 1, duration: 0.25 }, 12.0);
+  tl.to("#pile", { scale: 2.7, duration: 1.3, ease: "power2.in" }, 12.0);
+  slam("#and", 12.18); gone("#and", 13.2);
+  tl.to(mine, { rotation: -4, duration: 0.11, yoyo: true, repeat: 9 }, 12.15);
+  tl.fromTo("#mine-stamp", { opacity: 0, scale: 4, rotation: -30 }, { opacity: 1, scale: 1, rotation: -11, duration: 0.14, ease: "power4.in", immediateRender: false }, 13.2);
+  shake(13.34, 48, 10); flash(13.34, "#ff2d44", 0.8, 0.6);
+  tl.to(you, { opacity: 0, duration: 0.1 }, 13.34);
+  tl.to(mine, { filter: "grayscale(1) brightness(.6)", duration: 0.2 }, 13.34);
+  [-26, 22, -14, 9, 0].forEach((x, i) => tl.to("#pileWrap", { x, skewX: x / 3, duration: 0.06, ease: "none" }, 13.4 + i * 0.09));
+
+  // ---- 4. STOP, and rewind -------------------------------------------
+  flash(14.3, "#ffffff", 1, 0.3);
+  tl.to("#freeze", { opacity: 0.82, duration: 0.08 }, 14.3);
+  slam("#stop", 14.32, 3); shake(14.45, 20);
+  slam("#again", 14.96);
+  gone("#stop", 15.0); tl.to("#freeze", { opacity: 0.25, duration: 0.2 }, 14.95);
+  tl.to("#mine-stamp", { scale: 3, opacity: 0, rotation: -40, duration: 0.12 }, 14.18);
+  tl.to("#rewind", { opacity: 1, duration: 0.1 }, 14.95);
+  tl.fromTo("#lines", { y: 0 }, { y: -96, duration: 0.11, ease: "none", repeat: 9, immediateRender: false }, 14.95);
+  tl.to("#tri", { opacity: 0.25, duration: 0.12, yoyo: true, repeat: 7 }, 15.0);
+  tl.to("#pile", { scale: 1, duration: 0.9, ease: "power2.inOut" }, 14.98);
+  others.forEach((t) => {
+    const at = 15.0 + rnd(0, 0.35);
+    tl.to(t, { y: 0, rotation: t.tilt, opacity: 1, duration: 0.6, ease: "power3.out" }, at);
+    tl.to(t.mark, { opacity: 0, duration: 0.2 }, at + 0.2);
+  });
+  tl.to(mine, { filter: "grayscale(0) brightness(1)", duration: 0.4 }, 15.1);
+  gone("#again", 15.95);
+
+  // ---- 5. Zeta CV ----------------------------------------------------
+  flash(16.1, "#c8ff4d", 0.9, 0.55); glow("rgba(200,255,77,.26)", 16.1);
+  ring("#ring2", 16.12); ring("#ring3", 16.3, "#ffffff");
+  gsap.set(["#zeta", "#this", "#offer", "#ai", "#grab", "#s-build"], { opacity: 0 });
+  slam("#this", 16.15);
+  slam("#zeta", 17.0, 2.8); shake(17.14, 18);
+  burst("burst3", ...L.bZeta, 17.1, 60, 900);
+  tl.to("#zeta", { scale: 1.08, duration: 0.9, ease: "none" }, 17.25);
+  tl.to(["#zeta", "#this"], { opacity: 0, y: -300, duration: 0.2, ease: "power3.in" }, 18.05);
+  // reads the offer
+  tl.fromTo("#offer", { opacity: 0, y: 700, rotationX: 50, transformPerspective: 1600 }, { opacity: 1, y: 0, rotationX: 0, duration: 0.45, ease: "back.out(1.2)", immediateRender: false }, 18.2);
+  slam("#ai", 18.35); gone("#ai", 20.55);
+  tl.fromTo("#read", { y: -90 }, { y: L.read, duration: 1.0, ease: "none", yoyo: true, repeat: 1 }, 18.6);
+  tl.fromTo("#offer em", { backgroundSize: "0% 100%" }, { backgroundSize: "100% 100%", duration: 0.2, stagger: 0.28 }, 18.9);
+  // grabs its words
+  slam("#grab", 20.7);
+  tl.to("#offer", { opacity: 0, scale: 0.5, duration: 0.4, ease: "power3.in" }, 20.85);
+  const spots = L.spots;
+  spots.forEach(([x, y], i) => {
+    const w = "#w" + i, at = 20.75 + i * 0.13;
+    gsap.set(w, { opacity: 0 });
+    tl.fromTo(w, { x: L.from[0], y: L.from[1], opacity: 0, scale: 0.3 }, { x, y, opacity: 1, scale: 1.15, duration: 0.35, ease: "back.out(1.8)", immediateRender: false }, at);
+    tl.to(w, { x: x + rnd(-50, 50), y: y + rnd(-40, 40), rotation: rnd(-7, 7), duration: 0.5, ease: "sine.inOut" }, at + 0.36);
+    tl.to(w, { x: L.fly[0], y: L.fly[1] + i * L.fly[2], scale: 0.45, rotation: 0, duration: 0.45, ease: "power3.in" }, 22.1 + i * 0.17);
+    tl.to(w, { opacity: 0, scale: 1.4, duration: 0.12 }, 22.55 + i * 0.17);
+    burst("burst3", L.hit[0], L.hit[1] + i * L.fly[2], 22.55 + i * 0.17, 10, 320);
+  });
+  gone("#grab", 21.85);
+  // and rebuilds the CV piece by piece
+  const asm = $("asm");
+  for (let r = 0; r < 9; r++) for (let c = 0; c < 2; c++) {
+    const p = el(asm, "piece", `left:${c * 350}px;top:${r * 110}px;background-position:${-c * 350}px ${-r * 110}px`);
+    tl.fromTo(p, { x: (c ? 1 : -1) * rnd(500, 1100), y: rnd(-500, 500), rotation: rnd(-90, 90), rotationY: rnd(-120, 120), opacity: 0, scale: rnd(0.5, 1.4) },
+      { x: 0, y: 0, rotation: 0, rotationY: 0, opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" }, 21.9 + r * 0.14 + c * 0.05);
+  }
+  slam("#s-build", 22.4);
+  flash(23.95, "#ffffff", 0.45, 0.35);
+  tl.fromTo("#asm", { scale: 1 }, { scale: 1.035, duration: 0.18, yoyo: true, repeat: 1, immediateRender: false }, 23.95);
+  burst("burst3", ...L.bBuilt, 23.95, 50, 820);
+
+  // ---- 6. software first, then the recruiter -------------------------
+  gsap.set(["#cvB", "#s-human", "#s-soft", "#ok", ".hl"], { opacity: 0 });
+  slam("#s-soft", 24.5);
+  tl.to("#scan2", { opacity: 1, duration: 0.05 }, 24.55);
+  tl.fromTo("#scan2", { y: L.scan2[0] }, { y: L.scan2[1], duration: 1.25, ease: "power1.inOut", immediateRender: false }, 24.55);
+  tl.fromTo(".hl", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, opacity: 1, duration: 0.2, stagger: 0.13 }, 24.95);
+  tl.to("#scan2", { opacity: 0, duration: 0.15 }, 25.8);
+  tl.fromTo("#ok", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(3)", immediateRender: false }, 25.15);
+  tl.fromTo("#cvbox", { scale: 1 }, { scale: 1.05, duration: 1.7, ease: "none" }, 24.45);
+  gone(["#s-soft", "#ok", ".hl"], 26.15);
+  tl.to("#cvbox", { rotationY: 90, duration: 0.18, ease: "power2.in" }, 26.2);
+  tl.set("#cvA", { opacity: 0 }, 26.38);
+  tl.set("#cvB", { opacity: 1 }, 26.38);
+  tl.fromTo("#cvbox", { rotationY: -90 }, { rotationY: 0, duration: 0.4, ease: "back.out(1.7)", immediateRender: false }, 26.38);
+  slam("#s-human", 26.4);
+  burst("burst4", ...L.bFlip, 26.55, 50, 850);
+  tl.to("#cvbox", { scale: 0.45, y: 300, opacity: 0, duration: 0.25, ease: "power3.in" }, 27.9);
+
+  // ---- 7. out of the pile --------------------------------------------
+  const tiles2 = pile("grid2");
+  tiles2.forEach((t) => {
+    const dx = t.cx - L.W / 2, dy = t.cy - L.H / 2, d = Math.hypot(dx, dy) || 1;
+    gsap.set(t, { opacity: 0.4, rotation: t.tilt });
+    // the shockwave throws the other CVs away
+    tl.to(t, { x: (dx / d) * rnd(900, 1600), y: (dy / d) * rnd(900, 1600), rotation: rnd(-220, 220), rotationY: rnd(-180, 180), opacity: 0, duration: rnd(0.8, 1.2), ease: "power3.in" }, 28.5 + d / 4000);
+  });
+  glow("rgba(200,255,77,.34)", 28.15);
+  flash(28.15, "#c8ff4d", 0.6, 0.4);
+  tl.fromTo("#hero", { y: L.drop, scale: 0.3, rotation: -18 }, { y: 0, scale: 1, rotation: 0, duration: 0.55, ease: "back.out(1.4)" }, 28.15);
+  shake(28.5, 24, 8); ring("#ring4", 28.45); burst("burst5", ...L.bHero, 28.5, 90, 1100);
+  gsap.set(["#out", "#brand", "#cta"], { opacity: 0 });
+  slam("#out", 28.2, 2.4); gone("#out", 29.4);
+  tl.to("#hero", { y: L.drop, rotation: 8, opacity: 0, duration: 0.3, ease: "power3.in" }, 29.4);
+  slam("#brand", 29.62, 2.8); shake(29.76, 14); burst("burst5", ...L.bBrand, 29.75, 60, 900);
+  tl.fromTo("#cta", { opacity: 0, y: 200, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(2)", immediateRender: false }, 30.85);
+  tl.to("#brand", { y: -40, duration: 0.4, ease: out }, 30.85);
+  tl.fromTo("#cursor", { x: L.cursor[0], y: L.cursor[1], opacity: 1 }, { x: L.cursor[2], y: L.cursor[3], opacity: 1, duration: 0.7, ease: "power2.inOut", immediateRender: false }, 31.5);
+  tl.to("#cta", { scale: 0.92, duration: 0.09, yoyo: true, repeat: 1 }, 32.3);
+  tl.to("#cursor", { scale: 0.85, duration: 0.09, yoyo: true, repeat: 1 }, 32.3);
+  burst("burst5", L.cursor[2], L.cursor[3], 32.36, 40, 500);
+  tl.to("#brand", { scale: 1.06, duration: 2.6, ease: "none" }, 31.3);
+
+  // the film was timed with an opening scene that is gone: pull everything back
+  tl.shiftChildren(-L.cut, false, 1);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>
