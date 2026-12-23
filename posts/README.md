@@ -1,4 +1,8 @@
-# Five Instagram posts for Zeta CV
+# Instagram posts for Zeta CV
+
+Two sets: [five simple posts with one look](#set-2-comment-on-fait) (`6-comment-on-fait`), and the five below, each with its own idea.
+
+# Set 1: five different ideas
 
 Each folder holds the images in order (1080 × 1350, ready to upload). Captions are written to be pasted as they are.
 
@@ -127,10 +131,77 @@ One post every two or three days leaves time to answer the comments. Post 4 in t
 
 ---
 
+# Set 2: Comment on fait
+
+Folder `6-comment-on-fait`: five separate posts, one image each, one thing the app does per image. Same blue, same white sheet, same yellow marker, same headline and logo position, so people recognise the next one. Post them in this order, or upload all five as one carousel.
+
+| Image | Says | Shows |
+| --- | --- | --- |
+| `1.png` | Colle l'offre. Ton CV s'adapte. | The offer and the CV, with the matching words marked |
+| `2.png` | Écris simplement. On reformule. | One sentence before and after |
+| `3.png` | Tes dates ? On n'y touche pas. | What stays the same |
+| `4.png` | 7 modèles. Le même texte. | The same sentence marked in all seven layouts |
+| `5.png` | Autre offre ? Autre version. | One version per offer |
+
+**1. Colle l'offre**
+
+> L9iti chi offre ? Copie-la et colle-la dans Zeta CV. Il réécrit les phrases de ton CV pour ce poste, et tu relis avant d'envoyer.
+>
+> Chno l'khdma li kat9elleb 3liha daba ?
+>
+> #cvmaroc #emploimaroc #rechercheemploi
+
+Alt text : Une offre d'emploi et un CV, avec les mêmes mots surlignés en jaune.
+
+**2. Écris simplement**
+
+> « je fais la caisse le soir » devient « Tenue de la caisse en fin de journée ».
+>
+> Kteb b klam sahel. La formulation, on s'en occupe.
+>
+> Quelle phrase de ton CV tu n'aimes pas ? Mets-la en commentaire.
+>
+> #cvmaroc #conseilscv #premieremploi
+
+Alt text : Une phrase écrite à la main, puis la même en version CV.
+
+**3. Tes dates ? On n'y touche pas**
+
+> Tes postes, tes dates et tes diplômes restent les tiens. Zeta CV réécrit les phrases autour, et tu relis tout avant d'envoyer.
+>
+> Wach 3emmrek kdebti f CV ? Oui wla non 👀
+>
+> #cvmaroc #emploimaroc #conseilscv
+
+Alt text : Un CV où les postes, les dates et le diplôme sont surlignés, le reste est en barres bleues.
+
+**4. 7 modèles**
+
+> Tu changes de modèle, ton texte reste en place. Avec ou sans photo, c'est toi qui choisis.
+>
+> Photo f l CV : oui wla non ?
+>
+> #cvmaroc #modelecv #emploimaroc
+
+Alt text : Le même CV dans sept modèles, avec la même phrase surlignée partout.
+
+**5. Autre offre ? Autre version**
+
+> Une offre de vendeur, une offre de caissier : pas le même CV. Zeta CV fait une copie pour la nouvelle offre, et la première reste comme elle est.
+>
+> Ch7al mn version 3andek dyal l CV ?
+>
+> #cvmaroc #rechercheemploi #maroc
+
+Alt text : Trois versions du CV de la même personne : conseiller de vente, caissier, magasinier.
+
+---
+
 ## What is real and what is invented
 
 - The app screens and the before/after sentences come from the app.
 - Mehdi Alaoui, Comptoir du Port, Boutique Nour and Maison Atlas are invented.
+- In `6-comment-on-fait`, the sentences in images 1, 2 and 4 come from the app. The "Caissier" and "Magasinier" versions in image 5 were typed by hand to show the idea.
 - The six dictionary entries and the ready-made answers were written by hand, not by the app.
 
 ## Changing an image

@@ -1,0 +1,52 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+/* One look for all five: blue, one white sheet, one yellow marker. Only the picture changes. */
+.slide { background: #0066CC; color: #fff; font-family: Inter, sans-serif; }
+.h { left: 58px; top: 62px; font-size: 114px; font-weight: 700; line-height: 1; letter-spacing: -.05em; white-space: nowrap; }
+.sub { left: 62px; top: 312px; width: 940px; font-size: 42px; font-weight: 500; line-height: 1.2; letter-spacing: -.02em; }
+.go { right: 60px; top: 1246px; font-size: 40px; font-weight: 600; letter-spacing: -.02em; }
+.tag { font-size: 38px; font-weight: 700; letter-spacing: -.02em; }
+.paper { background: #fff; color: #1C1C1E; box-shadow: 12px 14px 0 #004A96; }
+.paper > * { position: absolute; }
+.cut { overflow: hidden; }
+.cut img { position: absolute; }
+.mk { mix-blend-mode: multiply; pointer-events: none; }
+.bar { height: 24px; border-radius: 12px; background: #C4DBF3; }
+</style><body><script src="logo.js"></script><script src="base.js"></script><script src="../_kit/cv/boxes-simple.js"></script><script>
+// a real highlighter stroke: uneven ends, slightly tilted, darker where the pen went twice
+const mark = (x, y, w, h) => { const j = () => (rnd() - .5) * h * .16, t = h * .06; return `<svg class="mk" style="left:0;top:0" width="1" height="1"><path fill="#FFE03A" d="M${x - h * .16 + j()} ${y + t + j()}L${x + w * .5} ${y + j()}L${x + w + h * .2 + j()} ${y - t + j()}L${x + w + h * .1 + j()} ${y + h + j()}L${x + w * .45} ${y + h + t + j()}L${x - h * .22 + j()} ${y + h + j()}z"/><path fill="#FFD000" opacity=".35" d="M${x - h * .1} ${y + h * .52}L${x + w * .7} ${y + h * .46}L${x + w * .72} ${y + h * .98}L${x - h * .16} ${y + h}z"/></svg>`; };
+const box = (n, t) => { const b = BX[n].find((q) => q[0].startsWith(t)); if (!b) throw Error(n + ": " + t); return b; };
+// a piece of the real CV, enlarged, with some lines marked
+const piece = (n, X, Y, sx, sy, w, h, k, marks = [], r = 0) => `<div class="paper cut" style="left:${X}px;top:${Y}px;width:${w}px;height:${h}px;transform:rotate(${r}deg)"><img src="../_kit/cv/${n}.png" style="width:${794 * k}px;left:${-sx * k}px;top:${-sy * k}px">${marks.map((t) => { const b = box(n, t); return mark((b[1] - sx) * k, (b[2] - sy) * k - 1, b[3] * k, b[4] * k + 2); }).join("")}</div>`;
+const S = (h, sub, pic) => document.write(`<section class="slide"><div class="h">${h}</div><div class="sub">${sub}</div>${pic}${logo(330, "#fff", "left:60px;top:1236px")}<div class="go">Jerreb&nbsp;: lien en bio</div>${grain(.05)}</section>`);
+
+// 1. the offer and the CV use the same words
+{
+  const hi = (t) => `<span style="background:linear-gradient(178deg,transparent 6%,#FFE03A 9%,#FFE03A 92%,transparent 95%);padding:0 6px;margin:0 -6px;box-decoration-break:clone;-webkit-box-decoration-break:clone">${t}</span>`;
+  const a = box("m-large", "Employé polyvalent"), z = box("m-large", "Suivi du stock"), k = 1.85;
+  S("Colle l’offre.<br>Ton CV s’adapte.", "Zeta CV réécrit tes phrases pour ce poste.",
+    `<div class="tag" style="left:62px;top:410px">L’offre</div><div class="paper" style="left:60px;top:466px;width:890px;height:262px;transform:rotate(-1.2deg)"><div style="left:36px;top:28px;font-size:44px;font-weight:700;letter-spacing:-.03em">Conseiller de vente</div><div style="left:36px;top:102px;width:826px;font-size:44px;line-height:1.4;letter-spacing:-.02em">Vous ${hi("accueillez et conseillez les clients")}, ${hi("tenez la caisse")} et ${hi("suivez le stock")}.</div></div>
+     <div class="tag" style="left:62px;top:776px">Ton CV</div>` + piece("m-large", 60, 832, a[1] - 18, a[2] - 8, 960, (z[2] + z[4] + 24 - a[2]) * k, k, ["Accueil et conseil des", "Tenue de la caisse", "Suivi du stock"], .8));
+}
+// 2. one sentence, before and after
+S("Écris simplement.<br>On reformule.", "Tes mots suffisent pour commencer.",
+  `<div class="tag" style="left:62px;top:426px">Toi</div><svg width="1080" height="1350" style="left:0;top:0"><g transform="rotate(-1.6 540 590)"><polygon points="${rough(72, 500, 940, 216, 3, 14)}" fill="#004A96"/><polygon points="${rough(60, 486, 940, 216, 3, 14)}" fill="#fff"/><text x="100" y="622" font-family="Ink Free" font-size="88" font-weight="700" letter-spacing="-1.5" fill="#1C1C1E">je fais la caisse le soir</text></g></svg>
+   <div class="tag" style="left:62px;top:768px">Zeta CV</div><div class="paper" style="left:60px;top:824px;width:948px;height:324px;transform:rotate(.6deg)">${mark(104, 52, 764, 98)}${mark(104, 166, 668, 98)}<div style="left:48px;top:92px;width:22px;height:22px;border-radius:50%;background:#0066CC"></div><div style="left:104px;top:44px;font-size:88px;line-height:114px;letter-spacing:-.045em;font-weight:500;white-space:nowrap">Tenue de la caisse<br>en fin de journée</div></div>`);
+// 3. what stays, and what gets rewritten
+{
+  const row = (y, t, d, c, bars) => mark(44, y + 3, t[1], 54) + mark(916 - d[1], y + 3, d[1], 54) + `<div style="left:44px;top:${y}px;font-size:48px;font-weight:700;letter-spacing:-.03em;line-height:60px;white-space:nowrap">${t[0]}</div><div style="right:44px;top:${y}px;font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:60px;white-space:nowrap">${d[0]}</div><div style="left:44px;top:${y + 64}px;font-size:36px;color:#55555B;letter-spacing:-.01em">${c}</div>` + bars.map((w, i) => `<div class="bar" style="left:44px;top:${y + 128 + i * 40}px;width:${w}px"></div>`).join("");
+  S("Tes dates&nbsp;?<br>On n’y touche pas.", "Tes postes et tes diplômes non plus.",
+    `<div class="paper" style="left:60px;top:432px;width:960px;height:722px;transform:rotate(-.8deg)">` + row(36, ["Employé polyvalent", 452], ["2022 – 2026", 254], "Comptoir du Port, Casablanca", [760, 560, 660]) + row(318, ["Vendeur", 192], ["2020 – 2022", 254], "Boutique Nour, Casablanca", [480, 620]) + row(560, ["Licence en gestion", 430], ["2017 – 2020", 254], "Université Hassan II, Casablanca", []) + `</div>`);
+}
+// 4. the same sentence marked in all seven layouts
+{
+  const w = 306, h = 430, k = w / 794;
+  const at = [["classic", 40, 404, -2], ["rabat", 278, 420, 1.4], ["compact", 516, 402, -1], ["settat", 742, 418, 2.2], ["modern", 122, 754, 1.6], ["casablanca", 392, 744, -1.4], ["agadir", 664, 756, 1.8]];
+  S("7 modèles.<br>Le même texte.", "Change quand tu veux, avec ou sans photo.", at.map(([t, x, y, r]) => piece("m-" + t, x, y, 0, 0, w, h, k, ["Tenue de la caisse"], r)).join(""));
+}
+// 5. one version per offer, the first one stays
+{
+  const k = 1.52, v = [["v-vente", "Conseiller de vente", 60, 420, 262, -.8], ["v-caisse", "Caissier", 108, 662, 262, .5], ["v-stock", "Magasinier", 156, 904, 262, -.5]];
+  S("Autre offre&nbsp;?<br>Autre version.", "La première reste comme elle est.", v.map(([n, t, x, y, h, r]) => piece(n, x, y, 14, 18, 864, h, k, [t], r).replace("</div>", `<div style="left:0;top:216px;width:100%;height:60px;background:#fff"></div></div>`)).join(""));
+}
+</script></body></html>

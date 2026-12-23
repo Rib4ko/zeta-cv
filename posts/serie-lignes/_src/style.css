@@ -1,0 +1,17 @@
+@font-face { font-family: Inter; font-weight: 500; src: url(../../../public/fonts/Inter-Medium.ttf); }
+@font-face { font-family: Inter; font-weight: 600; src: url(../../../public/fonts/Inter-SemiBold.ttf); }
+@font-face { font-family: Inter; font-weight: 700; src: url(../../../public/fonts/Inter-Bold.ttf); }
+/* Rubik Bold, installed on the computer. Its round corners match the bars of the logo. */
+@font-face { font-family: Rubik; font-weight: 700; src: url(file:///C:/Windows/Fonts/Rubik-Bold.ttf); }
+:root { --saffron: #FFC727; --crocus: #BFA6F5; --heart: #6B3FA0; --ink: #1C1822; --thread: #EE3A1F; --paper: #fff; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1080px; background: #777; }
+.slide { position: relative; width: 1080px; height: 1350px; overflow: hidden; color: var(--ink); font-family: Rubik; }
+.slide > * { position: absolute; }
+.y { background: var(--saffron); } .v { background: var(--crocus); } .k { background: var(--ink); color: #fff; }
+h1 { left: 60px; top: 60px; font: 700 112px/1.02 Rubik; letter-spacing: -.028em; white-space: nowrap; }
+.k h1 { color: var(--saffron); }
+.logo { left: 64px; bottom: 62px; height: 52px; }
+.act { right: 64px; bottom: 62px; height: 52px; font: 700 36px/52px Rubik; letter-spacing: -.01em; white-space: nowrap; }
+.art { left: 0; top: 0; }
+.page { background: #fff; background-repeat: no-repeat; }
