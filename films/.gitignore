@@ -1,0 +1,7 @@
+.media/
+node_modules/
+**/.hyperframes/
+**/.thumbnails/
+**/assets/sound/
+shared/sound/
+**/renders/

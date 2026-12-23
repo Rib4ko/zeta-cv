@@ -1,0 +1,60 @@
+<style>
+@font-face{font-family:"Fat";src:local("Cooper Black")}
+#bg{inset:0;background:#f2b8a0}
+#tex{inset:0;background:url(assets/paper.png);mix-blend-mode:multiply;opacity:.55}
+#tag{left:0;width:1080px;top:185px;text-align:center}
+#tag span{display:inline-block;background:#fffaf0;color:#3a1d18;font:400 92px/1.08 "Fat",serif;padding:26px 48px 30px;box-shadow:5px 7px 0 rgba(90,40,30,.28)}
+svg.doll{position:absolute;left:0;top:0;overflow:visible;filter:drop-shadow(7px 9px 0 rgba(90,40,30,.28))}
+.edge *{fill:#fffaf0!important;stroke:#fffaf0!important;stroke-width:40px!important;stroke-linejoin:round;stroke-linecap:round}
+.board{left:270px;top:726px;width:540px;height:764px;background:#fff;box-shadow:7px 9px 0 rgba(90,40,30,.28)}
+.board img{position:absolute;inset:14px;width:512px;height:724px}
+.board:before,.board:after{content:"";position:absolute;top:-62px;width:74px;height:66px;background:#fff;border:3px dashed #c9a79a}
+.board:before{left:86px}.board:after{right:86px}
+</style>
+<div id="bg" class="a"></div>
+<div id="stage" class="a" style="left:0;top:120px;width:1080px;height:1920px"></div>
+<div id="tag" class="a"><span></span></div>
+<div id="tex" class="a"></div>
+<script>
+const L = "#3a1d18", skin = "#d99a72", S = `stroke="${L}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"`;
+const limb = (d, w, c) => `<path d="${d}" fill="none" stroke="${L}" stroke-width="${w + 16}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const tab = (x, y, r = 0) => `<rect class="tb" x="${x}" y="${y}" width="62" height="48" fill="#fffaf0" stroke="#c9a79a" stroke-width="4" stroke-dasharray="9 8" transform="rotate(${r} ${x + 31} ${y + 24})"/>`;
+const ARM = ["M436 800Q376 900 372 1060", "M644 800Q704 900 708 1060"], LEG = ["M492 1100L484 1470", "M588 1100L596 1470"];
+const art = {
+  body: limb(LEG[0], 72, skin) + limb(LEG[1], 72, skin) + limb(ARM[0], 50, skin) + limb(ARM[1], 50, skin)
+    + `<g ${S}><path d="M400 640Q360 420 540 410Q720 420 680 640Q700 730 650 760H430Q380 730 400 640z" fill="#2a1a17"/><path d="M508 690h64v80h-64z" fill="#c98660"/>
+    <path d="M430 770Q540 830 650 770L632 1010Q650 1080 648 1120H432Q430 1080 448 1010z" fill="#fff4e2"/><path d="M432 1080h216l14 150H550l-10-70-10 70H418z" fill="#6fa7a0"/>
+    <path d="M440 560Q440 460 540 460T640 560Q640 700 540 712Q440 700 440 560z" fill="${skin}"/><path d="M432 590Q440 470 520 476Q600 470 648 590Q664 420 540 420T432 590z" fill="#2a1a17"/>
+    <path d="M500 646q40 30 80 0" fill="none"/><path d="M462 550q22-14 42-2M576 548q22-12 42 2" fill="none"/><path d="M448 1492q-20 26 6 34h64q6-20-10-40zM632 1492q20 26-6 34h-64q-6-20 10-40z" fill="#fff4e2"/></g>
+    <g fill="${L}"><ellipse cx="486" cy="588" rx="10" ry="14"/><ellipse cx="596" cy="588" rx="10" ry="14"/></g><g fill="#e5876c"><circle cx="464" cy="630" r="17"/><circle cx="616" cy="630" r="17"/></g>`,
+  plage: tab(418, 730, -10) + tab(600, 730, 10) + `<g ${S}><path d="M438 776Q540 850 642 776L634 1000H446z" fill="#fff"/><path d="M441 850q100 40 198 0M443 910q100 40 194 0" fill="none" stroke="#2f8f9d" stroke-width="22"/>
+    <path d="M400 440Q540 330 680 440L700 500Q540 430 380 500z" fill="#f6d04d"/><path d="M448 566h82v40q-40 30-82 0zM552 566h82v40q-42 30-82 0zM530 574h22" fill="#20302e"/>
+    <ellipse cx="540" cy="1080" rx="260" ry="104" fill="#f7c62f"/><path d="M420 1064q120 44 240 0" fill="none"/><path d="M752 1060Q800 1020 792 930Q780 850 850 840Q930 846 922 930Q914 1000 880 1040Q850 1110 770 1120z" fill="#f7c62f"/><path d="M914 890l70 18-66 32z" fill="#e4572e"/><circle cx="880" cy="894" r="9" fill="${L}"/><path d="M300 1040Q210 1000 206 930Q270 970 320 990z" fill="#f7c62f"/></g>`,
+  mariage: tab(410, 734, -14) + tab(608, 734, 14) + `<g ${S}><path d="M430 770Q540 820 650 770L800 1090L700 1130L650 1010L742 1500H338L430 1010L380 1130L280 1090z" fill="#1f7a5c"/><path d="M540 796V1500" stroke="#e9b949" stroke-width="26"/><path d="M286 1078l98 40M794 1078l-98 40M346 1476h388" stroke="#e9b949" stroke-width="22" fill="none"/>
+    <path d="M440 1000h200v62H440z" fill="#e9b949"/><circle cx="540" cy="1031" r="22" fill="#b3261e"/><path d="M428 500Q540 420 652 500" fill="none" stroke="#e9b949" stroke-width="18"/><circle cx="540" cy="470" r="15" fill="#b3261e"/></g>`
+    + `<g fill="#e9b949">${[840, 900, 960].map((y) => `<circle cx="512" cy="${y}" r="7"/><circle cx="568" cy="${y}" r="7"/>`).join("")}</g>`,
+  match: tab(412, 730, -10) + tab(606, 730, 10) + `<g ${S}><path d="M424 772Q540 836 656 772L744 900L664 946L642 900V1090H438V900L416 946L336 900z" fill="#c2272d"/><path d="M438 1082h204l20 170H552l-12-70-12 70H418z" fill="#fff"/><path d="M340 896l80 46M740 896l-80 46" stroke="#14663c" stroke-width="18"/>
+    <path d="M448 1340h76v130h-80zM556 1340h76l4 130h-80z" fill="#c2272d"/><path d="M430 742Q540 830 650 742L660 790Q540 880 420 790z" fill="#14663c"/><path d="M600 820l60 190 60-20-66-190z" fill="#14663c"/></g><text x="530" y="1030" font-family="Fat" font-size="130" fill="#fff" text-anchor="middle">10</text>`,
+  entretien: tab(412, 730, -10) + tab(606, 730, 10) + limb("M436 806Q376 900 374 1010", 74, "#26395e") + limb("M644 806Q704 900 706 1010", 74, "#26395e") + `<g ${S}><path d="M430 1060h220l6 420h-104l-12-300-12 300H424z" fill="#26395e"/><path d="M420 776Q540 820 660 776L652 1110H428z" fill="#26395e"/><path d="M480 784L540 960L600 784Q540 812 480 784z" fill="#fff"/><path d="M478 782L540 970L500 900L452 860zM602 782L540 970L580 900L628 860z" fill="#1c2b49"/><path d="M430 1480q-14 40 10 46h90v-46zM650 1480q14 40-10 46h-90v-46z" fill="#2a1a17"/></g><circle cx="540" cy="1030" r="10" fill="#e9b949"/>`,
+};
+const put = (id) => { const d = document.createElement("div"); d.className = "a"; d.style.inset = "0"; d.innerHTML = `<svg class="doll" width="1080" height="1920" viewBox="0 0 1080 1920"><g class="edge">${art[id].replace(/<text[\s\S]*?<\/text>/g, "").replace(/<rect class="tb"[^>]*>/g, "")}</g>${art[id]}</svg>`; $("#stage").appendChild(d); return d; };
+const body = put("body"), out = Object.fromEntries(["plage", "mariage", "match", "entretien"].map((k) => [k, put(k)]));
+const cvs = [["agadir", 12.1, 13.3], ["commercial", 13.3, 14.5], ["vente", 14.5, 99]].map(([n, a, b]) => { const d = document.createElement("div"); d.className = "a board"; d.innerHTML = `<img src="assets/cv-${n}.png" alt="">`; $("#stage").appendChild(d); return [d, a, b]; });
+const same = document.createElement("div"); same.className = "a board"; same.innerHTML = `<img src="assets/cv-agadir.png" alt="" style="filter:grayscale(1)">`; $("#stage").appendChild(same);
+const tags = [[0, "Entretien,<br>9 h 00"], [2.3, "Plage"], [3.7, "Mariage"], [5.1, "Match"], [6.5, "Entretien"], [7.8, "Logique."], [9.75, "Alors pourquoi le<br>même CV partout ?"], [12.1, "Centre d’appels"], [13.3, "Bureau"], [14.5, "Magasin"], [16.1, `Un CV par offre.<div style="margin:26px auto 6px;width:452px;color:#b3261e">{{logo:90}}</div>`]];
+// assets/cv-agadir.png assets/cv-commercial.png assets/cv-vente.png
+// a piece of paper is laid on by hand, then taken off
+const lay = (el, t, a, b, side = 1) => {
+  show(el, t >= a && t < b + 0.3);
+  T(el, { x: K(t, [[a, 1150 * side], [a + 0.25, 0, "out"], [b, 0], [b + 0.28, -1200 * side, "in"]]), y: K(t, [[a, -260], [a + 0.25, 0, "out"], [b, 0], [b + 0.28, 180, "in"]]), r: K(t, [[a, 24 * side], [a + 0.25, -1.5, "out"], [a + 0.42, 0], [b, 0], [b + 0.28, -20 * side, "in"]]) });
+};
+film(DUR, (now) => {
+  const t = on2(now), tag = tags.filter(([a]) => t >= a).at(-1), k = t - tag[0];
+  const label = $("#tag span"); if (label.k !== tag[0]) { label.innerHTML = tag[1]; label.k = tag[0]; } label.style.fontSize = tag[0] === 9.75 ? "80px" : "92px";
+  T(label, { r: (tags.indexOf(tag) % 2 ? 1.6 : -2) + (k < 0.09 && t > 0.2 ? 4 : 0), s: k < 0.09 && t > 0.2 ? 1.08 : 1 });
+  T(body, { r: K(t, [[0, 0], [0.9, 0], [1.1, -2], [1.4, 2], [1.7, 0]]) });
+  show(out.plage, t < 3.95); T(out.plage, { x: K(t, [[3.6, 0], [3.9, -1200, "in"]]), r: K(t, [[0, 0], [0.9, 0], [1.1, -3], [1.4, 3], [1.7, 0], [3.6, 0], [3.9, -20, "in"]]) });
+  lay(out.mariage, t, 3.7, 5.0, -1); lay(out.match, t, 5.1, 6.4, 1); lay(out.entretien, t, 6.5, 9.2, -1);
+  lay(same, t, 9.75, 12.0, 1); cvs.forEach(([el, a, b], i) => lay(el, t, a, b, i % 2 ? 1 : -1));
+});
+</script>

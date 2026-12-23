@@ -1,0 +1,56 @@
+<style>
+@font-face{font-family:"Frank";src:local("Franklin Gothic Medium")}
+#booth{inset:0;background:#b9dccb}
+#glass{left:90px;top:400px;width:900px;height:1080px;border:26px solid #f7f3e6;outline:8px solid #1f3d36;overflow:hidden;background:#b3355a}
+#glass>svg{position:absolute;left:0;top:0;width:848px;height:1028px}
+#panel{left:90px;top:178px;width:900px;height:170px;background:#1f3d36;color:#f7f3e6;font:400 92px/170px "Frank",sans-serif;padding-left:48px}
+#panel i{position:absolute;top:58px;width:54px;height:54px;border-radius:50%;border:5px solid #f7f3e6}
+.stamp{position:absolute;font:400 104px/1 "Frank",sans-serif;color:#fff;background:#d3222f;padding:22px 34px 18px;text-transform:uppercase;white-space:nowrap}
+#flash{inset:0;background:#fff}
+#strip{left:330px;top:0;width:420px;height:1720px;background:#fff;box-shadow:0 12px 30px rgba(20,40,34,.4)}
+#strip svg{position:absolute;left:26px;width:368px;height:392px}
+#desk{inset:0;background:#e9b64a}
+#cv{left:0;top:0;width:794px;height:1123px;transform-origin:0 0;background:#fff url(assets/anas-sans.png) 0 0/794px 1123px;box-shadow:0 10px 26px rgba(80,50,0,.4)}
+#pic{left:665.2px;top:65.5px;width:75.6px;height:75.6px;border-radius:5.3px;background:url(assets/anas-photo.png) 0 0/100% 100%}
+#cap{left:70px;top:190px;color:#1f3d36;font:400 130px/1 "Frank",sans-serif}
+#end{left:70px;top:1010px;width:940px;background:#1f3d36;color:#f7f3e6;padding:54px 56px 58px;font:400 88px/1.1 "Frank",sans-serif}
+</style>
+<div id="booth" class="a"><div id="panel" class="a"><span></span><i style="right:210px"></i><i style="right:130px"></i><i style="right:50px"></i></div><div id="glass" class="a"><svg viewBox="0 0 400 485"></svg><svg viewBox="0 0 400 485"><ellipse id="oval" cx="200" cy="206" rx="118" ry="152" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="9 9"/></svg></div><div id="stamp" class="stamp" style="left:120px;top:1180px"></div></div>
+<div id="strip" class="a"></div>
+<div id="desk" class="a"><div id="cv" class="a"><div id="pic" class="a"></div></div><div id="cap" class="a"></div><div id="end" class="a">La photo est facultative. Le reste, on vous aide.<div style="margin-top:46px">{{logo:104}}</div></div></div>
+<div id="flash" class="a"></div>
+<script>
+/*anas*/
+const cousin = (x) => `<g transform="translate(${x} 62) scale(.92)">${anas({ mouth: "big", tilt: -9, hair: 1 }).replace("#9cc3d6", "#e8b23a").replace("#7ba6bb", "#b98412")}</g>`;
+const shades = '<path d="M128 178h66v26q-6 28-34 28t-32-28zM206 178h66v26q-6 28-32 28t-34-28zM194 188h12" fill="#17201e" stroke="#17201e" stroke-width="6"/><path d="M96 128q104-60 208 0l34 22q-138-50-276 0z" fill="#f2dfa8"/><path d="M122 120q0-84 78-84t78 84q-78-32-156 0z" fill="#f2dfa8"/><path d="M121 118q79-32 158 0" fill="none" stroke="#d3222f" stroke-width="12"/>';
+const sea = '<rect x="-20" y="-20" width="440" height="560" fill="#7fc9e0"/><circle cx="330" cy="70" r="36" fill="#fff1b0"/><path d="M-20 300h440v240H-20z" fill="#2f93b5"/><path d="M-20 400h440v140H-20z" fill="#efd9a0"/>';
+const wait = (t) => rideau() + `<g transform="translate(0 85)">${anas({ mouth: "flat", dx: Math.sin(on2(t, 6) * 2.4) * 5, eyes: on2(t, 8) % 1.5 < 0.13 ? "shut" : "open" })}</g>`;
+const shots = [
+  rideau() + `<g transform="translate(0 85)">${anas({ eyes: "half", mouth: "oh" })}</g>`,
+  rideau() + `<g transform="translate(0 85)">${anas({ dx: -44, tilt: -5, mouth: "flat" })}</g>` + cousin(112),
+  sea + `<g transform="translate(0 85)">${anas({ mouth: "big", extra: shades, eyes: "none", tilt: 4 })}</g>`,
+  rideau() + `<g transform="translate(0 85)">${anas()}</g>`,
+];
+const at = [2.2, 4.8, 7.4, 10.0], bad = ["Yeux fermés", "Pas le cousin", "Pas la plage", "Voilà !"];
+$("#strip").innerHTML = shots.map((s, i) => `<svg viewBox="0 45 400 426" style="top:${24 + i * 420}px">${s}</svg>`).join("");
+let last;
+film(DUR, (now) => {
+  const t = on2(now), n = Math.min(3, at.filter((a) => t >= a + 1.4).length), fired = t >= at[n], since = t - at[n];
+  // the live mirror: he waits, then something always happens just before the flash
+  const cz = K(t, [[4.2, 420], [4.7, 112, "out"]]);
+  const view = fired ? shots[n] : n === 1 && t > 4.2 ? rideau() + `<g transform="translate(0 85)">${anas({ dx: (420 - cz) * -0.14, mouth: "flat" })}</g>` + cousin(cz) : n === 2 && t > 6.9 ? shots[2] : wait(t);
+  if (view !== last) $("#glass svg").innerHTML = last = view;
+  $("#panel span").textContent = `Photo ${n + 1} sur 4`; show($("#oval"), !fired);
+  $$("#panel i").forEach((l, i) => { l.style.background = !fired && t > at[n] - 1.05 + i * 0.35 ? "#d3222f" : "transparent"; });
+  const st = $("#stamp"); show(st, fired && since > 0.42 && t < 11.5); st.textContent = bad[n]; st.style.background = n === 3 ? "#1f7a5c" : "#d3222f"; T(st, { r: n % 2 ? 4 : -5, s: since < 0.5 ? 1.25 : 1 });
+  $("#flash").style.opacity = fired && since < 0.25 ? 0.92 - since * 3.6 : 0;
+  // the strip is pushed out in jerks, like the machine does it
+  show($("#strip"), t >= 10.9 && t < 13.4); T($("#strip"), { y: K(t, [[10.9, -1750], [11.15, -1300, "out"], [11.3, -1300], [11.55, -800, "out"], [11.7, -800], [11.95, -300, "out"], [12.1, -300], [12.4, 90, "out"]]), r: K(t, [[12.1, 0], [12.4, -3]]) });
+  show($("#desk"), t >= 13.4); show($("#booth"), t < 13.4);
+  const s = K(now, [[14.3, 3.3], [15.1, 1.24]]), px = 703, py = 103;
+  T($("#cv"), { x: K(now, [[14.3, 560 - px * 3.3], [15.1, 48]]), y: K(now, [[14.3, 820 - py * 3.3], [15.1, 400]]), s, r: -0.6 });
+  T($("#pic"), { x: K(t, [[16.2, 0], [16.5, 10, "in"], [17.2, 60]]), y: K(t, [[13.4, -60], [13.75, 0, "in"], [16.2, 0], [16.5, -14, "out"], [17.3, 1400, "in"]]), r: K(t, [[13.4, 16], [13.75, 0, "in"], [16.2, 0], [16.5, -18], [17.3, 70]]) });
+  $("#cap").textContent = t < 16.2 ? "Avec photo." : "Ou sans."; show($("#cap"), t >= 13.8);
+  show($("#end"), t >= 18.2); T($("#end"), { y: K(t, [[18.2, 1000], [18.55, 0, "out"]]), r: 1 });
+});
+</script>

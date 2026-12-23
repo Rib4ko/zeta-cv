@@ -1,0 +1,54 @@
+<style>
+@font-face{font-family:"Page";src:local("Georgia")} @font-face{font-family:"Page";font-weight:700;src:local("Georgia Bold")}
+#sheet{left:90px;top:900px;width:900px;height:1100px;background:#fbf7ec;border:9px solid #1c1613}
+#txt{position:absolute;left:60px;right:60px;top:70px;font:700 104px/1.1 "Page",serif;color:#1c1613;letter-spacing:-.02em}
+#rule{position:absolute;left:60px;right:60px;top:480px;height:400px;background:repeating-linear-gradient(#cfc6b2 0 9px,transparent 9px 44px)}
+#brand{position:absolute;left:64px;top:420px;color:#b8391f}
+</style>
+<div class="a" style="inset:0;background:#e7a92c"></div>
+<svg id="head" class="a" style="left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <g stroke="#1c1613" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M120 560q-70-30-70 60t80 90zM960 560q70-30 70 60t-80 90z" fill="#b97850"/>
+    <path d="M120 200h840v760q0 260-420 260T120 960z" fill="#c98a60"/>
+    <path d="M100 440Q60 60 420 60q80-60 260 0 330 10 300 380-70-150-190-180-240 60-470-10-160 40-220 190z" fill="#2a1e1a"/>
+    <path d="M250 1230q290 190 580 0l210 200v500H40v-500z" fill="#2f5d62"/>
+    <path id="mouth" d="M430 960q110 20 220 0" fill="none" stroke-width="13"/>
+    <path d="M540 640q-60 150-20 170 30 14 60 0" fill="none" stroke-width="11"/>
+  </g>
+  <defs><clipPath id="eL"><ellipse cx="350" cy="590" rx="136" ry="112"/></clipPath><clipPath id="eR"><ellipse cx="730" cy="590" rx="136" ry="112"/></clipPath></defs>
+  <g id="eyes"></g>
+  <g id="glasses" fill="none" stroke="#1c1613" stroke-width="20"><rect x="178" y="446" width="336" height="290" rx="90"/><rect x="566" y="446" width="336" height="290" rx="90"/><path d="M514 560q26-26 52 0M178 550l-60-22M902 550l60-22"/></g>
+  <g id="brows" fill="#2a1e1a"><rect id="bL" x="205" y="372" width="280" height="44" rx="20"/><rect id="bR" x="595" y="372" width="280" height="44" rx="20"/></g>
+</svg>
+<div id="sheet" class="a"><div id="txt"></div><div id="rule"></div><div id="brand">{{logo:92}}</div></div>
+<svg id="hands" class="a" style="left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920"><g fill="#c98a60" stroke="#1c1613" stroke-width="9">
+  <path d="M-20 1300q90-60 170-30 60 30 20 66l-60 16q80 0 78 44-4 40-90 40 60 10 52 48-10 36-90 30 30 14 16 44-20 30-96 20z"/><path d="M1100 1300q-90-60-170-30-60 30-20 66l60 16q-80 0-78 44 4 40 90 40-60 10-52 48 10 36 90 30-30 14-16 44 20 30 96 20z"/></g></svg>
+<script>
+const eye = (id, x) => `<g clip-path="url(#${id})"><rect x="${x - 150}" y="460" width="300" height="260" fill="#fffaf0"/><g class="pu"><circle cx="${x}" cy="600" r="56" fill="#3b2417"/><circle cx="${x}" cy="600" r="27" fill="#120b08"/><circle cx="${x + 20}" cy="578" r="12" fill="#fff"/></g>
+  <rect class="lid" x="${x - 150}" y="200" width="300" height="270" fill="#b97850" stroke="#1c1613" stroke-width="9"/><rect class="low" x="${x - 150}" y="706" width="300" height="200" fill="#b97850" stroke="#1c1613" stroke-width="9"/></g><ellipse cx="${x}" cy="590" rx="136" ry="112" fill="none" stroke="#1c1613" stroke-width="9"/>`;
+$("#eyes").innerHTML = eye("eL", 350) + eye("eR", 730);
+const lines = [[0, "Motivé."], [1.5, "Dynamique."], [2.9, "Sérieux et<br>ponctuel."], [4.6, "Esprit<br>d’équipe."], [6.1, "Loisirs : lecture,<br>voyages, sport.", 82], [10.5, "60 appels<br>par jour."], [12.5, "Réclamations<br>suivies jusqu’à<br>la fin."], [14.5, "Arabe, français,<br>un peu d’espagnol.", 82], [16.7, "Dites ce que vous faites. Pas que vous êtes motivé.", 84]];
+film(DUR, (now) => {
+  const t = on2(now), line = lines.filter(([a]) => t >= a).at(-1), since = t - line[0];
+  $("#txt").innerHTML = line[1]; $("#txt").style.fontSize = (line[2] || 104) + "px";
+  show($("#brand"), t >= 18.2); show($("#rule"), t < 16.7);
+  // he reads: the pupils jump along the line, then go back
+  const asleep = t > 8.3 && t < 11.1, look = t >= 17.2;
+  const px = look ? 0 : asleep ? 0 : [-62, -20, 22, 62][Math.min(3, Math.floor(since * 4)) % 4] * (since < 1.1 ? 1 : 0.2);
+  $$(".pu").forEach((p) => p.setAttribute("transform", `translate(${px} ${look ? -6 : 44})`));
+  const lid = K(t, [[0, 0.12], [1.5, 0.12], [1.7, 0.3], [2.9, 0.3], [3.1, 0.45], [4.6, 0.45], [4.8, 0.62], [6.1, 0.55], [7.3, 0.8], [7.5, 0.66], [8.0, 0.7], [8.35, 1]]);
+  const L = t < 11 ? lid : K(t, [[11, 1], [11.15, 0.2, "out"], [12.5, 0.2], [12.7, 0.02], [16.7, 0.02], [17, 0.14]]);
+  const R = t < 11 ? lid : K(t, [[11.9, 1], [12.05, 0.35], [12.5, 0.35], [12.7, 0.02], [16.7, 0.02], [17, 0.14]]);
+  const blink = [14.1, 16.3, 18.9].some((b) => t >= b && t < b + 0.12) ? 1 : 0;
+  $$(".lid").forEach((l, i) => l.setAttribute("transform", `translate(0 ${Math.max(i ? R : L, blink) * 236})`));
+  const wide = K(t, [[12.6, 0], [12.8, 1, "back"], [14.6, 1], [14.8, 1.5, "back"], [16.8, 1.5], [17.1, 0.3]]);
+  $("#bL").setAttribute("transform", `translate(0 ${lid < 1 && t < 11 ? lid * 46 : t < 11 ? 40 : K(t, [[11, 40], [11.2, -34], [12.6, -30]]) - wide * 26}) rotate(${t < 11 ? -lid * 8 : -7} 345 394)`);
+  $("#bR").setAttribute("transform", `translate(0 ${t < 11.9 ? lid * 46 : -20 - wide * 26}) rotate(${t < 11 ? lid * 8 : 7} 735 394)`);
+  $("#glasses").setAttribute("transform", `translate(0 ${K(t, [[8.5, 0], [8.9, 96, "in"], [13.1, 96], [13.4, 0]])}) rotate(${K(t, [[8.5, 0], [8.9, 5], [13.1, 5], [13.4, 0]])} 540 590)`);
+  $("#mouth").setAttribute("d", asleep ? "M470 965q70 60 140 0q-70-30-140 0" : t > 14.6 ? "M420 940q120 80 240 0" : "M430 960q110 20 220 0");
+  T($("#head"), { y: K(t, [[7.3, 0], [7.5, 26], [7.7, 0], [8.35, 0], [8.8, 120, "in"], [11, 120], [11.3, 40, "out"], [12.5, 40], [12.8, 0], [14.6, 0], [14.9, 26]]), r: K(t, [[8.35, 0], [8.8, 7, "in"], [11, 7], [11.3, 3], [12.5, 3], [12.8, 0]]), s: K(t, [[14.5, 1], [14.9, 1.06]]) });
+  const drop = K(t, [[9.3, 0], [9.75, 1150, "in"], [10.4, 1150], [10.75, 0, "out"]]);
+  T($("#sheet"), { y: drop, r: K(t, [[8.6, -1], [9.3, -4], [9.75, 14, "in"], [10.4, 5], [10.75, 1]]) });
+  T($("#hands"), { y: 190 + K(t, [[8.5, 0], [9.3, 50], [9.75, 620, "in"], [10.4, 620], [10.75, 0, "out"]]) });
+});
+</script>

@@ -1,0 +1,65 @@
+<style>
+@font-face{font-family:"PC";src:local("Tahoma")} @font-face{font-family:"PC";font-weight:700;src:local("Tahoma Bold")}
+#desk{inset:0;background:#4f7f6d;font-family:"PC",sans-serif}
+.f{position:absolute;width:320px;text-align:center;font-size:33px;line-height:1.18;color:#fff}
+.f svg{display:block;margin:0 auto 10px;width:118px;height:140px}
+.f span{padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.f.on span{background:#12306b;outline:2px dotted #e8d9a0}
+.win{position:absolute;background:#d6d3cb;border:4px solid;border-color:#fff #55534d #55534d #fff;color:#111;box-shadow:4px 4px 0 #1b2b25}
+.bar{height:72px;margin:6px;background:#12306b;color:#fff;font-weight:700;font-size:34px;line-height:72px;padding-left:20px}
+.bar i{position:absolute;right:16px;top:16px;width:54px;height:50px;background:#d6d3cb;border:3px solid;border-color:#fff #55534d #55534d #fff;color:#111;font:700 34px/42px "PC";text-align:center}
+.b{display:inline-block;background:#d6d3cb;border:4px solid;border-color:#fff #55534d #55534d #fff;font-size:38px;padding:20px 34px}
+.b.down{border-color:#55534d #fff #fff #55534d;padding:23px 31px 17px 37px}
+#task{left:0;top:1812px;width:1080px;height:108px;background:#d6d3cb;border-top:4px solid #fff;color:#111;font-size:36px}
+#sel{border:3px dotted #fff;background:rgba(18,48,107,.35)}
+</style>
+<div id="desk" class="a">
+  <div id="bin" class="f" style="left:730px;top:1540px"><svg viewBox="0 0 118 140"><path d="M20 34h78l-9 100H29z" fill="#dfe6e2" stroke="#26332e" stroke-width="5"/><path d="M12 24h94v12H12zM44 12h30v12H44z" fill="#b9c5bf" stroke="#26332e" stroke-width="5"/><path d="M42 52l4 66M59 52v66M76 52l-4 66" stroke="#26332e" stroke-width="5"/></svg><span>Corbeille</span></div>
+  <div id="files"></div>
+  <div id="sel" class="a"></div>
+  <div id="task" class="a"><div class="b a" style="left:14px;top:10px;font-weight:700;padding:14px 30px">Menu</div><div class="a" id="clock" style="right:34px;top:30px"></div></div>
+  <div id="dlg" class="win" style="left:90px;top:640px;width:900px;height:470px"><div class="bar">Envoyer mon CV<i>×</i></div>
+    <div style="padding:34px 44px;font-size:52px;line-height:1.35"><b>41 CV trouvés.</b><br>Lequel est le bon ?</div>
+    <div class="b a" id="dunno" style="right:44px;bottom:36px">Aucune idée</div><div class="b a" style="right:350px;bottom:36px;color:#8b887f">Le dernier</div></div>
+  <div id="end" class="win" style="left:70px;top:700px;width:940px;height:690px"><div class="bar">Et voilà<i>×</i></div>
+    <div style="padding:46px 50px;font-size:66px;line-height:1.3"><b>Un CV par offre.</b><br>Pas un par nuit blanche.<div style="margin-top:56px;color:#12306b">{{logo:84}}</div></div>
+    <div class="b a" id="go" style="right:50px;bottom:46px;font-size:50px;font-weight:700;padding:26px 46px">Créer mon CV</div></div>
+  <svg id="cur" class="a" style="left:0;top:0;width:66px;height:100px" viewBox="0 0 22 33"><path d="M1 1v25l6-5 4 10 4-2-4-10h8z" fill="#fff" stroke="#000" stroke-width="1.6"/></svg>
+</div>
+<script>
+const doc = (tag) => `<svg viewBox="0 0 118 140"><path d="M12 4h66l28 28v104H12z" fill="#fff" stroke="#26332e" stroke-width="5"/><path d="M78 4v28h28" fill="#d5dcd8" stroke="#26332e" stroke-width="5"/>${tag
+  ? '<path d="M4 74h92v40H4z" fill="#b3261e"/><text x="50" y="105" font-family="PC" font-weight="700" font-size="32" fill="#fff" text-anchor="middle">PDF</text>'
+  : '<path d="M28 52h62M28 68h62M28 84h62M28 100h40" stroke="#7d8a84" stroke-width="5"/>'}</svg>`;
+const add = (name, x, y, tag) => { const d = document.createElement("div"); d.className = "f"; d.setAttribute("data-layout-allow-overlap", ""); d.innerHTML = doc(tag) + `<span data-layout-allow-overlap>${name}</span>`; d.style.left = x + "px"; d.style.top = y + "px"; $("#files").appendChild(d); d.x = x; d.y = y; return d; };
+const spot = (i) => [30 + (i % 3) * 350, 150 + Math.floor(i / 3) * 262];
+const named = [["CV.doc", 0], ["CV_final.doc", 0.8], ["CV_final2.doc", 1.8], ["CV_final_VRAI.doc", 2.7], ["CV_final_ok_ dernier.doc", 3.5], ["CV photo du mariage.doc", 4.4], ["CV corrigé par tonton.doc", 5.5], ["CV_Karim_NE PAS TOUCHER.doc", 6.5], ["CV_dernier_ promis.doc", 7.3]]
+  .map(([n, at], i) => Object.assign(add(n, ...spot(i)), { at }));
+const rest = ["Copie de CV.doc", "CV(3).doc", "CV_2019.doc", "asdfgh.doc", "Copie de Copie de CV.doc", "CV_bon.doc", "CV_pas bon.doc", "CV_imprimé.doc", "CV_anglais_ faux.doc", "CV_court.doc", "CV_long.doc", "nouveau CV.doc", "CV_final3.doc", "CV_test.doc", "CV_ok.doc", "CV_ok2.doc", "CV_maman.doc", "CV_envoyé.doc", "CV_pas envoyé.doc", "CV_v12.doc", "CV_lundi.doc", "CV_1 page.doc", "CV_vide.doc", "CV_FINAL FINAL.doc", "CV_non.doc", "CV_copie.doc", "CV_a.doc", "CV_b.doc", "CV_c.doc", "CV_sos.doc", "CV_fin.doc", "CV_vraie fin.doc"]
+  .map((n, i) => { const [x, y] = i < 7 ? spot(i + 9) : [20 + rand(i) * 740, 90 + rand(i + 50) * 1380]; return Object.assign(add(n, x, y), { at: 8.3 + i * 0.055 }); });
+const old = [...named, ...rest];
+const neat = [["Karim, comptable.pdf", 15.6], ["Karim, gestionnaire de paie.pdf", 16.2], ["Karim, assistant administratif.pdf", 16.8]].map(([n, at], i) => Object.assign(add(n, ...[30 + i * 350, 360], true), { at }));
+const clocks = [[0, "23:52"], [1.8, "00:14"], [3.5, "00:41"], [5.5, "01:20"], [7.3, "02:06"], [8.3, "02:58"], [9.2, "03:47"], [15.6, "19:30"], [16.2, "19:42"], [16.8, "19:55"]];
+film(DUR, (t) => {
+  // starts close on the first file, pulls back as they pile up
+  const z = K(t, [[0, 2.5], [0.55, 2.5], [0.95, 1.24], [1.55, 1.24], [1.95, 1]]);
+  $("#desk").style.transformOrigin = "0 0"; T($("#desk"), { s: z });
+  const last = old.filter((f) => t >= f.at).at(-1);
+  const into = K(t, [[14.35, 0], [15.0, 1, "in"]]);
+  old.forEach((f, i) => {
+    show(f, t >= f.at && into < 1);
+    f.className = "f" + ((t < 13.4 ? f === last : t > 13.4 + f.y / 3400) ? " on" : "");
+    T(f, { x: (760 - f.x) * into, y: (1560 - f.y) * into, s: 1 - into * 0.55 });
+  });
+  neat.forEach((f) => { show(f, t >= f.at); f.className = "f" + (t < f.at + 0.6 && t < 17.4 ? " on" : ""); });
+  $("#clock").textContent = clocks.filter(([a]) => t >= a).at(-1)[1];
+  show($("#dlg"), t >= 10.2 && t < 13.25); $("#dunno").className = "b a" + (t > 13.02 && t < 13.2 ? " down" : "");
+  show($("#end"), t >= 17.9); $("#go").className = "b a" + (t > 20.6 && t < 20.8 ? " down" : "");
+  // selection rectangle, then everything goes in the bin
+  const s = K(t, [[13.4, 0], [13.95, 1, "lin"]]); show($("#sel"), t > 13.4 && t < 14.3);
+  Object.assign($("#sel").style, { left: "10px", top: "80px", width: 1050 * s + "px", height: 1700 * s + "px" });
+  T($("#cur"), {
+    x: K(t, [[0, 250], [0.7, 560], [1.6, 560], [1.75, 900], [2.5, 900], [2.65, 200], [3.3, 200], [3.45, 560], [4.2, 560], [4.35, 900], [5.3, 900], [5.45, 200], [6.3, 200], [6.45, 560], [7.1, 560], [7.25, 900], [8.3, 900], [10.6, 620], [11.8, 620], [12.6, 850], [13.2, 850], [13.4, 12], [13.95, 1050, "lin"], [14.35, 700], [15.0, 880, "in"], [15.5, 200], [16.1, 560], [16.7, 900], [19.6, 900], [20.4, 800]]),
+    y: K(t, [[0, 300], [0.7, 240], [2.5, 240], [2.65, 500], [5.3, 500], [5.45, 770], [8.3, 770], [10.6, 1200], [11.8, 1200], [12.6, 1040], [13.2, 1040], [13.4, 84], [13.95, 1770, "lin"], [14.35, 1200], [15.0, 1600, "in"], [15.5, 450], [16.7, 450], [19.6, 1500], [20.4, 1318]]),
+  });
+});
+</script>

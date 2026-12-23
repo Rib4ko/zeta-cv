@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden}
+#root,#film{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}.a{position:absolute}</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="21" data-width="1080" data-height="1920">
+<div id="film" class="clip" data-start="0" data-duration="21" data-track-index="0">
+<style>
+@font-face{font-family:"Page";src:local("Georgia")} @font-face{font-family:"Page";font-weight:700;src:local("Georgia Bold")}
+#sheet{left:90px;top:900px;width:900px;height:1100px;background:#fbf7ec;border:9px solid #1c1613}
+#txt{position:absolute;left:60px;right:60px;top:70px;font:700 104px/1.1 "Page",serif;color:#1c1613;letter-spacing:-.02em}
+#rule{position:absolute;left:60px;right:60px;top:480px;height:400px;background:repeating-linear-gradient(#cfc6b2 0 9px,transparent 9px 44px)}
+#brand{position:absolute;left:64px;top:420px;color:#b8391f}
+</style>
+<div class="a" style="inset:0;background:#e7a92c"></div>
+<svg id="head" class="a" style="left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <g stroke="#1c1613" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M120 560q-70-30-70 60t80 90zM960 560q70-30 70 60t-80 90z" fill="#b97850"/>
+    <path d="M120 200h840v760q0 260-420 260T120 960z" fill="#c98a60"/>
+    <path d="M100 440Q60 60 420 60q80-60 260 0 330 10 300 380-70-150-190-180-240 60-470-10-160 40-220 190z" fill="#2a1e1a"/>
+    <path d="M250 1230q290 190 580 0l210 200v500H40v-500z" fill="#2f5d62"/>
+    <path id="mouth" d="M430 960q110 20 220 0" fill="none" stroke-width="13"/>
+    <path d="M540 640q-60 150-20 170 30 14 60 0" fill="none" stroke-width="11"/>
+  </g>
+  <defs><clipPath id="eL"><ellipse cx="350" cy="590" rx="136" ry="112"/></clipPath><clipPath id="eR"><ellipse cx="730" cy="590" rx="136" ry="112"/></clipPath></defs>
+  <g id="eyes"></g>
+  <g id="glasses" fill="none" stroke="#1c1613" stroke-width="20"><rect x="178" y="446" width="336" height="290" rx="90"/><rect x="566" y="446" width="336" height="290" rx="90"/><path d="M514 560q26-26 52 0M178 550l-60-22M902 550l60-22"/></g>
+  <g id="brows" fill="#2a1e1a"><rect id="bL" x="205" y="372" width="280" height="44" rx="20"/><rect id="bR" x="595" y="372" width="280" height="44" rx="20"/></g>
+</svg>
+<div id="sheet" class="a"><div id="txt"></div><div id="rule"></div><div id="brand"><svg class="logo" viewBox="0 -1.34 516.26 102.89" height="92" width="462" style="display:block" fill="currentColor"><path d="M7 0h74a7 7 0 0 1 0 14h-74a7 7 0 0 1 0-14zM54 21.5h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14zM32.5 43h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14zM11 64.5h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14zM7 86h74a7 7 0 0 1 0 14h-74a7 7 0 0 1 0-14zM133.44 101.54Q122.1 101.54 113.95 96.78Q105.79 92.01 101.4 83.36Q97 74.7 97 62.95Q97 51.34 101.33 42.62Q105.66 33.89 113.61 28.96Q121.56 24.03 132.3 24.03Q139.15 24.03 145.36 26.24Q151.56 28.46 156.36 33.09Q161.16 37.72 163.88 44.87Q166.6 52.01 166.6 61.88V67.38H105.26V55.5H157.94L149.75 58.99Q149.75 52.68 147.81 47.89Q145.86 43.09 142 40.4Q138.14 37.72 132.37 37.72Q126.6 37.72 122.57 40.44Q118.54 43.15 116.43 47.68Q114.32 52.21 114.32 57.79V65.97Q114.32 73.09 116.73 77.99Q119.15 82.89 123.51 85.37Q127.87 87.85 133.64 87.85Q137.47 87.85 140.59 86.74Q143.71 85.64 145.99 83.46Q148.28 81.28 149.42 78.12L165.46 81.41Q163.64 87.45 159.28 91.98Q154.92 96.51 148.38 99.03Q141.83 101.54 133.44 101.54ZM212.91 24.97V38.66H170.29V24.97ZM180.96 7.11H198.41V78.86Q198.41 82.95 200.15 84.87Q201.9 86.78 205.86 86.78Q207.07 86.78 209.05 86.48Q211.03 86.17 212.23 85.91L214.99 99.4Q212.1 100.27 209.08 100.64Q206.06 101.01 203.31 101.01Q192.5 101.01 186.73 95.64Q180.96 90.27 180.96 80.34ZM244.99 101.54Q237.87 101.54 232.17 98.96Q226.46 96.38 223.17 91.34Q219.89 86.31 219.89 78.93Q219.89 72.55 222.27 68.39Q224.65 64.23 228.71 61.74Q232.77 59.26 237.87 57.99Q242.97 56.71 248.48 56.17Q254.99 55.44 259.08 54.9Q263.17 54.36 265.09 53.15Q267 51.95 267 49.4V49.06Q267 45.37 265.52 42.79Q264.05 40.2 261.13 38.83Q258.21 37.45 253.91 37.45Q249.55 37.45 246.36 38.79Q243.17 40.13 241.16 42.28Q239.15 44.43 238.21 46.91L222.03 43.62Q224.25 36.98 228.88 32.65Q233.51 28.32 239.92 26.17Q246.33 24.03 253.85 24.03Q259.15 24.03 264.55 25.27Q269.95 26.51 274.45 29.46Q278.95 32.42 281.7 37.38Q284.45 42.35 284.45 49.87V100H267.74V89.66H267.07Q265.39 92.82 262.47 95.54Q259.55 98.26 255.22 99.9Q250.89 101.54 244.99 101.54ZM249.48 88.59Q254.92 88.59 258.85 86.44Q262.77 84.3 264.95 80.77Q267.13 77.25 267.13 73.09V64.23Q266.26 64.9 264.21 65.5Q262.17 66.11 259.65 66.58Q257.13 67.05 254.68 67.38Q252.23 67.72 250.56 67.92Q246.66 68.46 243.51 69.66Q240.36 70.87 238.58 73.05Q236.8 75.23 236.8 78.72Q236.8 81.95 238.44 84.13Q240.09 86.31 242.94 87.45Q245.79 88.59 249.48 88.59ZM374.32 101.34Q361.16 101.34 350.83 95.23Q340.49 89.13 334.52 77.65Q328.54 66.17 328.54 50.07Q328.54 33.89 334.55 22.38Q340.56 10.87 350.93 4.77Q361.3 -1.34 374.32 -1.34Q382.5 -1.34 389.65 0.97Q396.8 3.29 402.4 7.75Q408.01 12.21 411.63 18.66Q415.26 25.1 416.46 33.29H398.41Q397.54 28.79 395.42 25.37Q393.31 21.95 390.15 19.56Q387 17.18 383.04 15.94Q379.08 14.7 374.58 14.7Q366.4 14.7 360.05 18.83Q353.71 22.95 350.12 30.84Q346.53 38.72 346.53 50.07Q346.53 61.54 350.15 69.4Q353.78 77.25 360.12 81.28Q366.46 85.3 374.52 85.3Q379.01 85.3 382.97 84.06Q386.93 82.82 390.12 80.44Q393.31 78.05 395.46 74.6Q397.6 71.14 398.41 66.71H416.53Q415.52 73.89 412.13 80.17Q408.74 86.44 403.24 91.21Q397.74 95.97 390.46 98.66Q383.17 101.34 374.32 101.34ZM458.54 100 422.91 0H442.57L460.29 51.95Q462.77 59.73 465.66 69.9Q468.54 80.07 471.9 92.89H468.14Q471.5 79.87 474.28 69.8Q477.07 59.73 479.48 51.95L496.66 0H516.26L481.23 100Z"/></svg></div></div>
+<svg id="hands" class="a" style="left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920"><g fill="#c98a60" stroke="#1c1613" stroke-width="9">
+  <path d="M-20 1300q90-60 170-30 60 30 20 66l-60 16q80 0 78 44-4 40-90 40 60 10 52 48-10 36-90 30 30 14 16 44-20 30-96 20z"/><path d="M1100 1300q-90-60-170-30-60 30-20 66l60 16q-80 0-78 44 4 40 90 40-60 10-52 48 10 36 90 30-30 14-16 44 20 30 96 20z"/></g></svg>
+</div>
+<audio id="m0" src="assets/sound/music0.mp3" data-start="0" data-duration="10.2" data-volume="0.55" data-track-index="10"></audio>
+<audio id="m1" src="assets/sound/music1.mp3" data-start="10.9" data-duration="10.1" data-volume="0.4" data-track-index="11"></audio>
+<audio id="x0" src="assets/sound/x0.mp3" data-start="1.5" data-duration="1.01" data-volume="0.5" data-track-index="20"></audio>
+<audio id="x1" src="assets/sound/x1.mp3" data-start="2.9" data-duration="1.01" data-volume="0.5" data-track-index="21"></audio>
+<audio id="x2" src="assets/sound/x2.mp3" data-start="4.6" data-duration="1.01" data-volume="0.5" data-track-index="22"></audio>
+<audio id="x3" src="assets/sound/x3.mp3" data-start="6.1" data-duration="1.01" data-volume="0.5" data-track-index="23"></audio>
+<audio id="x4" src="assets/sound/x4.mp3" data-start="9.35" data-duration="1.01" data-volume="0.8" data-track-index="24"></audio>
+<audio id="x5" src="assets/sound/x5.mp3" data-start="9.75" data-duration="0.86" data-volume="0.35" data-track-index="25"></audio>
+<audio id="x6" src="assets/sound/x6.mp3" data-start="10.45" data-duration="1.01" data-volume="0.8" data-track-index="26"></audio>
+<audio id="x7" src="assets/sound/x7.mp3" data-start="12.5" data-duration="1.01" data-volume="0.5" data-track-index="27"></audio>
+<audio id="x8" src="assets/sound/x8.mp3" data-start="14.5" data-duration="1.01" data-volume="0.5" data-track-index="28"></audio>
+<audio id="x9" src="assets/sound/x9.mp3" data-start="16.7" data-duration="1.01" data-volume="0.7" data-track-index="29"></audio>
+</div>
+<script>
+const DUR = 21;
+// Everything on screen is a function of time, so every render is the same.
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const E = {
+  lin: (p) => p, in: (p) => p * p * p, out: (p) => 1 - (1 - p) ** 4,
+  io: (p) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2),
+  back: (p) => 1 + 2.4 * (p - 1) ** 3 + 1.4 * (p - 1) ** 2, hold: () => 0,
+};
+// K(t, [[time, value, easeIntoIt], ...]) : keyframes for a number
+const K = (t, keys) => {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, v1, e = "io"] = keys[i], [t0, v0] = keys[i - 1];
+    if (t < t1) return v0 + (v1 - v0) * E[e]((t - t0) / (t1 - t0));
+  }
+  return keys.at(-1)[1];
+};
+const on2 = (t, fps = 12) => Math.floor(t * fps + 1e-4) / fps; // hold each drawing, like hand animation
+const T = (el, { x = 0, y = 0, r = 0, s = 1, sx = s, sy = s } = {}) => { el.style.transform = `translate(${x}px,${y}px) rotate(${r}deg) scale(${sx},${sy})`; };
+const show = (el, yes) => { el.style.visibility = yes ? "inherit" : "hidden"; };
+const rand = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }; // same n, same number
+const write = (el, p) => { show(el, p > 0); el.style.clipPath = `inset(-20% ${100 - clamp(p) * 100}% -20% -5%)`; }; // left to right, like a hand
+const draw = (path, p) => { path.style.strokeDasharray = "100 200"; path.style.strokeDashoffset = 100 - clamp(p) * 100; path.style.opacity = p > 0 ? 1 : 0; };
+const film = (dur, render) => {
+  const clock = { set t(v) { this._t = v; render(v); }, get t() { return this._t || 0; } };
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo(clock, { t: 0 }, { t: dur, duration: dur, ease: "none" }, 0);
+  render(0);
+  window.__timelines = window.__timelines || {};
+  window.__timelines.main = tl;
+};
+
+const eye = (id, x) => `<g clip-path="url(#${id})"><rect x="${x - 150}" y="460" width="300" height="260" fill="#fffaf0"/><g class="pu"><circle cx="${x}" cy="600" r="56" fill="#3b2417"/><circle cx="${x}" cy="600" r="27" fill="#120b08"/><circle cx="${x + 20}" cy="578" r="12" fill="#fff"/></g>
+  <rect class="lid" x="${x - 150}" y="200" width="300" height="270" fill="#b97850" stroke="#1c1613" stroke-width="9"/><rect class="low" x="${x - 150}" y="706" width="300" height="200" fill="#b97850" stroke="#1c1613" stroke-width="9"/></g><ellipse cx="${x}" cy="590" rx="136" ry="112" fill="none" stroke="#1c1613" stroke-width="9"/>`;
+$("#eyes").innerHTML = eye("eL", 350) + eye("eR", 730);
+const lines = [[0, "Motivé."], [1.5, "Dynamique."], [2.9, "Sérieux et<br>ponctuel."], [4.6, "Esprit<br>d’équipe."], [6.1, "Loisirs : lecture,<br>voyages, sport.", 82], [10.5, "60 appels<br>par jour."], [12.5, "Réclamations<br>suivies jusqu’à<br>la fin."], [14.5, "Arabe, français,<br>un peu d’espagnol.", 82], [16.7, "Dites ce que vous faites. Pas que vous êtes motivé.", 84]];
+film(DUR, (now) => {
+  const t = on2(now), line = lines.filter(([a]) => t >= a).at(-1), since = t - line[0];
+  $("#txt").innerHTML = line[1]; $("#txt").style.fontSize = (line[2] || 104) + "px";
+  show($("#brand"), t >= 18.2); show($("#rule"), t < 16.7);
+  // he reads: the pupils jump along the line, then go back
+  const asleep = t > 8.3 && t < 11.1, look = t >= 17.2;
+  const px = look ? 0 : asleep ? 0 : [-62, -20, 22, 62][Math.min(3, Math.floor(since * 4)) % 4] * (since < 1.1 ? 1 : 0.2);
+  $$(".pu").forEach((p) => p.setAttribute("transform", `translate(${px} ${look ? -6 : 44})`));
+  const lid = K(t, [[0, 0.12], [1.5, 0.12], [1.7, 0.3], [2.9, 0.3], [3.1, 0.45], [4.6, 0.45], [4.8, 0.62], [6.1, 0.55], [7.3, 0.8], [7.5, 0.66], [8.0, 0.7], [8.35, 1]]);
+  const L = t < 11 ? lid : K(t, [[11, 1], [11.15, 0.2, "out"], [12.5, 0.2], [12.7, 0.02], [16.7, 0.02], [17, 0.14]]);
+  const R = t < 11 ? lid : K(t, [[11.9, 1], [12.05, 0.35], [12.5, 0.35], [12.7, 0.02], [16.7, 0.02], [17, 0.14]]);
+  const blink = [14.1, 16.3, 18.9].some((b) => t >= b && t < b + 0.12) ? 1 : 0;
+  $$(".lid").forEach((l, i) => l.setAttribute("transform", `translate(0 ${Math.max(i ? R : L, blink) * 236})`));
+  const wide = K(t, [[12.6, 0], [12.8, 1, "back"], [14.6, 1], [14.8, 1.5, "back"], [16.8, 1.5], [17.1, 0.3]]);
+  $("#bL").setAttribute("transform", `translate(0 ${lid < 1 && t < 11 ? lid * 46 : t < 11 ? 40 : K(t, [[11, 40], [11.2, -34], [12.6, -30]]) - wide * 26}) rotate(${t < 11 ? -lid * 8 : -7} 345 394)`);
+  $("#bR").setAttribute("transform", `translate(0 ${t < 11.9 ? lid * 46 : -20 - wide * 26}) rotate(${t < 11 ? lid * 8 : 7} 735 394)`);
+  $("#glasses").setAttribute("transform", `translate(0 ${K(t, [[8.5, 0], [8.9, 96, "in"], [13.1, 96], [13.4, 0]])}) rotate(${K(t, [[8.5, 0], [8.9, 5], [13.1, 5], [13.4, 0]])} 540 590)`);
+  $("#mouth").setAttribute("d", asleep ? "M470 965q70 60 140 0q-70-30-140 0" : t > 14.6 ? "M420 940q120 80 240 0" : "M430 960q110 20 220 0");
+  T($("#head"), { y: K(t, [[7.3, 0], [7.5, 26], [7.7, 0], [8.35, 0], [8.8, 120, "in"], [11, 120], [11.3, 40, "out"], [12.5, 40], [12.8, 0], [14.6, 0], [14.9, 26]]), r: K(t, [[8.35, 0], [8.8, 7, "in"], [11, 7], [11.3, 3], [12.5, 3], [12.8, 0]]), s: K(t, [[14.5, 1], [14.9, 1.06]]) });
+  const drop = K(t, [[9.3, 0], [9.75, 1150, "in"], [10.4, 1150], [10.75, 0, "out"]]);
+  T($("#sheet"), { y: drop, r: K(t, [[8.6, -1], [9.3, -4], [9.75, 14, "in"], [10.4, 5], [10.75, 1]]) });
+  T($("#hands"), { y: 190 + K(t, [[8.5, 0], [9.3, 50], [9.75, 620, "in"], [10.4, 620], [10.75, 0, "out"]]) });
+});
+</script></body></html>

@@ -1,0 +1,51 @@
+<style>
+#wood{inset:-300px;background:#8a5a2e} #pitch{left:56px;top:330px;width:968px;height:1530px;background:repeating-linear-gradient(#2e7d3c 0 153px,#2a7337 153px 306px)}
+.cap{position:absolute;left:56px;right:56px;top:1236px;font:700 124px/1.04 "League Gothic","Oswald",sans-serif;color:#fff;text-transform:uppercase}
+.cap span{background:#111;padding:6px 24px 0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#score{left:56px;top:168px;height:92px;display:flex;font:700 58px/92px "Oswald",sans-serif;color:#fff}
+#score div{padding:0 26px;background:#14315e} #score .pt{background:#f4f1e8;color:#111} #score .r{background:#b3262a} #score .tm{background:#111}
+#big{left:0;width:1080px;top:560px;text-align:center;font:700 430px/1 "League Gothic","Oswald",sans-serif;color:#ffe14a;-webkit-text-stroke:16px #111;paint-order:stroke;white-space:nowrap}
+#end{left:56px;top:1150px;width:968px;background:#ffe14a;color:#111;padding:40px 46px 38px;font:700 124px/1.02 "League Gothic","Oswald",sans-serif;text-transform:uppercase}
+</style>
+<div id="cam" class="a" style="inset:0"><div id="wood" class="a"></div><div id="pitch" class="a"></div>
+<svg class="a" style="left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <g fill="none" stroke="#eef3ea" stroke-width="8"><path d="M60 334h960v1522H60zM60 1095h960M270 334v230h540V334M270 1856v-230h540v230"/><circle cx="540" cy="1095" r="140"/></g>
+  <path d="M360 300h360v34H360z" fill="#1b120b"/><path id="net" d="M360 230h360v104H360z" fill="#1b120b"/><path d="M360 230v104M432 230v104M504 230v104M576 230v104M648 230v104M720 230v104M360 262h360M360 298h360" stroke="#d8cdb8" stroke-width="4"/>
+  <ellipse id="shadow" cx="0" cy="0" rx="40" ry="34" fill="rgba(0,0,0,.3)"/><g id="ball"><path d="M-36-12L-22-34 2-28 22-38 38-14 32 6 40 24 14 38-8 30-28 34-40 12z" fill="#fbf8ef" stroke="#3d382f" stroke-width="4" stroke-linejoin="round"/><path d="M-22-34L-8-6 2-28M-8-6L-40 12M-8-6L14 10 38-14M14 10L14 38M14 10L-8 30" fill="none" stroke="#a59d8b" stroke-width="4"/></g><g id="rods"></g></svg>
+</div>
+<div id="score" class="a"><div>CANDIDAT</div><div class="pt" id="pts">0 – 0</div><div class="r">RECRUTEUR</div><div class="tm" id="tm">90’</div></div>
+<div class="cap" id="cap"><span></span></div>
+<div id="big" class="a">BUUUT !</div>
+<div id="end" class="a">Lisez l’offre.<br>On adapte le CV.<div style="margin-top:34px">{{logo:92}}</div></div>
+<script>
+const R = "#c02a2e", B = "#1d478a";
+const rods = [[440, R, [0]], [640, R, [-190, 190]], [850, B, [-280, 0, 280]], [1040, R, [-300, -100, 100, 300]], [1230, B, [-300, -100, 100, 300]], [1500, B, [-190, 190]], [1720, B, [0]]];
+$("#rods").innerHTML = rods.map(([y, c, men]) => `<rect x="-60" y="${y - 9}" width="1200" height="18" fill="#c9ccd0" stroke="#5d6166" stroke-width="3"/><g class="row">${men.map((x) => `<g transform="translate(${540 + x} ${y})"><rect class="ft" x="-26" y="-22" width="52" height="44" rx="8" fill="#e8d6b4" stroke="#20160e" stroke-width="5"/><rect x="-46" y="-32" width="92" height="64" rx="16" fill="${c}" stroke="#20160e" stroke-width="6"/><circle r="25" fill="#d99a68" stroke="#20160e" stroke-width="6"/><path d="M-24-6a25 25 0 0148 0q-24-12-48 0z" fill="#20160e"/></g>`).join("")}</g>`).join("");
+// [time, x, y]: the ball goes from foot to foot
+const path = [[0, 350, 1430], [0.5, 350, 1430], [1.0, 640, 1165], [1.7, 640, 1165], [2.2, 260, 785], [2.9, 260, 785], [3.3, 820, 790], [4.1, 820, 790], [4.6, 540, 770], [6.2, 540, 770], [8.9, 536, 500], [12.6, 536, 500], [12.95, 350, 1430], [13.6, 350, 1430], [13.95, 440, 1165], [14.6, 440, 1165], [14.95, 820, 785], [15.6, 820, 785], [15.95, 260, 785], [16.6, 260, 785], [16.95, 640, 285]];
+const say = [[0, "Dernière minute. Il envoie son CV…"], [2.4, "Il en passe un ! Il en passe deux !"], [4.7, "Seul face au recruteur…"], [6.5, "et il écrit « motivé et dynamique »."], [9.0, "Oh non. Non, non, non."], [10.9, "Il n’avait même pas lu l’offre."], [13.0, "Deuxième essai."], [14.2, "« Relation client » !"], [15.2, "« Commandes » !"], [16.1, "Il répond à l’offre…"]];
+film(DUR, (now) => {
+  const seg = (i) => K(now, path.map(([a, ...p], j) => [a, p[i], j && path[j - 1][1] === p[0] && path[j - 1][2] === p[1] ? "lin" : a === 8.9 ? "lin" : "out"]));
+  const x = seg(0), y = seg(1), t = on2(now, 15);
+  $("#ball").setAttribute("transform", `translate(${x} ${y}) rotate(${Math.round((x + y) / 26) * 24})`);
+  $("#shadow").setAttribute("transform", `translate(${x + 10} ${y + 16})`);
+  // blue follows the ball, red arrives a little late, the keeper only wakes up for the weak one
+  const late = Math.max(0, now - 0.4), lx = K(late, path.map(([a, px]) => [a, px]));
+  const near = (off, tx) => off.reduce((b, o) => (Math.abs(540 + o - tx) < Math.abs(540 + b - tx) ? o : b));
+  $$(".row").forEach((g, i) => {
+    const [ry, c, men] = rods[i], tx = c === B ? x : lx;
+    let dx = clamp(tx - 540 - near(men, tx), -70, 70) * (c === B ? 1 : 0.8);
+    if (i === 0) dx = now > 13 ? K(now, [[13, 0], [16.6, -60], [17, -230, "out"]]) : now > 5 ? K(now, [[5, 60], [7.6, 0]]) : 60;
+    g.setAttribute("transform", `translate(${dx} 0)`);
+    const kick = path.some(([a], j) => j && c === B && now >= a - 0.1 && now < a + 0.16 && Math.abs(path[j][2] - ry) < 90 && path[j + 1] && path[j + 1][2] !== path[j][2] + 1e-9);
+    $$(".ft", g).forEach((f) => f.setAttribute("y", kick ? -74 : -22));
+  });
+  const line = say.filter(([a]) => now >= a).at(-1); $("#cap span").textContent = line[1]; show($("#cap"), now < 16.95);
+  $("#pts").textContent = now >= 17 ? "1 – 0" : "0 – 0"; $("#tm").textContent = now >= 13 ? "90’ +2" : "90’";
+  show($("#big"), now >= 17 && now < 19.4); T($("#big"), { r: -5, s: on2(now, 8) % 0.25 < 0.12 ? 1 : 1.04 });
+  show($("#end"), now >= 19.4);
+  // the camera leans in while everyone holds their breath
+  const z = K(now, [[4.7, 1], [6.2, 1.5], [9.0, 1.7], [9.05, 1.7], [10.9, 1.7], [12.6, 1]]), sh = now > 17 && now < 17.7 ? (rand(Math.floor(now * 30)) - 0.5) * 26 : 0;
+  $("#cam").style.transformOrigin = "540px 560px"; T($("#cam"), { x: sh, y: K(now, [[4.7, 74], [6.2, 150], [10.9, 200], [12.6, 74]]) + sh, s: z });
+});
+</script>

@@ -1,0 +1,41 @@
+<style>
+@font-face{font-family:"Num";src:local("Arial Black")}
+#paper{inset:0;background:#fff} #fold{inset:0;background:linear-gradient(90deg,transparent 538px,rgba(0,0,0,.1) 539px 541px,transparent 542px),linear-gradient(transparent 958px,rgba(0,0,0,.1) 959px 961px,transparent 962px)}
+svg.d{position:absolute;left:0;top:0;fill:none;stroke:#111;stroke-width:9;stroke-linejoin:round;stroke-linecap:round;overflow:visible}
+svg.d .w{fill:#fff}svg.d .b{fill:#111}svg.d .th{stroke-width:5}
+svg.d text{font:400 92px "Num";fill:#111;stroke:none}
+</style>
+<div id="paper" class="a"></div><div id="fold" class="a"></div>
+<svg class="d" width="1080" height="1920" viewBox="0 0 1080 1920"><g id="pages"></g></svg>
+<div id="lg" class="a" style="left:228px;top:1235px;color:#111">{{logo:124}}</div>
+<script>
+// a round man with a moustache, drawn with one line weight
+const man = (x, y, { s = 1, a = [-150, 230], b = [150, 230], mood = 0, sit = 0, look = 0 } = {}) => `<g transform="translate(${x} ${y}) scale(${s})">
+${sit ? '<path class="w" d="M-70 340H150q40 0 40 40v180h-64V430H-60z"/><path class="w" d="M126 560h64q50 0 50 34H126z"/>' : '<path class="w" d="M-92 330v250h76V400h32v180h76V330z"/><path class="w" d="M-16 580h-76q-42 0-42 34h118zM16 580h76q42 0 42 34H16z"/>'}
+<path class="w" d="M-60 90Q-130 110-120 370H120Q130 110 60 90Q0 120-60 90z"/>
+<path d="M-92 150Q-150 190 ${a[0]} ${a[1]}M92 150Q150 190 ${b[0]} ${b[1]}"/><circle class="w" cx="${a[0]}" cy="${a[1]}" r="24"/><circle class="w" cx="${b[0]}" cy="${b[1]}" r="24"/>
+<circle class="w" cx="0" cy="0" r="98"/><path class="b" d="M-94-30Q-80-104 0-104T94-30Q50-66 0-62T-94-30z"/><circle class="b" cx="${-30 + look}" cy="0" r="7"/><circle class="b" cx="${34 + look}" cy="0" r="7"/><path class="w" d="M${-6 + look} 6q30 4 18 28-10 12-26 2"/>
+<path class="b" d="M${-34 + look} 50q18-14 36-4 18-10 36 4-18 8-36 2-18 6-36-2z"/><path d="${mood > 0 ? "M-24 64q28 22 56 0" : mood < 0 ? "M-18 76q22-16 44 0" : "M-14 70h34"}"/>${mood < 0 ? '<path d="M-52-26l28 10M58-26l-28 10"/>' : ""}</g>`;
+// the CV has a tab on its right side, the offer has the matching gap on its left side
+const piece = (x, y, s = 1, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path class="w" d="M-130-180H130V-46h22a46 46 0 1 1 0 92h-22V180H-130z"/><path class="w" d="M-98-148h74v84h-74z"/><circle cx="-61" cy="-116" r="16"/><path d="M-88-66q27-42 54 0M10-136h84M10-104h60M-98-24H60M-98 16H76M-98 56H60M-98 96H80M-98 136H30"/></g>`;
+const offer = (x, y, s = 1, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path class="w" d="M-130-180H130V180H-130V46h22a46 46 0 1 0 0-92h-22z"/><path class="w" d="M-14-140H94v72H-14zM18-140v-22h44v22M-14-108H94"/><path d="M30-24h64M30 16h64M-60 76H94M-60 112H94M-60 148H40"/></g>`;
+const both = (x, y, s = 1, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${offer(130, 0)}${piece(-130, 0)}</g>`;
+const door = (x, y, open = 0) => `<path class="w" d="M${x - 110} ${y}h220v430h-220z"/>${open ? `<path class="w" d="M${x - 110} ${y}l-84 44v430l84-44z"/><circle class="b" cx="${x - 176}" cy="${y + 240}" r="8"/>` : `<path class="w" d="M${x - 60} ${y + 170}h120v34H${x - 60}z"/><circle class="b" cx="${x + 78}" cy="${y + 250}" r="9"/>`}`;
+const cross = (p) => p <= 0 ? "" : `<path d="M90 330L${90 + 900 * clamp(p * 2)} ${330 + 1000 * clamp(p * 2)}" stroke-width="34"/>${p > 0.5 ? `<path d="M990 330L${990 - 900 * clamp(p * 2 - 1)} ${330 + 1000 * clamp(p * 2 - 1)}" stroke-width="34"/>` : ""}`;
+const num = (n) => `<text x="80" y="330" style="font-size:190px">${n}</text>`;
+const pages = [
+  [0, (t) => man(300, 470, { a: [-150, 300], b: [130, 60], mood: 0, look: 14 }) + piece(470, 480, 0.42, 8) + `<path class="w" d="M590 250h330q40 0 40 40v190q0 40-40 40H680l-70 60 10-60h-30q-40 0-40-40V290q0-40 40-40z"/>${t > 0.6 ? '<text x="755" y="450" text-anchor="middle" style="font-size:190px">?</text>' : ""}<path d="M80 1130H1000"/>${piece(250, 1330, 0.5)}<text x="70" y="1290" style="font-size:64px">1×</text>${offer(600, 1330, 0.5)}<text x="430" y="1290" style="font-size:64px">1×</text>
+    <g transform="translate(880 1330) rotate(35)"><path class="w" d="M-14-20h28v130h-28zM-62-70H52l24 26v24H-62z"/></g><path d="M790 1240l180 180M970 1240L790 1420"/>`],
+  [3.2, (t) => '<g transform="translate(0 80)">' + [190, 540, 890].map((x, i) => door(x, 720)).join("") + [190, 540, 890].map((x, i) => { const a = 4.2 + i * 0.7, y = K(t, [[a, 1060], [a + 0.35, 960, "out"], [a + 0.45, 960], [a + 0.8, 1300, "in"]]); return t > a ? piece(x + (t > a + 0.45 ? 20 * i - 10 : 0), y, 0.36, t > a + 0.45 ? K(t, [[a + 0.45, 0], [a + 0.8, 40 - i * 34]]) : 0) : ""; }).join("") + "</g>" + man(540, 330, { s: 0.62, a: [-170, t < 6 ? 60 : 280], b: [170, t < 6 ? 60 : 280], mood: t > 5 ? -1 : 1 }) + cross((t - 6.9) / 0.6)],
+  [8.7, (t) => { const d = K(t, [[9.4, 150], [10.5, 26, "io"], [10.66, 0, "in"]]); return num(1) + (d > 0 ? `<path class="th" stroke-dasharray="4 20" d="M540 560V1230"/><path d="M120 1240h150M270 1240l-34-26M270 1240l-34 26M960 1240H810M810 1240l34-26M810 1240l34 26"/>` : "") + `<g transform="translate(540 890) scale(1.35)">${offer(130 + d, 0)}${piece(-130 - d, 0)}</g>` + (t > 10.66 ? `<path d="M540 590v-70M470 604l-44-54M610 604l44-54M540 1190v70M470 1176l-44 54M610 1176l44 54"/>` : ""); }],
+  [12.8, (t) => { const o = t > 14.0, x = K(t, [[13.1, 300], [13.8, 340]]); return num(2) + door(800, 560, 0).replace(/<path class="w" d="M740[^>]*>/, "") + (o ? `<path class="w" d="M690 560h220v430H690z"/><path class="w" d="M690 560l-90 44v430l90-44z"/>` + man(800, 730, { s: 0.72, a: [t > 14.7 ? -316 : -140, t > 14.7 ? 190 + (t < 16 ? Math.sin(on2(t, 8) * 9) * 18 : 0) : 260], b: [140, 280], mood: 1, look: -14 }) : "") + man(x, 730, { s: 0.72, a: [-150, 260], b: [t > 14.7 ? 316 : 190, t > 14.7 ? 190 + (t < 16 ? Math.sin(on2(t, 8) * 9) * 18 : 0) : 160], mood: o ? 1 : 0, look: 14 }) + (t < 14.7 ? both(x + 180, 850, 0.3, -6) : both(570, 1330, 0.5) + '<path d="M400 1250l-40-24M390 1330h-46M740 1250l40-24M750 1330h46"/>'); }],
+  [16.7, (t) => num(3) + `<path class="w" d="M330 560q-60 0-60 60v350h70V620M340 850h330v70H340M370 920v170M640 920v170"/>` + man(480, 540, { s: 0.92, sit: 1, a: [-120, 260], b: [K(t, [[17.6, 210], [18.1, 110]]), K(t, [[17.6, 220], [18.1, 96]])], mood: 1 }) + `<g transform="translate(${K(t, [[17.6, 690], [18.1, 598]])} ${K(t, [[17.6, 690], [18.1, 578]])})"><path class="w" d="M-22-40h44l-7 66h-30z"/><path class="th" d="M-19-14h38"/>${on2(t, 4) % 0.5 < 0.25 ? '<path class="th" d="M-8-56q-10-14 0-28M10-56q10-14 0-28"/>' : '<path class="th" d="M-8-56q10-14 0-28M10-56q-10-14 0-28"/>'}</g>`],
+];
+let last;
+film(DUR, (now) => {
+  const t = on2(now), i = pages.findLastIndex(([a]) => t >= a - 0.001);
+  const html = `<g transform="translate(0 ${K(t, [[pages[i][0], i ? 22 : 0], [pages[i][0] + 0.09, 0, "lin"]])})">${pages[i][1](t)}</g>`;
+  if (html !== last) $("#pages").innerHTML = last = html;
+  show($("#lg"), t >= 18.3);
+});
+</script>

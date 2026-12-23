@@ -1,0 +1,53 @@
+<style>
+@font-face{font-family:"Rom";src:local("Times New Roman")} @font-face{font-family:"Red";src:local("Segoe Print")}
+#table{inset:0;background:#7a5b43}
+.pg{left:-20px;top:70px;width:1130px;height:2000px;background:#fdfcf7 url(assets/paper.png);background-blend-mode:multiply;box-shadow:0 14px 40px rgba(40,22,10,.45);font:400 88px/212px "Rom",serif;color:#222}
+.pg .tx{position:absolute;left:96px;top:170px;white-space:nowrap}
+.w{position:relative;display:inline-block}
+.w svg.k{position:absolute;left:-3%;top:56px;width:106%;height:100px;overflow:visible}
+.w svg.k path{fill:none;stroke:#cf1f2b;stroke-width:9;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.n{position:absolute;font:400 58px/1.1 "Red";color:#cf1f2b;white-space:nowrap}
+.g{position:absolute;left:760px;top:40px;width:290px;height:180px}
+</style>
+<div id="table" class="a"></div>
+<div id="cam" class="a" style="inset:0">
+<div id="p1" class="a pg"><div class="tx">
+Je suis une personne<br><span class="w" id="w0">motivée</span>, <span class="w" id="w1">dynamique</span> et<br><span class="w" id="w2">sérieuse</span>, avec un bon<br>sens de la <span class="w" id="w3">communication</span>,<br>à la recherche d’un<br><span class="w" id="w4">nouveau challenge</span>.</div>
+<div class="n" id="n0" style="left:70px;top:340px">comme tout le monde</div><div class="n" id="n1" style="left:640px;top:540px">une pile aussi</div><div class="n" id="n2" style="left:96px;top:752px">j’espère bien !</div><div class="n" id="n3" style="left:640px;top:964px">avec qui ?</div><div class="n" id="n4" style="left:800px;top:1310px;font-size:62px">lequel ??</div>
+<svg class="g" viewBox="0 0 290 180"><path id="c1" pathLength="100" d="M40 100C20 20 250 0 270 80S120 190 50 140 60 30 200 26" fill="none" stroke="#cf1f2b" stroke-width="8" stroke-linecap="round"/></svg><div class="n" id="g1" style="left:812px;top:92px;font-size:78px">4/20</div></div>
+<div id="p2" class="a pg"><div class="tx">
+Vendeuse à Derb Omar<br>depuis 5 ans.<br><span class="w" id="w5">40 clients par jour.</span><br>Je tiens la caisse,<br>le stock, et <span class="w" id="w6">mon calme</span><br>le samedi.</div>
+<div class="n" id="n5" style="left:560px;top:470px;font-size:74px">Ah ! Là, oui.</div>
+<svg class="g" viewBox="0 0 290 180"><path id="c2" pathLength="100" d="M40 100C20 20 250 0 270 80S120 190 50 140 60 30 200 26" fill="none" stroke="#cf1f2b" stroke-width="8" stroke-linecap="round"/></svg><div class="n" id="g2" style="left:784px;top:92px;font-size:70px">17/20</div></div>
+</div>
+<div id="note" class="a" style="left:80px;top:1075px;width:920px;background:#ffe98a;padding:54px 56px 60px;font:400 68px/1.34 'Rom';color:#222;box-shadow:0 10px 24px rgba(40,22,10,.35)">Dites-le avec vos mots.<br>On le met au propre.<div style="margin-top:44px">{{logo:88}}</div></div>
+<svg id="pen" class="a" style="left:0;top:0;overflow:visible" width="10" height="10"><g transform="rotate(38)"><path d="M0 0l-13-52h26z" fill="#e9c9a0"/><path d="M0 0l-5-20h10z" fill="#cf1f2b"/><path d="M-22-52h44v-560h-44z" fill="#cf1f2b"/><path d="M-22-52h15v-560h-15z" fill="#a3131d"/><path d="M-26-470h52v-220q-26-30-52 0z" fill="#8f0f18"/></g></svg>
+<script>
+const strike = ["M2 54Q40 40 98 48M96 62Q50 60 5 72", "M3 40Q50 66 98 44", "M2 62Q30 34 60 58T98 48M8 74L92 34", "M2 50Q50 70 98 46M97 62Q60 54 6 70", "M3 46Q30 70 60 44T97 56"];
+strike.forEach((d, i) => $("#w" + i).insertAdjacentHTML("beforeend", `<svg class="k" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${d}"/></svg>`));
+["#w5"].forEach((w) => $(w).insertAdjacentHTML("beforeend", `<svg class="k" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M1 92Q50 80 99 90M96 102Q50 92 8 104"/></svg>`));
+$("#w6").insertAdjacentHTML("beforeend", `<svg class="k" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M1 92Q50 80 99 90"/></svg>`);
+// [what, start, length, kind]
+const acts = [["#w0", 1.3, 0.45, "k"], ["#n0", 1.9, 0.9], ["#w1", 3.6, 0.35, "k"], ["#n1", 4.1, 0.7], ["#w2", 5.5, 0.5, "k"], ["#n2", 6.0, 0.8], ["#w3", 7.5, 0.45, "k"], ["#n3", 8.0, 0.6], ["#w4", 9.4, 0.4, "k"], ["#n4", 9.9, 0.7], ["#g1", 11.2, 0.3], ["#c1", 11.5, 0.5, "c"], ["#w5", 15.6, 0.45, "k"], ["#w6", 17.0, 0.4, "k"], ["#n5", 17.6, 1.0], ["#g2", 18.8, 0.3], ["#c2", 19.1, 0.5, "c"]];
+film(DUR, (now) => {
+  const y = K(now, [[0, 0], [5.0, 0], [5.6, -90], [7.0, -90], [7.6, -210], [9.0, -210], [9.6, -330], [10.8, -330], [11.2, 0]]);
+  T($("#cam"), { y: now < 13.3 ? y : K(now, [[19.8, 0], [20.4, -400]]), r: -1.2 });
+  show($("#p1"), now < 13.8); show($("#p2"), now >= 13.3);
+  T($("#p2"), { x: K(now, [[13.3, 1300], [13.75, 0, "out"]]), r: K(now, [[13.3, 9], [13.75, 0.8, "out"]]) });
+  let tip = null;
+  for (const [id, a, d, kind] of acts) {
+    const el = $(id), p = clamp((now - a) / d);
+    if (kind === "k") write($("svg.k", el), p); else if (kind === "c") draw(el, p); else write(el, p);
+    if (now >= a - 0.25 && now < a + d + 0.35) {
+      const r = (kind === "k" ? $("svg.k", el) : el).getBoundingClientRect(), w = Math.sin(now * 38) * (kind ? 3 : 13) * (p > 0 && p < 1 ? 1 : 0);
+      tip = kind === "c" ? [r.left + r.width * (0.5 + 0.5 * Math.cos(Math.PI + p * 7)), r.top + r.height * (0.5 + 0.5 * Math.sin(Math.PI + p * 7))] : [r.left + r.width * p, r.top + r.height * 0.6 + w];
+    }
+  }
+  // the pen rests off the page between two corrections
+  const idle = [1180, 1500], q = $("#pen"), k = acts.reduce((m, [, a, d]) => Math.max(m, Math.min(clamp((now - a + 0.5) / 0.35), clamp((a + d + 0.55 - now) / 0.35))), 0);
+  const near = acts.reduce((b, c) => (Math.abs(now - c[1] - c[2] / 2) < Math.abs(now - b[1] - b[2] / 2) ? c : b));
+  if (!tip) { const el = $(near[0]).getBoundingClientRect(); tip = now < near[1] ? [el.left, el.top + el.height * 0.6] : [el.right, el.top + el.height * 0.6]; }
+  T(q, { x: idle[0] + (tip[0] - idle[0]) * E.io(k), y: idle[1] + (tip[1] - idle[1]) * E.io(k) });
+  show($("#note"), now >= 20); T($("#note"), { y: K(now, [[20, 1200], [20.4, 0, "out"]]), r: 1.4 });
+});
+</script>

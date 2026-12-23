@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden}
+#root,#film{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}.a{position:absolute}</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="20" data-width="1080" data-height="1920">
+<div id="film" class="clip" data-start="0" data-duration="20" data-track-index="0">
+<style>
+@font-face{font-family:"Fat";src:local("Cooper Black")}
+#bg{inset:0;background:#f2b8a0}
+#tex{inset:0;background:url(assets/paper.png);mix-blend-mode:multiply;opacity:.55}
+#tag{left:0;width:1080px;top:185px;text-align:center}
+#tag span{display:inline-block;background:#fffaf0;color:#3a1d18;font:400 92px/1.08 "Fat",serif;padding:26px 48px 30px;box-shadow:5px 7px 0 rgba(90,40,30,.28)}
+svg.doll{position:absolute;left:0;top:0;overflow:visible;filter:drop-shadow(7px 9px 0 rgba(90,40,30,.28))}
+.edge *{fill:#fffaf0!important;stroke:#fffaf0!important;stroke-width:40px!important;stroke-linejoin:round;stroke-linecap:round}
+.board{left:270px;top:726px;width:540px;height:764px;background:#fff;box-shadow:7px 9px 0 rgba(90,40,30,.28)}
+.board img{position:absolute;inset:14px;width:512px;height:724px}
+.board:before,.board:after{content:"";position:absolute;top:-62px;width:74px;height:66px;background:#fff;border:3px dashed #c9a79a}
+.board:before{left:86px}.board:after{right:86px}
+</style>
+<div id="bg" class="a"></div>
+<div id="stage" class="a" style="left:0;top:120px;width:1080px;height:1920px"></div>
+<div id="tag" class="a"><span></span></div>
+<div id="tex" class="a"></div>
+</div>
+<audio id="m0" src="assets/sound/music0.mp3" data-start="0" data-duration="9.15" data-volume="0.5" data-track-index="10"></audio>
+<audio id="m1" src="assets/sound/music1.mp3" data-start="12" data-duration="8" data-volume="0.5" data-track-index="11"></audio>
+<audio id="x0" src="assets/sound/x0.mp3" data-start="2.3" data-duration="1.01" data-volume="0.8" data-track-index="20"></audio>
+<audio id="x1" src="assets/sound/x1.mp3" data-start="3.7" data-duration="1.01" data-volume="0.8" data-track-index="21"></audio>
+<audio id="x2" src="assets/sound/x2.mp3" data-start="5.1" data-duration="1.01" data-volume="0.8" data-track-index="22"></audio>
+<audio id="x3" src="assets/sound/x3.mp3" data-start="6.5" data-duration="1.01" data-volume="0.8" data-track-index="23"></audio>
+<audio id="x4" src="assets/sound/x4.mp3" data-start="9.2" data-duration="0.98" data-volume="0.6" data-track-index="24"></audio>
+<audio id="x5" src="assets/sound/x5.mp3" data-start="9.75" data-duration="1.01" data-volume="0.7" data-track-index="25"></audio>
+<audio id="x6" src="assets/sound/x6.mp3" data-start="12.1" data-duration="1.01" data-volume="0.8" data-track-index="26"></audio>
+<audio id="x7" src="assets/sound/x7.mp3" data-start="13.3" data-duration="1.01" data-volume="0.8" data-track-index="27"></audio>
+<audio id="x8" src="assets/sound/x8.mp3" data-start="14.5" data-duration="1.01" data-volume="0.8" data-track-index="28"></audio>
+<audio id="x9" src="assets/sound/x9.mp3" data-start="16.1" data-duration="0.86" data-volume="0.4" data-track-index="29"></audio>
+</div>
+<script>
+const DUR = 20;
+// Everything on screen is a function of time, so every render is the same.
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const E = {
+  lin: (p) => p, in: (p) => p * p * p, out: (p) => 1 - (1 - p) ** 4,
+  io: (p) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2),
+  back: (p) => 1 + 2.4 * (p - 1) ** 3 + 1.4 * (p - 1) ** 2, hold: () => 0,
+};
+// K(t, [[time, value, easeIntoIt], ...]) : keyframes for a number
+const K = (t, keys) => {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, v1, e = "io"] = keys[i], [t0, v0] = keys[i - 1];
+    if (t < t1) return v0 + (v1 - v0) * E[e]((t - t0) / (t1 - t0));
+  }
+  return keys.at(-1)[1];
+};
+const on2 = (t, fps = 12) => Math.floor(t * fps + 1e-4) / fps; // hold each drawing, like hand animation
+const T = (el, { x = 0, y = 0, r = 0, s = 1, sx = s, sy = s } = {}) => { el.style.transform = `translate(${x}px,${y}px) rotate(${r}deg) scale(${sx},${sy})`; };
+const show = (el, yes) => { el.style.visibility = yes ? "inherit" : "hidden"; };
+const rand = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }; // same n, same number
+const write = (el, p) => { show(el, p > 0); el.style.clipPath = `inset(-20% ${100 - clamp(p) * 100}% -20% -5%)`; }; // left to right, like a hand
+const draw = (path, p) => { path.style.strokeDasharray = "100 200"; path.style.strokeDashoffset = 100 - clamp(p) * 100; path.style.opacity = p > 0 ? 1 : 0; };
+const film = (dur, render) => {
+  const clock = { set t(v) { this._t = v; render(v); }, get t() { return this._t || 0; } };
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo(clock, { t: 0 }, { t: dur, duration: dur, ease: "none" }, 0);
+  render(0);
+  window.__timelines = window.__timelines || {};
+  window.__timelines.main = tl;
+};
+
+const L = "#3a1d18", skin = "#d99a72", S = `stroke="${L}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"`;
+const limb = (d, w, c) => `<path d="${d}" fill="none" stroke="${L}" stroke-width="${w + 16}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const tab = (x, y, r = 0) => `<rect class="tb" x="${x}" y="${y}" width="62" height="48" fill="#fffaf0" stroke="#c9a79a" stroke-width="4" stroke-dasharray="9 8" transform="rotate(${r} ${x + 31} ${y + 24})"/>`;
+const ARM = ["M436 800Q376 900 372 1060", "M644 800Q704 900 708 1060"], LEG = ["M492 1100L484 1470", "M588 1100L596 1470"];
+const art = {
+  body: limb(LEG[0], 72, skin) + limb(LEG[1], 72, skin) + limb(ARM[0], 50, skin) + limb(ARM[1], 50, skin)
+    + `<g ${S}><path d="M400 640Q360 420 540 410Q720 420 680 640Q700 730 650 760H430Q380 730 400 640z" fill="#2a1a17"/><path d="M508 690h64v80h-64z" fill="#c98660"/>
+    <path d="M430 770Q540 830 650 770L632 1010Q650 1080 648 1120H432Q430 1080 448 1010z" fill="#fff4e2"/><path d="M432 1080h216l14 150H550l-10-70-10 70H418z" fill="#6fa7a0"/>
+    <path d="M440 560Q440 460 540 460T640 560Q640 700 540 712Q440 700 440 560z" fill="${skin}"/><path d="M432 590Q440 470 520 476Q600 470 648 590Q664 420 540 420T432 590z" fill="#2a1a17"/>
+    <path d="M500 646q40 30 80 0" fill="none"/><path d="M462 550q22-14 42-2M576 548q22-12 42 2" fill="none"/><path d="M448 1492q-20 26 6 34h64q6-20-10-40zM632 1492q20 26-6 34h-64q-6-20 10-40z" fill="#fff4e2"/></g>
+    <g fill="${L}"><ellipse cx="486" cy="588" rx="10" ry="14"/><ellipse cx="596" cy="588" rx="10" ry="14"/></g><g fill="#e5876c"><circle cx="464" cy="630" r="17"/><circle cx="616" cy="630" r="17"/></g>`,
+  plage: tab(418, 730, -10) + tab(600, 730, 10) + `<g ${S}><path d="M438 776Q540 850 642 776L634 1000H446z" fill="#fff"/><path d="M441 850q100 40 198 0M443 910q100 40 194 0" fill="none" stroke="#2f8f9d" stroke-width="22"/>
+    <path d="M400 440Q540 330 680 440L700 500Q540 430 380 500z" fill="#f6d04d"/><path d="M448 566h82v40q-40 30-82 0zM552 566h82v40q-42 30-82 0zM530 574h22" fill="#20302e"/>
+    <ellipse cx="540" cy="1080" rx="260" ry="104" fill="#f7c62f"/><path d="M420 1064q120 44 240 0" fill="none"/><path d="M752 1060Q800 1020 792 930Q780 850 850 840Q930 846 922 930Q914 1000 880 1040Q850 1110 770 1120z" fill="#f7c62f"/><path d="M914 890l70 18-66 32z" fill="#e4572e"/><circle cx="880" cy="894" r="9" fill="${L}"/><path d="M300 1040Q210 1000 206 930Q270 970 320 990z" fill="#f7c62f"/></g>`,
+  mariage: tab(410, 734, -14) + tab(608, 734, 14) + `<g ${S}><path d="M430 770Q540 820 650 770L800 1090L700 1130L650 1010L742 1500H338L430 1010L380 1130L280 1090z" fill="#1f7a5c"/><path d="M540 796V1500" stroke="#e9b949" stroke-width="26"/><path d="M286 1078l98 40M794 1078l-98 40M346 1476h388" stroke="#e9b949" stroke-width="22" fill="none"/>
+    <path d="M440 1000h200v62H440z" fill="#e9b949"/><circle cx="540" cy="1031" r="22" fill="#b3261e"/><path d="M428 500Q540 420 652 500" fill="none" stroke="#e9b949" stroke-width="18"/><circle cx="540" cy="470" r="15" fill="#b3261e"/></g>`
+    + `<g fill="#e9b949">${[840, 900, 960].map((y) => `<circle cx="512" cy="${y}" r="7"/><circle cx="568" cy="${y}" r="7"/>`).join("")}</g>`,
+  match: tab(412, 730, -10) + tab(606, 730, 10) + `<g ${S}><path d="M424 772Q540 836 656 772L744 900L664 946L642 900V1090H438V900L416 946L336 900z" fill="#c2272d"/><path d="M438 1082h204l20 170H552l-12-70-12 70H418z" fill="#fff"/><path d="M340 896l80 46M740 896l-80 46" stroke="#14663c" stroke-width="18"/>
+    <path d="M448 1340h76v130h-80zM556 1340h76l4 130h-80z" fill="#c2272d"/><path d="M430 742Q540 830 650 742L660 790Q540 880 420 790z" fill="#14663c"/><path d="M600 820l60 190 60-20-66-190z" fill="#14663c"/></g><text x="530" y="1030" font-family="Fat" font-size="130" fill="#fff" text-anchor="middle">10</text>`,
+  entretien: tab(412, 730, -10) + tab(606, 730, 10) + limb("M436 806Q376 900 374 1010", 74, "#26395e") + limb("M644 806Q704 900 706 1010", 74, "#26395e") + `<g ${S}><path d="M430 1060h220l6 420h-104l-12-300-12 300H424z" fill="#26395e"/><path d="M420 776Q540 820 660 776L652 1110H428z" fill="#26395e"/><path d="M480 784L540 960L600 784Q540 812 480 784z" fill="#fff"/><path d="M478 782L540 970L500 900L452 860zM602 782L540 970L580 900L628 860z" fill="#1c2b49"/><path d="M430 1480q-14 40 10 46h90v-46zM650 1480q14 40-10 46h-90v-46z" fill="#2a1a17"/></g><circle cx="540" cy="1030" r="10" fill="#e9b949"/>`,
+};
+const put = (id) => { const d = document.createElement("div"); d.className = "a"; d.style.inset = "0"; d.innerHTML = `<svg class="doll" width="1080" height="1920" viewBox="0 0 1080 1920"><g class="edge">${art[id].replace(/<text[\s\S]*?<\/text>/g, "").replace(/<rect class="tb"[^>]*>/g, "")}</g>${art[id]}</svg>`; $("#stage").appendChild(d); return d; };
+const body = put("body"), out = Object.fromEntries(["plage", "mariage", "match", "entretien"].map((k) => [k, put(k)]));
+const cvs = [["agadir", 12.1, 13.3], ["commercial", 13.3, 14.5], ["vente", 14.5, 99]].map(([n, a, b]) => { const d = document.createElement("div"); d.className = "a board"; d.innerHTML = `<img src="assets/cv-${n}.png" alt="">`; $("#stage").appendChild(d); return [d, a, b]; });
+const same = document.createElement("div"); same.className = "a board"; same.innerHTML = `<img src="assets/cv-agadir.png" alt="" style="filter:grayscale(1)">`; $("#stage").appendChild(same);
+const tags = [[0, "Entretien,<br>9 h 00"], [2.3, "Plage"], [3.7, "Mariage"], [5.1, "Match"], [6.5, "Entretien"], [7.8, "Logique."], [9.75, "Alors pourquoi le<br>même CV partout ?"], [12.1, "Centre d’appels"], [13.3, "Bureau"], [14.5, "Magasin"], [16.1, `Un CV par offre.<div style="margin:26px auto 6px;width:452px;color:#b3261e"><svg class="logo" viewBox="0 -1.34 516.26 102.89" height="90" width="452" style="display:block" fill="currentColor"><path d="M7 0h74a7 7 0 0 1 0 14h-74a7 7 0 0 1 0-14zM54 21.5h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14zM32.5 43h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14zM11 64.5h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14zM7 86h74a7 7 0 0 1 0 14h-74a7 7 0 0 1 0-14zM133.44 101.54Q122.1 101.54 113.95 96.78Q105.79 92.01 101.4 83.36Q97 74.7 97 62.95Q97 51.34 101.33 42.62Q105.66 33.89 113.61 28.96Q121.56 24.03 132.3 24.03Q139.15 24.03 145.36 26.24Q151.56 28.46 156.36 33.09Q161.16 37.72 163.88 44.87Q166.6 52.01 166.6 61.88V67.38H105.26V55.5H157.94L149.75 58.99Q149.75 52.68 147.81 47.89Q145.86 43.09 142 40.4Q138.14 37.72 132.37 37.72Q126.6 37.72 122.57 40.44Q118.54 43.15 116.43 47.68Q114.32 52.21 114.32 57.79V65.97Q114.32 73.09 116.73 77.99Q119.15 82.89 123.51 85.37Q127.87 87.85 133.64 87.85Q137.47 87.85 140.59 86.74Q143.71 85.64 145.99 83.46Q148.28 81.28 149.42 78.12L165.46 81.41Q163.64 87.45 159.28 91.98Q154.92 96.51 148.38 99.03Q141.83 101.54 133.44 101.54ZM212.91 24.97V38.66H170.29V24.97ZM180.96 7.11H198.41V78.86Q198.41 82.95 200.15 84.87Q201.9 86.78 205.86 86.78Q207.07 86.78 209.05 86.48Q211.03 86.17 212.23 85.91L214.99 99.4Q212.1 100.27 209.08 100.64Q206.06 101.01 203.31 101.01Q192.5 101.01 186.73 95.64Q180.96 90.27 180.96 80.34ZM244.99 101.54Q237.87 101.54 232.17 98.96Q226.46 96.38 223.17 91.34Q219.89 86.31 219.89 78.93Q219.89 72.55 222.27 68.39Q224.65 64.23 228.71 61.74Q232.77 59.26 237.87 57.99Q242.97 56.71 248.48 56.17Q254.99 55.44 259.08 54.9Q263.17 54.36 265.09 53.15Q267 51.95 267 49.4V49.06Q267 45.37 265.52 42.79Q264.05 40.2 261.13 38.83Q258.21 37.45 253.91 37.45Q249.55 37.45 246.36 38.79Q243.17 40.13 241.16 42.28Q239.15 44.43 238.21 46.91L222.03 43.62Q224.25 36.98 228.88 32.65Q233.51 28.32 239.92 26.17Q246.33 24.03 253.85 24.03Q259.15 24.03 264.55 25.27Q269.95 26.51 274.45 29.46Q278.95 32.42 281.7 37.38Q284.45 42.35 284.45 49.87V100H267.74V89.66H267.07Q265.39 92.82 262.47 95.54Q259.55 98.26 255.22 99.9Q250.89 101.54 244.99 101.54ZM249.48 88.59Q254.92 88.59 258.85 86.44Q262.77 84.3 264.95 80.77Q267.13 77.25 267.13 73.09V64.23Q266.26 64.9 264.21 65.5Q262.17 66.11 259.65 66.58Q257.13 67.05 254.68 67.38Q252.23 67.72 250.56 67.92Q246.66 68.46 243.51 69.66Q240.36 70.87 238.58 73.05Q236.8 75.23 236.8 78.72Q236.8 81.95 238.44 84.13Q240.09 86.31 242.94 87.45Q245.79 88.59 249.48 88.59ZM374.32 101.34Q361.16 101.34 350.83 95.23Q340.49 89.13 334.52 77.65Q328.54 66.17 328.54 50.07Q328.54 33.89 334.55 22.38Q340.56 10.87 350.93 4.77Q361.3 -1.34 374.32 -1.34Q382.5 -1.34 389.65 0.97Q396.8 3.29 402.4 7.75Q408.01 12.21 411.63 18.66Q415.26 25.1 416.46 33.29H398.41Q397.54 28.79 395.42 25.37Q393.31 21.95 390.15 19.56Q387 17.18 383.04 15.94Q379.08 14.7 374.58 14.7Q366.4 14.7 360.05 18.83Q353.71 22.95 350.12 30.84Q346.53 38.72 346.53 50.07Q346.53 61.54 350.15 69.4Q353.78 77.25 360.12 81.28Q366.46 85.3 374.52 85.3Q379.01 85.3 382.97 84.06Q386.93 82.82 390.12 80.44Q393.31 78.05 395.46 74.6Q397.6 71.14 398.41 66.71H416.53Q415.52 73.89 412.13 80.17Q408.74 86.44 403.24 91.21Q397.74 95.97 390.46 98.66Q383.17 101.34 374.32 101.34ZM458.54 100 422.91 0H442.57L460.29 51.95Q462.77 59.73 465.66 69.9Q468.54 80.07 471.9 92.89H468.14Q471.5 79.87 474.28 69.8Q477.07 59.73 479.48 51.95L496.66 0H516.26L481.23 100Z"/></svg></div>`]];
+// assets/cv-agadir.png assets/cv-commercial.png assets/cv-vente.png
+// a piece of paper is laid on by hand, then taken off
+const lay = (el, t, a, b, side = 1) => {
+  show(el, t >= a && t < b + 0.3);
+  T(el, { x: K(t, [[a, 1150 * side], [a + 0.25, 0, "out"], [b, 0], [b + 0.28, -1200 * side, "in"]]), y: K(t, [[a, -260], [a + 0.25, 0, "out"], [b, 0], [b + 0.28, 180, "in"]]), r: K(t, [[a, 24 * side], [a + 0.25, -1.5, "out"], [a + 0.42, 0], [b, 0], [b + 0.28, -20 * side, "in"]]) });
+};
+film(DUR, (now) => {
+  const t = on2(now), tag = tags.filter(([a]) => t >= a).at(-1), k = t - tag[0];
+  const label = $("#tag span"); if (label.k !== tag[0]) { label.innerHTML = tag[1]; label.k = tag[0]; } label.style.fontSize = tag[0] === 9.75 ? "80px" : "92px";
+  T(label, { r: (tags.indexOf(tag) % 2 ? 1.6 : -2) + (k < 0.09 && t > 0.2 ? 4 : 0), s: k < 0.09 && t > 0.2 ? 1.08 : 1 });
+  T(body, { r: K(t, [[0, 0], [0.9, 0], [1.1, -2], [1.4, 2], [1.7, 0]]) });
+  show(out.plage, t < 3.95); T(out.plage, { x: K(t, [[3.6, 0], [3.9, -1200, "in"]]), r: K(t, [[0, 0], [0.9, 0], [1.1, -3], [1.4, 3], [1.7, 0], [3.6, 0], [3.9, -20, "in"]]) });
+  lay(out.mariage, t, 3.7, 5.0, -1); lay(out.match, t, 5.1, 6.4, 1); lay(out.entretien, t, 6.5, 9.2, -1);
+  lay(same, t, 9.75, 12.0, 1); cvs.forEach(([el, a, b], i) => lay(el, t, a, b, i % 2 ? 1 : -1));
+});
+</script></body></html>

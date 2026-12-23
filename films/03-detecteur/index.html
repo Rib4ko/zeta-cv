@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden}
+#root,#film{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}.a{position:absolute}</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="22" data-width="1080" data-height="1920">
+<div id="film" class="clip" data-start="0" data-duration="22" data-track-index="0">
+<style>
+@font-face{font-family:"Typed";src:local("Courier New")} @font-face{font-family:"Typed";font-weight:700;src:local("Courier New Bold")}
+@font-face{font-family:"Hand";src:local("Ink Free")}
+#paper{left:-200px;top:0;width:1600px;height:1920px;background-color:#e6edd6;background-image:linear-gradient(#a9c49a 3px,transparent 3px),linear-gradient(90deg,#a9c49a 3px,transparent 3px),linear-gradient(#cbdcbd 2px,transparent 2px),linear-gradient(90deg,#cbdcbd 2px,transparent 2px);background-size:200px 200px,200px 200px,40px 40px,40px 40px}
+.ty{font-family:"Typed",monospace;font-weight:700;color:#24221f;white-space:pre;position:absolute}
+#ok1,#ok2{-webkit-text-stroke:4px #1f4fa3;font-family:"Hand";font-size:120px;color:#1f4fa3;position:absolute}
+#rig{left:0;top:1490px;width:1080px;height:430px;background:#b8ad93;border-top:14px solid #8d836b}
+.knob{position:absolute;top:120px;width:170px;height:170px;border-radius:50%;background:#2a2825;border:14px solid #6d6552}
+.knob i{position:absolute;left:62px;top:-4px;width:18px;height:70px;background:#e8e0c8}
+.slip{position:absolute;background:#fffdf4;border:3px solid #24221f;color:#24221f;box-shadow:10px 12px 0 rgba(36,34,31,.28)}
+</style>
+<div id="paper" class="a"></div>
+<div class="ty" style="left:70px;top:190px;font-size:40px;line-height:1.4">DÉTECTEUR DE MENSONGES
+Sujet : une IA qui écrit des CV</div>
+<div class="ty" id="say" style="left:70px;top:400px;font-size:70px;line-height:1.22"></div>
+<div id="ok1" style="left:720px;top:590px">vrai</div><div id="ok2" style="left:720px;top:590px">vrai</div>
+<svg class="a" style="left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920"><g id="ink" fill="none" stroke-linejoin="round" stroke-width="6"></g><g id="arms" stroke="#24221f" stroke-width="13" stroke-linecap="round"></g></svg>
+<div id="rig" class="a"><div class="knob" style="left:90px"><i></i></div><div class="knob" style="left:340px"><i></i></div><div class="knob" style="left:590px"><i></i></div><div class="a" id="lamp" style="left:850px;top:150px;width:120px;height:120px;border-radius:50%;border:14px solid #6d6552"></div></div>
+<div class="slip" id="s1" style="left:80px;top:560px;width:920px;padding:60px 56px 70px;font:700 92px/1.14 'Typed'">Les IA<br>exagèrent.</div>
+<div class="slip" id="s2" style="left:80px;top:560px;width:920px;padding-bottom:56px;font-family:'Inter',sans-serif">
+  <div style="padding:52px 52px 0;font-size:54px;font-weight:700;letter-spacing:-.02em">À vérifier avant l’envoi</div>
+  <div style="margin:36px 52px 0;padding:36px;background:#f2f2f7;border-radius:22px;font-size:46px;line-height:1.35;position:relative">A doublé les ventes de l’entreprise en 3 mois<svg class="a" style="left:0;top:0" width="816" height="196" viewBox="0 0 816 196"><path id="cut" pathLength="100" d="M30 74q360-26 750-6M26 134q200 14 330-10" fill="none" stroke="#1f4fa3" stroke-width="11" stroke-linecap="round"/></svg></div>
+  <div style="margin:36px 52px 0;display:flex;gap:24px;font-size:42px;font-weight:600"><div style="padding:26px 34px;border:3px solid #c9c9d1;border-radius:20px">C’est correct</div><div id="mod" style="padding:26px 34px;background:#0066cc;color:#fff;border-radius:20px">Modifier</div></div>
+</div>
+<div class="slip" id="s3" style="left:80px;top:560px;width:920px;padding:60px 56px 64px;font:700 74px/1.2 'Typed'">C’est vous qui<br>avez le dernier<br>mot.<div style="margin-top:56px"><svg class="logo" viewBox="0 -1.34 516.26 102.89" height="84" width="422" style="display:block" fill="currentColor"><path d="M7 0h74a7 7 0 0 1 0 14h-74a7 7 0 0 1 0-14zM54 21.5h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14zM32.5 43h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14zM11 64.5h23a7 7 0 0 1 0 14h-23a7 7 0 0 1 0-14zM7 86h74a7 7 0 0 1 0 14h-74a7 7 0 0 1 0-14zM133.44 101.54Q122.1 101.54 113.95 96.78Q105.79 92.01 101.4 83.36Q97 74.7 97 62.95Q97 51.34 101.33 42.62Q105.66 33.89 113.61 28.96Q121.56 24.03 132.3 24.03Q139.15 24.03 145.36 26.24Q151.56 28.46 156.36 33.09Q161.16 37.72 163.88 44.87Q166.6 52.01 166.6 61.88V67.38H105.26V55.5H157.94L149.75 58.99Q149.75 52.68 147.81 47.89Q145.86 43.09 142 40.4Q138.14 37.72 132.37 37.72Q126.6 37.72 122.57 40.44Q118.54 43.15 116.43 47.68Q114.32 52.21 114.32 57.79V65.97Q114.32 73.09 116.73 77.99Q119.15 82.89 123.51 85.37Q127.87 87.85 133.64 87.85Q137.47 87.85 140.59 86.74Q143.71 85.64 145.99 83.46Q148.28 81.28 149.42 78.12L165.46 81.41Q163.64 87.45 159.28 91.98Q154.92 96.51 148.38 99.03Q141.83 101.54 133.44 101.54ZM212.91 24.97V38.66H170.29V24.97ZM180.96 7.11H198.41V78.86Q198.41 82.95 200.15 84.87Q201.9 86.78 205.86 86.78Q207.07 86.78 209.05 86.48Q211.03 86.17 212.23 85.91L214.99 99.4Q212.1 100.27 209.08 100.64Q206.06 101.01 203.31 101.01Q192.5 101.01 186.73 95.64Q180.96 90.27 180.96 80.34ZM244.99 101.54Q237.87 101.54 232.17 98.96Q226.46 96.38 223.17 91.34Q219.89 86.31 219.89 78.93Q219.89 72.55 222.27 68.39Q224.65 64.23 228.71 61.74Q232.77 59.26 237.87 57.99Q242.97 56.71 248.48 56.17Q254.99 55.44 259.08 54.9Q263.17 54.36 265.09 53.15Q267 51.95 267 49.4V49.06Q267 45.37 265.52 42.79Q264.05 40.2 261.13 38.83Q258.21 37.45 253.91 37.45Q249.55 37.45 246.36 38.79Q243.17 40.13 241.16 42.28Q239.15 44.43 238.21 46.91L222.03 43.62Q224.25 36.98 228.88 32.65Q233.51 28.32 239.92 26.17Q246.33 24.03 253.85 24.03Q259.15 24.03 264.55 25.27Q269.95 26.51 274.45 29.46Q278.95 32.42 281.7 37.38Q284.45 42.35 284.45 49.87V100H267.74V89.66H267.07Q265.39 92.82 262.47 95.54Q259.55 98.26 255.22 99.9Q250.89 101.54 244.99 101.54ZM249.48 88.59Q254.92 88.59 258.85 86.44Q262.77 84.3 264.95 80.77Q267.13 77.25 267.13 73.09V64.23Q266.26 64.9 264.21 65.5Q262.17 66.11 259.65 66.58Q257.13 67.05 254.68 67.38Q252.23 67.72 250.56 67.92Q246.66 68.46 243.51 69.66Q240.36 70.87 238.58 73.05Q236.8 75.23 236.8 78.72Q236.8 81.95 238.44 84.13Q240.09 86.31 242.94 87.45Q245.79 88.59 249.48 88.59ZM374.32 101.34Q361.16 101.34 350.83 95.23Q340.49 89.13 334.52 77.65Q328.54 66.17 328.54 50.07Q328.54 33.89 334.55 22.38Q340.56 10.87 350.93 4.77Q361.3 -1.34 374.32 -1.34Q382.5 -1.34 389.65 0.97Q396.8 3.29 402.4 7.75Q408.01 12.21 411.63 18.66Q415.26 25.1 416.46 33.29H398.41Q397.54 28.79 395.42 25.37Q393.31 21.95 390.15 19.56Q387 17.18 383.04 15.94Q379.08 14.7 374.58 14.7Q366.4 14.7 360.05 18.83Q353.71 22.95 350.12 30.84Q346.53 38.72 346.53 50.07Q346.53 61.54 350.15 69.4Q353.78 77.25 360.12 81.28Q366.46 85.3 374.52 85.3Q379.01 85.3 382.97 84.06Q386.93 82.82 390.12 80.44Q393.31 78.05 395.46 74.6Q397.6 71.14 398.41 66.71H416.53Q415.52 73.89 412.13 80.17Q408.74 86.44 403.24 91.21Q397.74 95.97 390.46 98.66Q383.17 101.34 374.32 101.34ZM458.54 100 422.91 0H442.57L460.29 51.95Q462.77 59.73 465.66 69.9Q468.54 80.07 471.9 92.89H468.14Q471.5 79.87 474.28 69.8Q477.07 59.73 479.48 51.95L496.66 0H516.26L481.23 100Z"/></svg></div></div>
+</div>
+<audio id="m0" src="assets/sound/music0.mp3" data-start="0" data-duration="9.6" data-volume="0.5" data-track-index="10"></audio>
+<audio id="m1" src="assets/sound/music1.mp3" data-start="12.1" data-duration="9.9" data-volume="0.45" data-track-index="11"></audio>
+<audio id="x0" src="assets/sound/x0.mp3" data-start="0.2" data-duration="1" data-volume="0.5" data-track-index="20"></audio>
+<audio id="x1" src="assets/sound/x1.mp3" data-start="1.75" data-duration="0.5" data-volume="0.7" data-track-index="21"></audio>
+<audio id="x2" src="assets/sound/x2.mp3" data-start="3" data-duration="1" data-volume="0.5" data-track-index="22"></audio>
+<audio id="x3" src="assets/sound/x3.mp3" data-start="4.65" data-duration="0.5" data-volume="0.7" data-track-index="23"></audio>
+<audio id="x4" src="assets/sound/x4.mp3" data-start="5.8" data-duration="1.5" data-volume="0.5" data-track-index="24"></audio>
+<audio id="x5" src="assets/sound/x5.mp3" data-start="7.3" data-duration="2.2" data-volume="1" data-track-index="25"></audio>
+<audio id="x6" src="assets/sound/x6.mp3" data-start="8.7" data-duration="0.9" data-volume="1" data-track-index="26"></audio>
+<audio id="x7" src="assets/sound/x7.mp3" data-start="10.5" data-duration="0.35" data-volume="0.6" data-track-index="27"></audio>
+<audio id="x8" src="assets/sound/x8.mp3" data-start="12.1" data-duration="1.01" data-volume="0.8" data-track-index="28"></audio>
+<audio id="x9" src="assets/sound/x9.mp3" data-start="15.1" data-duration="1.01" data-volume="0.8" data-track-index="29"></audio>
+<audio id="x10" src="assets/sound/x10.mp3" data-start="17.7" data-duration="0.34" data-volume="1" data-track-index="30"></audio>
+<audio id="x11" src="assets/sound/x11.mp3" data-start="19.3" data-duration="0.86" data-volume="0.6" data-track-index="31"></audio>
+</div>
+<script>
+const DUR = 22;
+// Everything on screen is a function of time, so every render is the same.
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const E = {
+  lin: (p) => p, in: (p) => p * p * p, out: (p) => 1 - (1 - p) ** 4,
+  io: (p) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2),
+  back: (p) => 1 + 2.4 * (p - 1) ** 3 + 1.4 * (p - 1) ** 2, hold: () => 0,
+};
+// K(t, [[time, value, easeIntoIt], ...]) : keyframes for a number
+const K = (t, keys) => {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, v1, e = "io"] = keys[i], [t0, v0] = keys[i - 1];
+    if (t < t1) return v0 + (v1 - v0) * E[e]((t - t0) / (t1 - t0));
+  }
+  return keys.at(-1)[1];
+};
+const on2 = (t, fps = 12) => Math.floor(t * fps + 1e-4) / fps; // hold each drawing, like hand animation
+const T = (el, { x = 0, y = 0, r = 0, s = 1, sx = s, sy = s } = {}) => { el.style.transform = `translate(${x}px,${y}px) rotate(${r}deg) scale(${sx},${sy})`; };
+const show = (el, yes) => { el.style.visibility = yes ? "inherit" : "hidden"; };
+const rand = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }; // same n, same number
+const write = (el, p) => { show(el, p > 0); el.style.clipPath = `inset(-20% ${100 - clamp(p) * 100}% -20% -5%)`; }; // left to right, like a hand
+const draw = (path, p) => { path.style.strokeDasharray = "100 200"; path.style.strokeDashoffset = 100 - clamp(p) * 100; path.style.opacity = p > 0 ? 1 : 0; };
+const film = (dur, render) => {
+  const clock = { set t(v) { this._t = v; render(v); }, get t() { return this._t || 0; } };
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo(clock, { t: 0 }, { t: dur, duration: dur, ease: "none" }, 0);
+  render(0);
+  window.__timelines = window.__timelines || {};
+  window.__timelines.main = tl;
+};
+
+const said = [[0.15, "« Trois ans en\nrelation client. »"], [3.0, "« Suivi des\nréclamations. »"], [5.8, "« A doublé les ventes\nde l’entreprise\nen 3 mois. »"], [10.5, "« Euh. »"]];
+const rows = [1120, 1250, 1380], inks = ["#24221f", "#1f4fa3", "#b3261e"];
+inks.forEach((c) => { $("#ink").insertAdjacentHTML("beforeend", `<path stroke="${c}"/>`); $("#arms").insertAdjacentHTML("beforeend", "<g><path/><circle r='15' fill='#24221f'/></g>"); });
+// how nervous the needle is at any moment
+const nerves = (s) => K(s, [[0, 7], [2.9, 7], [3.1, 14], [3.5, 7], [6.2, 9], [7.1, 26, "in"], [7.35, 210, "out"], [8.6, 400], [9.55, 470], [9.6, 3, "hold"], [9.62, 3], [10.6, 3], [10.8, 40, "out"], [11.3, 5]]);
+const pen = (s, i) => {
+  const k = Math.floor(s * 30), a = nerves(s);
+  const calm = Math.sin(s * (3.1 + i * 0.7) + i) * 0.8 + Math.sin(s * 8.3 + i * 2) * 0.5;
+  const wild = (rand(k * 3 + i * 17) - 0.5) * 2;
+  return clamp(rows[i] + (a > 20 ? wild : calm) * a - (a > 100 ? a * 0.55 * (i === 2 ? 1.3 : 0.7) : 0), 60, 1470);
+};
+film(DUR, (now) => {
+  const run = Math.min(now, 12); // the paper stops when the test ends
+  T($("#paper"), { x: -((run * 170) % 200) });
+  const cur = said.filter(([a]) => now >= a).at(-1);
+  $("#say").textContent = cur && now < 12 ? cur[1].slice(0, Math.floor((now - cur[0]) * 32)) : now < 12 ? "" : said[3][1];
+  write($("#ok1"), now < 3 ? (now - 1.8) / 0.4 : 0); write($("#ok2"), now < 5.8 ? (now - 4.7) / 0.4 : 0);
+  rows.forEach((_, i) => {
+    let d = "";
+    for (let s = run - 5; s <= run + 1e-6; s += 1 / 30) d += `${d ? "L" : "M"}${(850 - (run - s) * 170).toFixed(1)} ${pen(Math.round(s * 30) / 30, i).toFixed(1)}`;
+    $("#ink").children[i].setAttribute("d", d);
+    const y = pen(Math.round(run * 30) / 30, i), g = $("#arms").children[i];
+    g.children[0].setAttribute("d", `M850 ${y}L1100 ${rows[i] + 40}`); g.children[1].setAttribute("cx", 850); g.children[1].setAttribute("cy", y);
+  });
+  $("#lamp").style.background = now > 7.3 && now < 9.6 && Math.floor(now * 8) % 2 ? "#e0301e" : now > 7.3 && now < 12 ? "#8d2a20" : "#4d7a3a";
+  $$(".knob").forEach((k, i) => T(k, { r: on2(nerves(now) > 60 ? rand(Math.floor(now * 12) + i) * 200 - 100 : i * 40 - 50) }));
+  const slip = (id, a, b) => { const el = $(id); show(el, now >= a && now < b); T(el, { y: K(now, [[a, -1300], [a + 0.32, 0, "out"]]), r: id === "#s2" ? 0.8 : -1.6 }); };
+  slip("#s1", 12.1, 15.4); slip("#s2", 15.1, 19.6); slip("#s3", 19.2, 99);
+  $("#s1").innerHTML = now < 13.5 ? "Les IA<br>exagèrent." : "La nôtre vous<br>le montre.";
+  draw($("#cut"), (now - 17.7) / 0.7);
+});
+</script></body></html>

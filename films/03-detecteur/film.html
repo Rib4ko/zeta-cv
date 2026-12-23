@@ -1,0 +1,58 @@
+<style>
+@font-face{font-family:"Typed";src:local("Courier New")} @font-face{font-family:"Typed";font-weight:700;src:local("Courier New Bold")}
+@font-face{font-family:"Hand";src:local("Ink Free")}
+#paper{left:-200px;top:0;width:1600px;height:1920px;background-color:#e6edd6;background-image:linear-gradient(#a9c49a 3px,transparent 3px),linear-gradient(90deg,#a9c49a 3px,transparent 3px),linear-gradient(#cbdcbd 2px,transparent 2px),linear-gradient(90deg,#cbdcbd 2px,transparent 2px);background-size:200px 200px,200px 200px,40px 40px,40px 40px}
+.ty{font-family:"Typed",monospace;font-weight:700;color:#24221f;white-space:pre;position:absolute}
+#ok1,#ok2{-webkit-text-stroke:4px #1f4fa3;font-family:"Hand";font-size:120px;color:#1f4fa3;position:absolute}
+#rig{left:0;top:1490px;width:1080px;height:430px;background:#b8ad93;border-top:14px solid #8d836b}
+.knob{position:absolute;top:120px;width:170px;height:170px;border-radius:50%;background:#2a2825;border:14px solid #6d6552}
+.knob i{position:absolute;left:62px;top:-4px;width:18px;height:70px;background:#e8e0c8}
+.slip{position:absolute;background:#fffdf4;border:3px solid #24221f;color:#24221f;box-shadow:10px 12px 0 rgba(36,34,31,.28)}
+</style>
+<div id="paper" class="a"></div>
+<div class="ty" style="left:70px;top:190px;font-size:40px;line-height:1.4">DÉTECTEUR DE MENSONGES
+Sujet : une IA qui écrit des CV</div>
+<div class="ty" id="say" style="left:70px;top:400px;font-size:70px;line-height:1.22"></div>
+<div id="ok1" style="left:720px;top:590px">vrai</div><div id="ok2" style="left:720px;top:590px">vrai</div>
+<svg class="a" style="left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920"><g id="ink" fill="none" stroke-linejoin="round" stroke-width="6"></g><g id="arms" stroke="#24221f" stroke-width="13" stroke-linecap="round"></g></svg>
+<div id="rig" class="a"><div class="knob" style="left:90px"><i></i></div><div class="knob" style="left:340px"><i></i></div><div class="knob" style="left:590px"><i></i></div><div class="a" id="lamp" style="left:850px;top:150px;width:120px;height:120px;border-radius:50%;border:14px solid #6d6552"></div></div>
+<div class="slip" id="s1" style="left:80px;top:560px;width:920px;padding:60px 56px 70px;font:700 92px/1.14 'Typed'">Les IA<br>exagèrent.</div>
+<div class="slip" id="s2" style="left:80px;top:560px;width:920px;padding-bottom:56px;font-family:'Inter',sans-serif">
+  <div style="padding:52px 52px 0;font-size:54px;font-weight:700;letter-spacing:-.02em">À vérifier avant l’envoi</div>
+  <div style="margin:36px 52px 0;padding:36px;background:#f2f2f7;border-radius:22px;font-size:46px;line-height:1.35;position:relative">A doublé les ventes de l’entreprise en 3 mois<svg class="a" style="left:0;top:0" width="816" height="196" viewBox="0 0 816 196"><path id="cut" pathLength="100" d="M30 74q360-26 750-6M26 134q200 14 330-10" fill="none" stroke="#1f4fa3" stroke-width="11" stroke-linecap="round"/></svg></div>
+  <div style="margin:36px 52px 0;display:flex;gap:24px;font-size:42px;font-weight:600"><div style="padding:26px 34px;border:3px solid #c9c9d1;border-radius:20px">C’est correct</div><div id="mod" style="padding:26px 34px;background:#0066cc;color:#fff;border-radius:20px">Modifier</div></div>
+</div>
+<div class="slip" id="s3" style="left:80px;top:560px;width:920px;padding:60px 56px 64px;font:700 74px/1.2 'Typed'">C’est vous qui<br>avez le dernier<br>mot.<div style="margin-top:56px">{{logo:84}}</div></div>
+<script>
+const said = [[0.15, "« Trois ans en\nrelation client. »"], [3.0, "« Suivi des\nréclamations. »"], [5.8, "« A doublé les ventes\nde l’entreprise\nen 3 mois. »"], [10.5, "« Euh. »"]];
+const rows = [1120, 1250, 1380], inks = ["#24221f", "#1f4fa3", "#b3261e"];
+inks.forEach((c) => { $("#ink").insertAdjacentHTML("beforeend", `<path stroke="${c}"/>`); $("#arms").insertAdjacentHTML("beforeend", "<g><path/><circle r='15' fill='#24221f'/></g>"); });
+// how nervous the needle is at any moment
+const nerves = (s) => K(s, [[0, 7], [2.9, 7], [3.1, 14], [3.5, 7], [6.2, 9], [7.1, 26, "in"], [7.35, 210, "out"], [8.6, 400], [9.55, 470], [9.6, 3, "hold"], [9.62, 3], [10.6, 3], [10.8, 40, "out"], [11.3, 5]]);
+const pen = (s, i) => {
+  const k = Math.floor(s * 30), a = nerves(s);
+  const calm = Math.sin(s * (3.1 + i * 0.7) + i) * 0.8 + Math.sin(s * 8.3 + i * 2) * 0.5;
+  const wild = (rand(k * 3 + i * 17) - 0.5) * 2;
+  return clamp(rows[i] + (a > 20 ? wild : calm) * a - (a > 100 ? a * 0.55 * (i === 2 ? 1.3 : 0.7) : 0), 60, 1470);
+};
+film(DUR, (now) => {
+  const run = Math.min(now, 12); // the paper stops when the test ends
+  T($("#paper"), { x: -((run * 170) % 200) });
+  const cur = said.filter(([a]) => now >= a).at(-1);
+  $("#say").textContent = cur && now < 12 ? cur[1].slice(0, Math.floor((now - cur[0]) * 32)) : now < 12 ? "" : said[3][1];
+  write($("#ok1"), now < 3 ? (now - 1.8) / 0.4 : 0); write($("#ok2"), now < 5.8 ? (now - 4.7) / 0.4 : 0);
+  rows.forEach((_, i) => {
+    let d = "";
+    for (let s = run - 5; s <= run + 1e-6; s += 1 / 30) d += `${d ? "L" : "M"}${(850 - (run - s) * 170).toFixed(1)} ${pen(Math.round(s * 30) / 30, i).toFixed(1)}`;
+    $("#ink").children[i].setAttribute("d", d);
+    const y = pen(Math.round(run * 30) / 30, i), g = $("#arms").children[i];
+    g.children[0].setAttribute("d", `M850 ${y}L1100 ${rows[i] + 40}`); g.children[1].setAttribute("cx", 850); g.children[1].setAttribute("cy", y);
+  });
+  $("#lamp").style.background = now > 7.3 && now < 9.6 && Math.floor(now * 8) % 2 ? "#e0301e" : now > 7.3 && now < 12 ? "#8d2a20" : "#4d7a3a";
+  $$(".knob").forEach((k, i) => T(k, { r: on2(nerves(now) > 60 ? rand(Math.floor(now * 12) + i) * 200 - 100 : i * 40 - 50) }));
+  const slip = (id, a, b) => { const el = $(id); show(el, now >= a && now < b); T(el, { y: K(now, [[a, -1300], [a + 0.32, 0, "out"]]), r: id === "#s2" ? 0.8 : -1.6 }); };
+  slip("#s1", 12.1, 15.4); slip("#s2", 15.1, 19.6); slip("#s3", 19.2, 99);
+  $("#s1").innerHTML = now < 13.5 ? "Les IA<br>exagèrent." : "La nôtre vous<br>le montre.";
+  draw($("#cut"), (now - 17.7) / 0.7);
+});
+</script>

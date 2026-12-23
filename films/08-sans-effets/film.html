@@ -1,0 +1,33 @@
+<style>
+@font-face{font-family:"Gill";src:local("Gill Sans MT")} @font-face{font-family:"Gill";font-weight:700;src:local("Gill Sans MT Bold")}
+#bg{inset:0;background:#d9e45c} .big{position:absolute;left:70px;right:60px;color:#14150f;font:700 150px/1.02 "Gill",sans-serif;letter-spacing:-.02em}
+#say{left:70px;right:60px;top:178px;height:190px;display:flex;align-items:flex-end;color:#14150f;font:700 84px/1.04 "Gill",sans-serif;letter-spacing:-.01em}
+#win{left:0;top:410px;width:1080px;height:1150px;overflow:hidden;border:solid #14150f;border-width:10px 0;background:#f1f2f7}
+#win img{position:absolute;left:0;top:0;width:1080px;height:2337px}
+#dot{width:120px;height:120px;margin:-60px;border-radius:50%;background:rgba(20,21,15,.32);border:5px solid rgba(255,255,255,.9)}
+</style>
+<div id="bg" class="a"></div>
+<div id="t1" class="big" style="top:480px">Sans voix off.<br>Sans effets.<br>Juste l’appli.</div>
+<div id="app" class="a" style="inset:0"><div id="say" class="a"><span></span></div><div id="win" class="a"></div><div id="dot" class="a"></div></div>
+<div id="t2" class="big" style="top:480px">Voilà.<br>Même pas<br>un effet.<div style="margin-top:110px">{{logo:150}}</div></div>
+<script>
+// assets/app-start.png assets/app-infos.png assets/app-offre0.png assets/app-offre1.png assets/app-attente.png assets/app-modele-classic.png assets/app-modele-casablanca.png assets/app-modele-agadir.png assets/app-modele-settat.png assets/app-pdf.png
+const names = ["start", "infos", "offre0", "offre1", "attente", "modele-classic", "modele-casablanca", "modele-agadir", "modele-settat", "pdf"];
+$("#win").innerHTML = names.map((n) => `<img id="s-${n}" src="assets/app-${n}.png" alt="">`).join("");
+const cuts = [[2.4, "start"], [4.2, "infos"], [6.7, "offre0"], [7.7, "offre1"], [10.0, "attente"], [12.0, "modele-classic"], [13.5, "modele-casablanca"], [14.6, "modele-agadir"], [15.7, "modele-settat"], [17.0, "pdf"]];
+const lines = [[2.4, "On ouvre."], [4.2, "On remplit. Ou on importe son ancien CV."], [6.7, "On colle l’offre."], [8.6, "On demande à l’IA d’adapter."], [10.0, "Elle réfléchit un peu."], [12.0, "On essaie les modèles."], [17.0, "On télécharge."]];
+// scroll position, in the phone's own points (390 wide)
+const scroll = [[2.4, 96], [4.2, 96], [4.2001, 110, "hold"], [5.0, 110], [5.7, 429], [6.7, 429], [6.7001, 246, "hold"], [8.6, 246], [9.2, 429], [10.0, 429], [10.0001, 262, "hold"], [12.0, 262], [12.0001, 94, "hold"], [17.0, 94], [17.7, 429]];
+const taps = [[3.9, 195, 359], [6.4, 640, 806], [7.6, 180, 330], [9.7, 255, 806], [18.5, 195, 806]];
+taps[1][1] = 255;
+film(DUR, (t) => {
+  show($("#t1"), t < 2.4); show($("#app"), t >= 2.4 && t < 18.9); show($("#t2"), t >= 18.9);
+  // the title is set down line by line, no animation
+  $("#t1").style.clipPath = `inset(0 0 ${t < 0.7 ? 67 : t < 1.4 ? 34 : 0}% 0)`;
+  const cur = cuts.filter(([a]) => t >= a).at(-1) ?? cuts[0], y = K(t, scroll) * (1080 / 390);
+  names.forEach((n) => { const i = $("#s-" + n); show(i, n === cur[1]); i.style.transform = `translateY(${-y}px)`; });
+  $("#say span").textContent = (lines.filter(([a]) => t >= a).at(-1) ?? lines[0])[1];
+  const tap = taps.find(([a]) => t > a - 0.45 && t < a + 0.22), dot = $("#dot"); show(dot, !!tap && t >= 2.4 && t < 18.9);
+  if (tap) T(dot, { x: tap[1] * (1080 / 390), y: 420 + tap[2] * (1080 / 390) - y, s: t > tap[0] - 0.02 && t < tap[0] + 0.14 ? 0.78 : 1 });
+});
+</script>

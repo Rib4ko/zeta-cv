@@ -1,0 +1,47 @@
+<style>
+@font-face{font-family:"Bic";src:local("Segoe Script")}
+.pg{position:absolute;inset:0;transform-origin:0 50%;background-color:#fdfdf8;background-image:linear-gradient(90deg,transparent 176px,#e2737c 176px 181px,transparent 181px),linear-gradient(#8f9fd0 3px,transparent 3px),linear-gradient(#c9d4ec 2px,transparent 2px),linear-gradient(90deg,#c3cdea 2px,transparent 2px);background-size:100% 100%,96px 96px,24px 24px,96px 96px;background-position:0 0,85px 60px,85px 60px,85px 0;border-left:26px solid #d9dbd2}
+.pg h2,.pg p{position:absolute;left:186px;font:400 60px/96px "Bic";color:#1d3b9e;white-space:nowrap}
+.pg h2{top:190px;font-size:72px}
+.pg svg.dd{position:absolute;left:0;top:0;overflow:visible}
+.dd{fill:none;stroke:#1d3b9e;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.dd .f{fill:#1d3b9e;stroke:none}.dd .p{fill:#fdfdf8}.dd .r{stroke:#d2333f}
+.dd text{font:400 54px "Bic";fill:#1d3b9e;stroke:none}
+</style>
+<svg width="0" height="0" class="a"><filter id="wob" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence id="turb" type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></svg>
+<div id="book" class="a" style="inset:0"></div>
+<script>
+// the diary keeper: a CV with legs. mood: mouth path; a, b: hands; l, m: feet
+const cv = (x, y, { mouth = "M-34 20q34 18 68 0", a = [-190, 60], b = [190, 60], l = [-60, 330], m = [60, 330], eyes = 1, r = 0, extra = "" } = {}) => `<g transform="translate(${x} ${y}) rotate(${r})">
+<path d="M-126 ${-10}Q${(a[0] - 126) / 2 - 20} ${a[1] / 2 + 20} ${a[0]} ${a[1]}M126 -10Q${(b[0] + 126) / 2 + 20} ${b[1] / 2 + 20} ${b[0]} ${b[1]}M-50 178Q-60 250 ${l[0]} ${l[1]}l-34 6M50 178Q60 250 ${m[0]} ${m[1]}l34 6"/>
+<path class="p" d="M-126-178H84l44 46V176H-128z"/><path d="M84-178v46h44M-94 74H92M-94 104H70M-94 134H84"/><text x="-96" y="-112" font-size="54">CV</text>
+${eyes === 1 ? '<circle class="f" cx="-34" cy="-34" r="11"/><circle class="f" cx="38" cy="-34" r="11"/>' : eyes === 0 ? '<path d="M-52-32q18 12 36 0M20-32q18 12 36 0"/>' : '<path d="M-52-26q18-24 36 0M20-26q18-24 36 0"/>'}<path d="${mouth}"/>${extra}</g>`;
+const clip = (x, y, r) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M0 0v52a14 14 0 0 0 28 0V-10a20 20 0 0 0-40 0v64a28 28 0 0 0 54 0V4"/>`;
+const pages = [
+  [0, "Lundi.", ["On m’a envoyé à", "34 entreprises. Je ne", "savais pas où j’allais."], () => cv(420, 1090, { mouth: "M-26 30q26-22 52 0", a: [-200, -60], b: [190, -90], l: [-100, 320], m: [90, 300], r: -4 })
+    + `<path d="M800 1410V820"/>${[["Bureau", 850, 1], ["Usine", 950, -1], ["Hôtel", 1050, 1], ["Banque", 1150, -1]].map(([t, y, d]) => `<path class="p" d="${d > 0 ? `M690 ${y}h230l44 38-44 38H690z` : `M910 ${y}H680l-44 38 44 38h230z`}"/><text x="800" y="${y + 56}" text-anchor="middle" style="font-size:46px">${t}</text>`).join("")}<path d="M330 860q-10-40 30-50M410 830v-50M490 850q20-30 0-60"/>`],
+  [4.6, "Mardi.", ["Rien."], () => cv(560, 1060, { mouth: "M-28 24h56", a: [-150, 190], b: [150, 190], l: [-170, 240], m: [170, 240], extra: "" }) + `<path d="M250 1330H900M300 1330v90M850 1330v90"/><path d="M820 760a70 70 0 1 0 .1 0M820 790v42l30 18"/>`],
+  [7.0, "Mercredi.", ["Rien. J’ai compté les", "trombones du bureau.", "Il y en a 12."], () => cv(400, 1100, { mouth: "M-30 26q30-10 60 2", a: [-180, 120], b: [230, 60] }) + [...Array(12)].map((_, i) => clip(700 + (i % 4) * 82, 890 + Math.floor(i / 4) * 150, -14 + rand(i) * 30)).join("")],
+  [11.0, "Jeudi.", ["Quelqu’un m’a pris", "dans ses bras !", "C’était l’imprimante."], () => `<path class="p" d="M330 1080h520l40 60v220H290v-220z"/><path d="M290 1140h600M380 1080l30-170h360l30 170M380 1290h420"/><circle class="f" cx="800" cy="1200" r="13"/><circle cx="740" cy="1200" r="13"/><path d="M470 1212q40 30 80 0"/><circle class="f" cx="470" cy="1184" r="8"/><circle class="f" cx="550" cy="1184" r="8"/>` + cv(590, 900, { mouth: "M-34 14q34 40 68 0", eyes: 2, a: [-220, -110], b: [220, -110], l: [-50, 190], m: [50, 190] }) + '<path class="r" d="M880 800q-40-50-60-10 0 40 60 80 60-40 60-80-20-40-60 10z"/>'],
+  [15.2, "Vendredi.", ["On m’a réécrit.", "Pour UNE seule offre."], () => cv(420, 1060, { mouth: "M-36 14q36 34 72 0", a: [-190, 30], b: [210, -60], extra: '<path class="r" d="M-14 52h28l-6 24 20 62-28 26-28-26 20-62z" style="fill:#d2333f"/>' }) + `<path class="p" d="M640 840h270v350H640z"/><text x="775" y="910" text-anchor="middle">OFFRE</text><path d="M680 960h190M680 1000h150M680 1040h190M680 1080h110"/><path class="r" d="M672 966q100 14 204-4M672 1046q100 12 204-2"/>`],
+  [19.4, "Mardi.", ["On m’a lu.", "Jusqu’en bas."], () => cv(545, 860, { mouth: "M-44 10q44 52 88 0", eyes: 2, a: [-210, -120], b: [210, -120], l: [-40, 300], m: [50, 290], extra: '<path class="r" d="M-86 0h-26M112 0H86"/>' }) + '<path d="M250 700l-40-30M230 780h-54M860 700l40-30M880 780h54"/>'],
+];
+$("#book").innerHTML = pages.map(([, d, lines, art], i) => `<div class="pg" style="z-index:${20 - i}"><h2>${d}</h2>${lines.map((l, j) => `<p style="top:${326 + j * 96}px">${l}</p>`).join("")}<svg class="dd" width="1080" height="1920" viewBox="26 0 1080 1920"><g class="k" filter="url(#wob)">${art()}</g></svg>${i === 5 ? '<div id="sig" class="a" style="left:210px;top:1275px;color:#1d3b9e">{{logo:128}}</div>' : ""}</div>`).join("");
+const all = $$(".pg");
+film(DUR, (now) => {
+  const t = on2(now);
+  $("#turb").setAttribute("seed", 1 + (Math.floor(now * 5) % 3));
+  all.forEach((p, i) => {
+    const a = pages[i][0], end = pages[i + 1]?.[0] ?? 99, k = K(t, [[end, 0], [end + 0.42, 1, "in"]]);
+    show(p, t >= (a || -1) - 0.01 && t < end + 0.42);
+    p.style.transform = `skewY(${-k * 9}deg) scaleX(${1 - k})`; p.style.boxShadow = k > 0 ? "22px 0 40px rgba(20,30,70,.35)" : "none";
+    write($("h2", p), i ? (now - a - 0.3) / 0.3 : 1);
+    const ls = $$("p", p); let at = a + (i ? 0.6 : 0.35);
+    ls.forEach((l) => { const d = l.textContent.length * 0.03; write(l, (now - at) / d); at += d + 0.08; });
+    // the doodle hops a little, on the beat of a bored hand
+    const hop = [0, 3, 5].includes(i) ? Math.abs(Math.sin(t * (i === 0 ? 7 : 5))) * (i === 3 ? 10 : 22) : 0;
+    $(".k", p).setAttribute("transform", `translate(0 ${-hop})`); show($(".k", p), t >= a + (i ? 0.75 : 0));
+  });
+  write($("#sig"), (now - 21.3) / 0.7);
+});
+</script>
