@@ -73,6 +73,15 @@ export const AiChangeSchema = z.object({
 /** The options in change-level.ts. */
 export const ChangeLevelSchema = z.union([z.literal(0), z.literal(2), z.literal(5)]);
 
+/**
+ * A picture held in the CV itself. The PDF maker would open a web address, so those are refused.
+ * About 1.5 MB, far more than the cropped photo needs.
+ */
+const PhotoSchema = z
+  .string()
+  .max(2_000_000)
+  .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/);
+
 export const ResumeBasicsSchema = z.object({
   name: z.string(),
   headline: z.string(),
@@ -80,7 +89,8 @@ export const ResumeBasicsSchema = z.object({
   phone: z.string(),
   email: z.string(),
   links: z.array(z.string()),
-  photoDataUrl: z.string().optional(),
+  /** Losing a damaged photo is better than losing the whole CV. */
+  photoDataUrl: PhotoSchema.optional().catch(undefined),
 });
 
 export const ResumeDocumentSchema = z.object({

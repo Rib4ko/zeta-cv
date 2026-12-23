@@ -1,5 +1,15 @@
 "use client";
 
+/** The version for older browsers, with its worker from our own site. */
+async function loadPdfjs() {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc ||= new URL(
+    "pdfjs-dist/legacy/build/pdf.worker.min.mjs",
+    import.meta.url
+  ).toString();
+  return pdfjs;
+}
+
 export async function extractTextFromFile(file: File): Promise<string> {
   const name = file.name.toLowerCase();
   const ext = name.split(".").pop() ?? "";
@@ -16,11 +26,7 @@ export async function extractTextFromFile(file: File): Promise<string> {
   }
 
   if (ext === "pdf" || file.type === "application/pdf") {
-    const pdfjs = await import("pdfjs-dist");
-    if (!pdfjs.GlobalWorkerOptions.workerSrc) {
-      // Load worker from matching CDN version so Next.js doesn't fail bundling pdf.worker
-      pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
-    }
+    const pdfjs = await loadPdfjs();
     const data = new Uint8Array(await file.arrayBuffer());
     const doc = await pdfjs.getDocument({ data }).promise;
     const pages: string[] = [];

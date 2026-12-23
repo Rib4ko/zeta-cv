@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { LLM_RESUME_JSON_SCHEMA } from "@/lib/schema";
+import { LLM_RESUME_JSON_SCHEMA, ResumeDocumentSchema, SAMPLE_RESUMES } from "@/lib/schema";
 import { normalizeLlmResume } from "@/lib/llm/normalize";
 import { parseJson } from "@/lib/llm/provider";
 
@@ -48,5 +48,28 @@ describe("normalizeLlmResume", () => {
     expect(res.experience[0].bullets[1]).toBe("Cut cost by 30%");
     expect(res.summary).not.toContain("•");
     expect(res.summary).not.toContain("---");
+  });
+});
+
+describe("the photo", () => {
+  const photoAfterCheck = (photoDataUrl: string) => {
+    const doc = SAMPLE_RESUMES.fr;
+    const checked = ResumeDocumentSchema.parse({ ...doc, basics: { ...doc.basics, photoDataUrl } });
+    expect(checked.basics.name).toBe(doc.basics.name);
+    return checked.basics.photoDataUrl;
+  };
+
+  it("keeps a picture held in the CV", () => {
+    expect(photoAfterCheck("data:image/jpeg;base64,/9j/4AAQ==")).toBe("data:image/jpeg;base64,/9j/4AAQ==");
+  });
+
+  it.each([
+    "http://127.0.0.1/secret",
+    "file:///etc/passwd",
+    "data:image/svg+xml;base64,PHN2Zz4=",
+    'data:image/png;base64,AAAA" onerror="x',
+    `data:image/png;base64,${"A".repeat(2_000_000)}`,
+  ])("drops anything else and keeps the CV", (url) => {
+    expect(photoAfterCheck(url)).toBeUndefined();
   });
 });

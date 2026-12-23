@@ -7,7 +7,7 @@ import { ResumeDocumentSchema, TemplateIdSchema } from "@/lib/schema";
 import { ACCENT_PATTERN } from "@/lib/templates";
 import { renderStandaloneResumeHtml } from "@/lib/render-standalone-html";
 import { slugifyFilename } from "@/lib/utils";
-import type { Browser } from "playwright";
+import type { Browser, BrowserContext } from "playwright";
 
 export const runtime = "nodejs";
 
@@ -16,15 +16,19 @@ const ExportRequestSchema = z.object({
   template: TemplateIdSchema.default("classic"),
   accent: z.string().regex(ACCENT_PATTERN).nullish(),
   vars: z.object({
-    fs: z.number(),
-    lh: z.number(),
-    eg: z.number(),
-    sg: z.number(),
-    mv: z.number(),
-    mh: z.number(),
-    lg: z.number(),
+    fs: z.number().min(3).max(20),
+    lh: z.number().min(0.8).max(3),
+    eg: z.number().min(0).max(60),
+    sg: z.number().min(0).max(60),
+    mv: z.number().min(0).max(50),
+    mh: z.number().min(0).max(50),
+    lg: z.number().min(0).max(40),
   }),
 });
+
+/** A long CV with its photo is well under this. */
+const MAX_BODY = 3_000_000;
+const TIMEOUT_MS = 20_000;
 
 let cachedFontFaceCss: string | null = null;
 function getEmbeddedFontFaceCss(): string {
@@ -37,8 +41,6 @@ function getEmbeddedFontFaceCss(): string {
     ["Inter", "Inter-Bold.ttf", 700],
     ["Tajawal", "Tajawal-Regular.ttf", 400],
     ["Tajawal", "Tajawal-Bold.ttf", 700],
-    ["Noto Sans Arabic", "NotoSansArabic-Regular.ttf", 400],
-    ["Noto Sans Arabic", "NotoSansArabic-Bold.ttf", 700],
   ] as const;
 
   const rules: string[] = [];
@@ -119,17 +121,19 @@ async function getBrowser(): Promise<Browser> {
 }
 
 export async function POST(req: NextRequest) {
-  let page = null;
+  const body = await req.text().catch(() => "");
+  if (body.length > MAX_BODY) return NextResponse.json({ error: "too-large" }, { status: 413 });
+  let json: unknown = null;
   try {
-    const body = await req.json();
-    const parsed = ExportRequestSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: parsed.error.issues[0]?.message ?? "Invalid export payload." },
-        { status: 400 }
-      );
-    }
+    json = JSON.parse(body);
+  } catch {
+    // Not JSON, so the check below refuses it.
+  }
+  const parsed = ExportRequestSchema.safeParse(json);
+  if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
 
+  let context: BrowserContext | null = null;
+  try {
     const { doc, template, accent, vars } = parsed.data;
     const html = renderStandaloneResumeHtml({
       doc,
@@ -140,7 +144,11 @@ export async function POST(req: NextRequest) {
     });
 
     const browser = await getBrowser();
-    page = await browser.newPage();
+    // Everything the CV needs is inside the page, so it never has to reach the web.
+    context = await browser.newContext({ offline: true });
+    await context.route("**/*", (route) => route.abort());
+    const page = await context.newPage();
+    page.setDefaultTimeout(TIMEOUT_MS);
     await page.setContent(html, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
 
@@ -164,12 +172,10 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "PDF export failed.";
-    // Signal client to seamlessly fall back to @media print
-    return NextResponse.json({ error: message, fallbackToPrint: true }, { status: 501 });
+    console.error("[pdf]", err);
+    // The app then opens the browser's own print window.
+    return NextResponse.json({ error: "failed" }, { status: 501 });
   } finally {
-    if (page) {
-      await page.close().catch(() => {});
-    }
+    await context?.close().catch(() => {});
   }
 }
