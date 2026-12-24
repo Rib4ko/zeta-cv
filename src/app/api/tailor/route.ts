@@ -7,7 +7,7 @@ import { askGroq } from "@/lib/llm/groq";
 import { improveCv } from "@/lib/llm/improve";
 import { normalizeLlmResume } from "@/lib/llm/normalize";
 import { importRequest } from "@/lib/llm/prompts";
-import { askLlm } from "@/lib/llm/provider";
+import { askLlm, type AiError } from "@/lib/llm/provider";
 import {
   ChangeLevelSchema,
   LanguageSchema,
@@ -17,6 +17,8 @@ import {
 } from "@/lib/schema";
 
 export const runtime = "nodejs";
+/** Several AI requests in a row, each with its own time limit. */
+export const maxDuration = 180;
 
 const RequestSchema = z.discriminatedUnion("task", [
   /** Copies an uploaded CV into the form as it is, from the file itself or from its text. */
@@ -40,7 +42,7 @@ const RequestSchema = z.discriminatedUnion("task", [
 ]);
 
 /** The app turns these into a message in the user's language. */
-export type TailorError = "invalid" | "busy" | "failed";
+export type TailorError = "invalid" | AiError;
 
 export type TailorResponse =
   | { document: ResumeDocument; missing: string[] }
@@ -52,7 +54,7 @@ const MAX_BODY_WITH_FILES = 4_400_000;
 
 const answer = (body: TailorResponse, status = 200) => NextResponse.json(body, { status });
 const fail = (error: TailorError) =>
-  answer({ error }, { invalid: 400, busy: 429, failed: 502 }[error]);
+  answer({ error }, { invalid: 400, busy: 429, usedUp: 429, failed: 502 }[error]);
 
 export async function POST(req: NextRequest) {
   const body = await req.text().catch(() => "");
@@ -94,5 +96,5 @@ export async function POST(req: NextRequest) {
           fromFile ? [askGroq] : undefined
         );
   if (result.value) return answer({ document: result.value, missing: [] });
-  return fail(result.rateLimited || (fromFile && !fromFile.value && fromFile.rateLimited) ? "busy" : "failed");
+  return fail(result.error);
 }

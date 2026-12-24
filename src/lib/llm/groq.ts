@@ -12,6 +12,7 @@ export async function askGroq({ system, user, schema, files }: LlmRequest): Prom
 
   let error = "";
   let rateLimited = false;
+  let usedUp = true;
   for (const model of models) {
     // Not every model can follow a schema. The prompt describes the shape too.
     for (const response_format of [
@@ -41,7 +42,10 @@ export async function askGroq({ system, user, schema, files }: LlmRequest): Prom
           continue;
         }
         const detail = await res.text().catch(() => "");
-        rateLimited ||= res.status === 429;
+        if (res.status === 429) {
+          rateLimited = true;
+          usedUp &&= /per day|\b[RT]PD\b/.test(detail);
+        }
         error = `${model} ${res.status}: ${detail.replace(/\s+/g, " ").slice(0, 220)}`;
         if (res.status !== 400) break;
       } catch (e) {
@@ -50,5 +54,5 @@ export async function askGroq({ system, user, schema, files }: LlmRequest): Prom
       }
     }
   }
-  return { model: models.at(-1)!, error, rateLimited };
+  return { model: models.at(-1)!, error, rateLimited, usedUp: rateLimited && usedUp };
 }

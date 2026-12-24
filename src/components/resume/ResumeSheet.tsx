@@ -14,7 +14,7 @@ import {
   type ListKey,
   type ResumePath,
 } from "@/lib/edit-resume";
-import { buildPublicFontFaceCss, getResumeCss } from "@/lib/render-standalone-html";
+import { getResumeCss } from "@/lib/render-standalone-html";
 import { ICON_PATHS, TEMPLATE_LAYOUTS, type IconKey, type SectionKey } from "@/lib/templates";
 
 interface ResumeSheetProps {
@@ -161,7 +161,7 @@ export function ResumeSheet({
   const twoColumns = layout.aside.length > 0;
   const cssVars = useMemo(() => layoutVarsToCssObject(vars), [vars]);
   const styleText = useMemo(
-    () => getResumeCss(template, isRtl, buildPublicFontFaceCss(), accent),
+    () => getResumeCss(template, isRtl, "", accent),
     [template, isRtl, accent]
   );
 

@@ -6,6 +6,7 @@ import { Screen } from "@/components/Screen";
 import { Button, Group, Problem, Row } from "@/components/ui";
 import { screen } from "@/components/useNav";
 import { useCv } from "@/components/useWorkspace";
+import { CONTACT_URL } from "@/lib/contact";
 import { hasText } from "@/lib/edit-resume";
 import { useT } from "@/lib/i18n/context";
 import { canSharePdf } from "@/lib/share";
@@ -70,6 +71,16 @@ export function DoneStep() {
         <Row label={t.done.another} hint={t.done.anotherHint} onClick={cv.copyForAnotherJob} />
         <Row label={t.done.newCv} onClick={() => cv.go(screen("start"))} />
       </Group>
+      {CONTACT_URL && (
+        <a
+          href={CONTACT_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-11 items-center px-4 text-[16px] text-tint"
+        >
+          {t.done.feedback}
+        </a>
+      )}
     </Screen>
   );
 }

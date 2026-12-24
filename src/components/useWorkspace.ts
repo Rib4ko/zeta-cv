@@ -65,6 +65,7 @@ import { shareFile } from "@/lib/share";
 import { deleteCv, loadCvs, saveCv, type SavedCv } from "@/lib/storage";
 import { TEMPLATE_LAYOUTS } from "@/lib/templates";
 import { slugifyFilename } from "@/lib/utils";
+import { countStep } from "@/lib/visits";
 import { ownText } from "@/lib/versions";
 import { EDIT_BAR_ID, pathAtDepth, pathDepth, type SheetSelection } from "./resume/SheetEditor";
 import { screen, useNav, type Nav, type Panel } from "./useNav";
@@ -683,7 +684,7 @@ export function useWorkspace() {
       "import",
       { sourceText: text.slice(0, MAX_IMPORT_TEXT), language: detectLanguage(text), files },
       // Trying again helps less here than pasting the text, which other AI services can read too.
-      isLong ? {} : { busy: t.errors.fileBusy, failed: t.errors.fileRead, invalid: t.errors.fileRead }
+      isLong ? {} : { busy: t.errors.fileBusy, usedUp: t.errors.fileBusy, failed: t.errors.fileRead, invalid: t.errors.fileRead }
     );
     if (!answer) return;
     const { photoDataUrl } = snapshotRef.current.doc.basics;
@@ -695,6 +696,7 @@ export function useWorkspace() {
     setJobDescription("");
     go(screen("details"));
     setNotice(t.import.success);
+    countStep("cv-added");
   };
 
   const importFile = async (file: File) => {
@@ -729,8 +731,10 @@ export function useWorkspace() {
       level: wanted,
     };
     const key = JSON.stringify(body);
-    const answer = versionsRef.current.get(key) ?? (await ask("improve", body));
+    const made = versionsRef.current.get(key);
+    const answer = made ?? (await ask("improve", body));
     if (!answer) return;
+    if (!made) countStep("cv-improved");
     versionsRef.current.set(key, answer);
     const { photoDataUrl } = now.basics;
     const after = { ...answer.document, basics: { ...answer.document.basics, photoDataUrl } };
@@ -827,12 +831,14 @@ export function useWorkspace() {
     a.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
     setNotice(t.done.downloaded);
+    countStep("cv-downloaded");
   };
 
   const sharePdf = async () => {
     const file = await makePdf();
     if (!file) return;
     const result = await shareFile(file);
+    if (result === "done") countStep("cv-sent");
     if (result === "tap-again") setNotice(t.done.sendAgain);
     if (result === "failed") setProblem(t.done.sendFailed);
   };

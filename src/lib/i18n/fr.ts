@@ -32,6 +32,44 @@ export const fr: Messages = {
     sound: "Activer le son",
     video: "Vidéo : comment Zeta CV adapte un CV à une offre d’emploi",
   },
+  site: {
+    title: "Zeta CV : votre CV, adapté à chaque offre",
+    description: "Créez votre CV en français, en arabe ou en anglais, adaptez-le à une offre et téléchargez-le en PDF.",
+  },
+  privacy: {
+    title: "Utilisation de vos données",
+    intro: "Zeta CV est une version de test. Cette page explique où va votre CV.",
+    home: "Retour à Zeta CV",
+    contact: "Nous contacter",
+    link: "Utilisation de vos données",
+    beta: "Zeta CV est une version de test, réservée aux adultes.",
+    parts: [
+      {
+        title: "Ce qui reste chez vous",
+        text: "Vos CV et votre photo sont enregistrés dans votre navigateur, sur votre appareil. Il n’y a pas de compte et nous ne gardons pas votre CV. Si vous effacez les données du navigateur, vos CV disparaissent.",
+      },
+      {
+        title: "Ce qui est envoyé à un service d’IA",
+        text: "Quand vous importez un CV, votre fichier ou votre texte est envoyé à Google, ou à Groq si Google est occupé. Quand vous demandez d’améliorer votre CV, son texte et l’offre d’emploi sont envoyés aussi, sans votre téléphone, votre e-mail ni vos liens. Ces entreprises sont hors du Maroc.",
+      },
+      {
+        title: "Ce que Google peut en faire",
+        text: "Pendant ce test, nous utilisons le service gratuit de Google. Google indique qu’il peut utiliser ce qu’il reçoit pour améliorer ses produits et que des personnes peuvent le lire. Si vous ne le souhaitez pas, remplissez votre CV vous-même : rien n’est alors envoyé à un service d’IA.",
+      },
+      {
+        title: "Création du PDF",
+        text: "Votre CV et votre photo sont envoyés à notre serveur pour créer le PDF, puis oubliés. Le site est hébergé par Vercel.",
+      },
+      {
+        title: "Ce que nous comptons",
+        text: "Nous comptons les visites et les étapes, par exemple « un PDF a été téléchargé », sans cookie et sans rien de votre CV. Un seul cookie retient la langue choisie.",
+      },
+      {
+        title: "Pour les adultes",
+        text: "Utilisez cette version de test seulement si vous avez 18 ans ou plus, et avec votre propre CV.",
+      },
+    ],
+  },
   start: {
     title: "Créons votre CV",
     intro: "Remplissez vos informations, choisissez un modèle et téléchargez un PDF.",
@@ -258,6 +296,7 @@ export const fr: Messages = {
     another: "L’adapter à une autre offre",
     anotherHint: "Crée une copie : cette version reste telle quelle",
     newCv: "Commencer un nouveau CV",
+    feedback: "Dites-nous ce qui n’a pas marché",
     copied: "Vous travaillez maintenant sur une copie",
   },
   cvs: {
@@ -302,6 +341,7 @@ export const fr: Messages = {
     fileType: "Ce type de fichier n’est pas pris en charge. Utilisez un PDF, un fichier Word (.docx), une photo ou un texte.",
     fileRead: "Impossible d’ouvrir ce fichier. Essayez-en un autre ou collez le texte.",
     fileEmpty: "Ce fichier ne contient pas de texte. Essayez-en un autre ou collez le texte.",
+    usedUp: "L’IA a atteint sa limite pour aujourd’hui. Vous pouvez quand même remplir et télécharger votre CV vous-même.",
     fileBusy: "Nous ne pouvons pas lire ce fichier pour le moment. Collez plutôt le texte de votre CV, ou réessayez plus tard.",
     tooShort: "Ajoutez d’abord un peu plus de texte.",
     busy: "Trop de personnes utilisent ce service en ce moment. Attendez une minute, puis réessayez.",

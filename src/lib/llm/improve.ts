@@ -20,7 +20,7 @@ import { resumeToText } from "../resume-text";
 import type { AiChange, ResumeDocument, ResumeLanguage, SkillGroup } from "../schema";
 import { cleanPlainText, mentions, plain } from "../utils";
 import { labelsRequest, matchRequest, repairRequest, writeRequest, type Label, type Repair } from "./prompts";
-import { askLlm } from "./provider";
+import { askLlm, type AiError } from "./provider";
 import type { Asker } from "./types";
 
 export interface ImproveArgs {
@@ -36,7 +36,7 @@ export interface Improved {
   missing: string[];
 }
 
-export type ImproveResult = Improved | { error: "busy" | "failed" };
+export type ImproveResult = Improved | { error: AiError };
 
 const MatchSchema = z.object({
   matches: z.array(z.object({ line: z.string(), job: z.string() })),
@@ -75,7 +75,7 @@ export async function improveCv(args: ImproveArgs, askers?: Asker[]): Promise<Im
   // never show the job post to the writer, so nothing from it can slip into the CV.
   const compared = level === 5 ? await matching : null;
   // Without the comparison there is nothing to hold the writer back.
-  if (compared && !compared.value) return { error: compared.rateLimited ? "busy" : "failed" };
+  if (compared && !compared.value) return { error: compared.error };
   const match = compared?.value;
   const named = namedTerms(post);
   /** "Windows 11" is no match for a line about Windows, but something the CV lacks. */
@@ -98,9 +98,9 @@ export async function improveCv(args: ImproveArgs, askers?: Asker[]): Promise<Im
     (j) => RewriteSchema.parse(j),
     askers
   );
-  if (!written.value) return { error: written.rateLimited ? "busy" : "failed" };
+  if (!written.value) return { error: written.error };
   const labels = translating && (await translating);
-  if (labels && !labels.value) return { error: labels.rateLimited ? "busy" : "failed" };
+  if (labels && !labels.value) return { error: labels.error };
 
   const missing = level === 5 ? gaps : gapsIn((await matching)?.value?.gaps);
   const context: ClaimContext = {

@@ -1,0 +1,8 @@
+/**
+ * Counts steps such as "a CV was added" as anonymous page views in Vercel's visitor statistics.
+ * Never pass anything from a CV.
+ */
+export function countStep(step: "cv-added" | "cv-improved" | "cv-downloaded" | "cv-sent"): void {
+  const { va } = window as { va?: (event: "pageview", data: { route: string; path: string }) => void };
+  va?.("pageview", { route: `/${step}`, path: `/${step}` });
+}

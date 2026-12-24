@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import Link from "next/link";
 import { FileUp } from "lucide-react";
 import { Screen } from "@/components/Screen";
 import { Button, Group, PasteBox, Problem, Row } from "@/components/ui";
@@ -50,7 +51,19 @@ function Welcome() {
         />
       </Group>
       <Problem>{cv.problem}</Problem>
+      <p className="px-4 text-[14px] leading-snug text-ink-2">
+        {t.privacy.beta} <PrivacyLink />
+      </p>
     </Screen>
+  );
+}
+
+function PrivacyLink() {
+  const t = useT();
+  return (
+    <Link href="/privacy" className="inline-block py-2 text-tint underline underline-offset-2">
+      {t.privacy.link}
+    </Link>
   );
 }
 
@@ -138,7 +151,9 @@ function ImportScreen() {
           />
         </>
       )}
-      <p className="px-4 text-[14px] leading-snug text-ink-2">{t.import.privacy}</p>
+      <p className="px-4 text-[14px] leading-snug text-ink-2">
+        {t.import.privacy} <PrivacyLink />
+      </p>
     </Screen>
   );
 }

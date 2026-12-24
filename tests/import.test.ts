@@ -88,6 +88,17 @@ describe("importing a CV", () => {
     expect(calls.some((c) => c.url.includes("groq"))).toBe(false);
   });
 
+  it("tells a used-up day from a busy minute", async () => {
+    const day = () => new Response('{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier"}', { status: 429 });
+    const groqDay = () => new Response("Limit reached on requests per day (RPD)", { status: 429 });
+    answers(day, groqDay);
+    expect((await send({ sourceText })).data).toEqual({ error: "usedUp" });
+    answers(day, full);
+    expect((await send({ sourceText })).data).toEqual({ error: "busy" });
+    answers(full, groqDay);
+    expect((await send({ sourceText })).data).toEqual({ error: "busy" });
+  });
+
   it("refuses an empty request and other kinds of file", async () => {
     answers(google, groq);
     expect((await send({})).status).toBe(400);

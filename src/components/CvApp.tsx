@@ -31,24 +31,25 @@ export function CvApp() {
   const { nav, cropTarget } = cv;
   const StepScreen = STEP_SCREENS[nav.step];
   const covered = mode === "full" || undefined;
+  /** Hides the home page from returning visitors until their last visit has been read. */
+  const waiting = !cv.hydrated || undefined;
 
   return (
     <WorkspaceContext.Provider value={cv}>
       <div inert={covered}>
         <Header />
       </div>
-      {cv.hydrated && nav.step === "start" && !nav.panel && (
-        <div inert={covered}>
+      {nav.step === "start" && !nav.panel && (
+        <div inert={covered} data-waiting={waiting}>
           <Hero startId="start" />
         </div>
       )}
-      {/* Until the last visit has been read, stay blank instead of flashing the wrong screen. */}
-      <main
+            <main
         id="start"
+        data-waiting={waiting}
         className={cn(
           "flex min-h-[calc(100dvh-var(--header))] flex-col",
-          mode === "side" && "lg:grid lg:grid-cols-[minmax(400px,460px)_1fr]",
-          !cv.hydrated && "invisible"
+          mode === "side" && "lg:grid lg:grid-cols-[minmax(400px,460px)_1fr]"
         )}
       >
         <div

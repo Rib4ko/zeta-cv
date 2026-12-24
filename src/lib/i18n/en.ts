@@ -30,6 +30,44 @@ export const en = {
     sound: "Turn on sound",
     video: "Video: how Zeta CV tailors a CV to a job offer (in French)",
   },
+  site: {
+    title: "Zeta CV: your CV, adapted to each job",
+    description: "Make your CV in French, Arabic or English, adapt it to a job post and download it as a PDF.",
+  },
+  privacy: {
+    title: "How your data is used",
+    intro: "Zeta CV is a test version. This page says where your CV goes.",
+    home: "Back to Zeta CV",
+    contact: "Contact us",
+    link: "How your data is used",
+    beta: "Zeta CV is a test version, for adults.",
+    parts: [
+      {
+        title: "What stays with you",
+        text: "Your CVs and your photo are saved in your browser, on your device. We have no accounts and we don't keep your CV. If you clear your browser's data, your CVs are gone.",
+      },
+      {
+        title: "What is sent to an AI service",
+        text: "When you add an existing CV, your file or text is sent to Google, or to Groq if Google is busy. When you ask us to improve your CV, its text and the job post are sent too, without your phone number, email or links. These companies are outside Morocco.",
+      },
+      {
+        title: "What Google may do with it",
+        text: "During this test we use Google's free service. Google says it may use what it receives to improve its products, and that people may read it. If you don't want this, fill in your CV yourself: then nothing is sent to an AI service.",
+      },
+      {
+        title: "Making the PDF",
+        text: "Your CV and photo are sent to our server to make the PDF, then forgotten. The site is hosted by Vercel.",
+      },
+      {
+        title: "What we count",
+        text: "We count visits and steps, such as “a PDF was downloaded”, without cookies and without anything from your CV. One cookie remembers the language you chose.",
+      },
+      {
+        title: "For adults",
+        text: "Please use this test version only if you are 18 or older, and only with your own CV.",
+      },
+    ],
+  },
   start: {
     title: "Let's make your CV",
     intro: "Fill in your details, choose a design and download a PDF.",
@@ -256,6 +294,7 @@ export const en = {
     another: "Adapt it to another job",
     anotherHint: "Makes a copy, so this version stays as it is",
     newCv: "Start a new CV",
+    feedback: "Tell us what went wrong",
     copied: "You're now working on a copy",
   },
   cvs: {
@@ -300,6 +339,7 @@ export const en = {
     fileType: "This file type isn't supported. Use a PDF, a Word file (.docx), a photo or a text file.",
     fileRead: "We couldn't open this file. Try another one, or paste the text.",
     fileEmpty: "There's no text in this file. Try another one, or paste the text.",
+    usedUp: "The AI has reached its limit for today. You can still fill in and download your CV yourself.",
     fileBusy: "We can't read this file right now. Paste the text of your CV instead, or try again later.",
     tooShort: "Add a bit more text first.",
     busy: "Too many people are using this right now. Wait a minute and try again.",

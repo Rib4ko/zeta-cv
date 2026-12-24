@@ -17,6 +17,8 @@ export interface LlmReply {
   text?: string;
   error?: string;
   rateLimited?: boolean;
+  /** Limited for the rest of the day, so waiting a minute does not help. */
+  usedUp?: boolean;
 }
 
 export type Asker = (request: LlmRequest) => Promise<LlmReply>;

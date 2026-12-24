@@ -11,9 +11,11 @@ export function Hero({ startId }: { startId: string }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [muted, setMuted] = useState(true);
 
-  // Browsers only start a video by itself when it is silent. People who asked for less motion press play.
+  // Browsers only start a video by itself when it is silent. People who asked for less motion or
+  // less mobile data press play.
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (connection?.saveData || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     videoRef.current?.play().catch(() => {});
   }, []);
 

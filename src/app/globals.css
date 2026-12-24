@@ -109,6 +109,11 @@ body {
   --from: 20px;
 }
 
+/* Set before the page is drawn when this browser holds a CV. New visitors see the page at once. */
+.zeta-returning [data-waiting] {
+  visibility: hidden;
+}
+
 dialog.zeta-dialog {
   margin: auto;
 }

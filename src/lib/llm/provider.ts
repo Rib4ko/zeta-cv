@@ -1,8 +1,11 @@
 import { askGemini } from "./gemini";
 import { askGroq } from "./groq";
-import type { Asker, LlmRequest } from "./types";
+import type { Asker, LlmReply, LlmRequest } from "./types";
 
-export type LlmResult<T> = { value: T; model: string } | { value: null; rateLimited: boolean };
+export type LlmResult<T> = { value: T; model: string } | { value: null; error: AiError };
+
+/** Why no AI answered: too many requests just now, none left today, or something else. */
+export type AiError = "busy" | "usedUp" | "failed";
 
 export function parseJson(raw: string): unknown {
   // Some models think out loud or wrap their answer in a code fence.
@@ -19,7 +22,7 @@ export async function askLlm<T>(
   read: (json: unknown) => T,
   askers: Asker[] = [askGemini, askGroq]
 ): Promise<LlmResult<T>> {
-  let rateLimited = false;
+  const limits: LlmReply[] = [];
   for (const ask of askers) {
     const reply = await ask(request);
     let error = reply.error;
@@ -30,8 +33,9 @@ export async function askLlm<T>(
         error = e instanceof Error ? e.message : "Unreadable answer.";
       }
     }
-    rateLimited ||= Boolean(reply.rateLimited);
+    if (reply.rateLimited) limits.push(reply);
     console.error(`[ai] ${reply.model} failed: ${error}`);
   }
-  return { value: null, rateLimited };
+  if (!limits.length) return { value: null, error: "failed" };
+  return { value: null, error: limits.every((l) => l.usedUp) ? "usedUp" : "busy" };
 }

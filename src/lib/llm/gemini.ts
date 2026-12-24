@@ -14,7 +14,7 @@ export async function askGemini(request: LlmRequest): Promise<LlmReply> {
   if (reply.text || model === BACKUP_MODEL) return reply;
   console.error(`[ai] ${reply.error}`);
   const second = await askModel(BACKUP_MODEL, request);
-  return { ...second, rateLimited: second.rateLimited || reply.rateLimited };
+  return { ...second, rateLimited: second.rateLimited || reply.rateLimited, usedUp: second.usedUp && reply.usedUp };
 }
 
 async function askModel(model: string, { system, user, schema, files = [] }: LlmRequest): Promise<LlmReply> {
@@ -54,6 +54,7 @@ async function askModel(model: string, { system, user, schema, files = [] }: Llm
       return {
         model,
         rateLimited: res.status === 429,
+        usedUp: res.status === 429 && /PerDay/.test(detail),
         error: `${model} ${res.status}: ${detail.replace(/\s+/g, " ").slice(0, 220)}`,
       };
     }
