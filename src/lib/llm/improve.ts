@@ -15,11 +15,20 @@ import {
   type ClaimContext,
 } from "../claim-check";
 import { hasText, withoutBlanks } from "../edit-resume";
-import { getDirection } from "../language";
+import { detectLanguage, getDirection, inLanguage } from "../language";
 import { resumeToText } from "../resume-text";
-import type { AiChange, ResumeDocument, ResumeLanguage, SkillGroup } from "../schema";
+import {
+  JobAskSchema,
+  JobOfferSchema,
+  type AiChange,
+  type HiddenPart,
+  type JobOffer,
+  type ResumeDocument,
+  type ResumeLanguage,
+  type SkillGroup,
+} from "../schema";
 import { cleanPlainText, mentions, plain } from "../utils";
-import { labelsRequest, matchRequest, repairRequest, writeRequest, type Label, type Repair } from "./prompts";
+import { LANGUAGE_NAME, labelsRequest, matchRequest, repairRequest, writeRequest, type Label, type Repair } from "./prompts";
 import { askLlm, type AiError } from "./provider";
 import type { Asker } from "./types";
 
@@ -34,6 +43,10 @@ export interface Improved {
   document: ResumeDocument;
   /** Asked for by the job post and not on the CV. The user adds what is true. */
   missing: string[];
+  /** Left out because the job is in another trade. The user can put each one back. */
+  hidden: HiddenPart[];
+  /** What the job post asks for. Missing without a job post, or when the comparison failed. */
+  offer?: JobOffer;
 }
 
 export type ImproveResult = Improved | { error: AiError };
@@ -41,7 +54,15 @@ export type ImproveResult = Improved | { error: AiError };
 const MatchSchema = z.object({
   matches: z.array(z.object({ line: z.string(), job: z.string() })),
   gaps: z.array(z.string()),
+  // Only the score and the hiding need these, so a weaker model that forgets them still helps.
+  title: z.string().catch("").transform((t) => t.replace(/\s*\(?\b[HFM]\s?\/\s?[HFM]\b\)?/gi, "")),
+  sector: z.string().catch(""),
+  jobs: z.array(z.object({ id: z.string(), sector: z.string() })).catch([]),
+  asks: z.array(JobAskSchema).catch([]),
+  uses: z.array(z.object({ line: z.string(), use: z.enum(["high", "some", "none"]) })).catch([]),
+  skills: z.array(z.string()).catch([]),
 });
+type Match = z.infer<typeof MatchSchema>;
 const RewriteSchema = z.object({
   headline: z.string(),
   summary: z.string(),
@@ -70,7 +91,7 @@ export async function improveCv(args: ImproveArgs, askers?: Asker[]): Promise<Im
     language === doc.language
       ? null
       : askLlm(labelsRequest(labelsOf(doc), language), (j) => LabelsSchema.parse(j), askers);
-  const matching = post ? askLlm(matchRequest(cv, post), (j) => MatchSchema.parse(j), askers) : null;
+  const matching = post ? askLlm(matchRequest(cvForAi(doc, lines, language, true), post, language), (j) => MatchSchema.parse(j), askers) : null;
   // Only the option that adapts to the job needs the comparison before it can write. The others
   // never show the job post to the writer, so nothing from it can slip into the CV.
   const compared = level === 5 ? await matching : null;
@@ -83,31 +104,61 @@ export async function improveCv(args: ImproveArgs, askers?: Asker[]): Promise<Im
     numbersIn(job).some((n) => !numbersIn(source).includes(n)) ||
     named.some((term) => mentions(job, term) && !mentions(source, term));
   const proposed = match?.matches ?? [];
-  const matches = proposed.flatMap(({ line, job }) => {
+  const likely = proposed.flatMap(({ line, job }) => {
     const text = lines.find((l) => l.id === line)?.text;
     const words = text && mentions(post, job) && !goesFurther(job) ? honestPart(job, text) : "";
     return hasText(words) ? [{ line, job: words }] : [];
   });
+  /** Set when somebody leaves their present trade, and much of the CV would say nothing to the employer. */
+  const newField = match && leavesTrade(match) ? match : undefined;
+  // Across trades the AI sees matches everywhere, so half of the words have to be on the line itself.
+  const matches = newField && !translating ? likely.filter(({ line, job }) => {
+    const has = stems(lines.find((l) => l.id === line)?.text ?? "");
+    const wanted = stems(job);
+    return wanted.filter((w) => has.includes(w)).length * 2 >= wanted.length;
+  }) : likely;
   const gapsIn = (proposed: string[] = []) => confirmMissingWords(proposed, source, post);
   // The writer can't be told to use a word and to avoid it.
   const tooFar = proposed.map((m) => m.job).filter(goesFurther);
   const gaps = gapsIn([...(match?.gaps ?? []), ...tooFar]).filter((g) => !matches.some((m) => mentions(m.job, g)));
 
+  const uses = newField?.uses ?? [];
+  /** The best line first. A line the AI forgot to judge stays on the CV. */
+  const useOf = (id: string): Use => {
+    const at = uses.findIndex((u) => u.line === id);
+    const asked = matches.some((m) => m.line === id);
+    const from = lines.find((l) => l.id === id);
+    const inTrade = from?.section === "experience" && newField && fitting(newField).includes(`J${from.index + 1}`);
+    // A project is an extra, so it has to earn its place. A job stays, and may show ordinary good work.
+    if (from?.section === "projects" && at !== -1 && uses[at].use === "some" && !asked) return { helps: false, rank: at };
+    return { helps: asked || inTrade || at === -1 || uses[at].use !== "none", rank: asked ? -1 : at === -1 ? uses.length : at };
+  };
+  const helpful = newField && uses.filter((u) => u.use === "high" || matches.some((m) => m.line === u.line)).map((u) => u.line);
+
   const written = await askLlm(
-    writeRequest({ cv, level, language, job: level === 5 && post ? { post, gaps, matches } : undefined }),
+    writeRequest({ cv, level, language, job: level === 5 && post ? { post, gaps, matches, helpful } : undefined }),
     (j) => RewriteSchema.parse(j),
     askers
   );
   if (!written.value) return { error: written.error };
   const labels = translating && (await translating);
   if (labels && !labels.value) return { error: labels.error };
+  // Now and then the AI copies a job title instead of translating it.
+  const copied = labels?.value?.labels.filter((l) => language !== "ar" && !inLanguage(l.text, language)) ?? [];
+  if (labels?.value && copied.length) {
+    const again = await askLlm(labelsRequest(copied, language), (j) => LabelsSchema.parse(j), askers);
+    labels.value.labels = labels.value.labels.map((l) => again.value?.labels.find((x) => x.id === l.id) ?? l);
+  }
 
-  const missing = level === 5 ? gaps : gapsIn((await matching)?.value?.gaps);
+  const found = (await matching)?.value;
+  const missing = level === 5 ? gaps : gapsIn(found?.gaps);
   const context: ClaimContext = {
     source,
-    gaps: missing,
+    gaps: newField ? [...missing, ...newDuties(newField, source)] : missing,
     named,
-    skills: doc.skills.flatMap((s) => s.items),
+    title: match && tidy(match.title),
+    // An employer in another trade does not need the names of its tools.
+    skills: newField ? [] : doc.skills.flatMap((s) => s.items),
     // In another language than the CV, no word of the job post would be on it.
     foreign:
       level === 5 && !translating
@@ -118,10 +169,203 @@ export async function improveCv(args: ImproveArgs, askers?: Asker[]): Promise<Im
   // Within each job, what the job post asks for comes first. The rest keeps the AI's order.
   const asked = (l: DraftLine) => Number(l.from.some((f) => matches.some((m) => m.line === f.id)));
   draft.lines.sort((a, b) => asked(b) - asked(a));
-  await repair(doc, draft, matches, context, language, askers);
+  await repair(doc, draft, matches, context, language, Boolean(newField), askers);
+  if (match && hasText(match.title)) draft.summary = lookingFor(draft.summary, tidy(match.title), language);
+  // An empty summary is better than one the employer cannot read, or one for the old trade.
+  const readable = inLanguage(draft.summary, language);
+  if (!readable || (newField && problemsWith(draft.summary, source, context, "summary").length)) draft.summary = "";
+  const document = assemble(doc, draft, written.value.skills, labels?.value?.labels ?? [], args, context);
   return {
-    document: assemble(doc, draft, written.value.skills, labels?.value?.labels ?? [], args, context),
+    ...(newField
+      ? hideTheRest(document, draft, useOf, newField.skills, doc, post)
+      : { document, hidden: [] }),
     missing: missing.slice(0, 8),
+    offer: found ? offerFrom(found, post, doc, language) : undefined,
+  };
+}
+
+/** Says little by itself: "gestion" is in every trade, "prospection" is not. */
+const GENERAL =
+  /^(gestion|suivi|organisation|traitement|mise|service|management|pr[ée]paration|r[ée]alisation|cr[ée]ation|travail|saisie|accueil|manag|organi[sz]|handl|prepar|work|follow|creat|support|إدارة|متابعة|تنظيم|إعداد|تحضير|العمل|خدمة)/i;
+
+/** The main word of each duty in the job post that nothing on the CV speaks of. */
+function newDuties({ asks }: Match, source: string): string[] {
+  const has = stems(source);
+  return asks
+    .filter((a) => a.kind === "task")
+    .map((a) => a.cv.trim().split(/\s+/)[0])
+    .filter((word) => word.length > 5 && !GENERAL.test(word) && !stems(word).some((w) => has.includes(w)));
+}
+
+const GOAL: Record<ResumeLanguage, { said: RegExp; say: (title: string, said: string) => string }> = {
+  fr: {
+    said: /(à la recherche|(re)?cherch(e|ant)|souhait(e|ant)|en quête) .*$/i,
+    say: (title) => `à la recherche d'un poste ${/^[aeiouyhéèêâîô]/i.test(title) ? "d'" : "de "}${title}`,
+  },
+  en: { said: /(looking|seeking|searching|applying) .*$/i, say: (title) => `looking for a position as ${title}` },
+  // The verb stays, because it says whether this is a man or a woman.
+  ar: { said: /(يبحث|تبحث|باحثة?|يتطلع|تتطلع|يسعى|تسعى)(?!\p{L}).*$/u, say: (title, said) => `${/^(ت|باحثة)/.test(said) ? "تبحث" : "يبحث"} عن منصب ${title}` },
+};
+
+/** The AI sometimes ends the summary with the job somebody has, and not the one they apply for. */
+function lookingFor(summary: string, title: string, language: ResumeLanguage): string {
+  const { said, say } = GOAL[language];
+  const goal = summary.match(said);
+  if (!goal || stems(title).some((w) => stems(goal[0]).includes(w))) return summary;
+  const name = /^\p{Lu}\p{Ll}/u.test(title) ? title.charAt(0).toLowerCase() + title.slice(1) : title;
+  return `${summary.slice(0, goal.index)}${say(name, goal[0])}.`;
+}
+
+/** Jobs on the CV in the same trade as the job post. */
+const fitting = ({ sector, jobs }: Pick<Match, "sector" | "jobs">) =>
+  sector === "other" ? jobs.map((j) => j.id) : jobs.filter((j) => j.sector === sector).map((j) => j.id);
+
+/** Without any job on the CV there is no old trade to leave behind. */
+const fieldOf = (match: Pick<Match, "sector" | "jobs">): JobOffer["field"] =>
+  !match.sector || !match.jobs.length ? "close" : fitting(match).length ? "same" : "different";
+
+/**
+ * The most recent job decides. An engineer who once sold phones still changes trade when applying for
+ * a job in sales.
+ */
+const leavesTrade = (match: Pick<Match, "sector" | "jobs">) =>
+  match.sector !== "" && match.jobs.length > 0 && !fitting(match).includes("J1");
+
+/** The AI turns "animez une équipe" into "animation d'équipe", so the words count and not their form. */
+const isIn = (post: string, job: string) => {
+  const has = stems(post);
+  return mentions(post, job) || (stems(job).length > 0 && stems(job).every((w) => has.includes(w)));
+};
+
+/** Keeps only what really is in the job post, once. */
+function offerFrom({ title, asks, ...match }: Match, post: string, doc: ResumeDocument, language: ResumeLanguage): JobOffer {
+  const seen: string[] = [];
+  const sameLanguage = detectLanguage(post) === language;
+  return {
+    title: tidy(title),
+    sector: match.sector,
+    field: fieldOf(match),
+    asks: asks
+      .map((a) => {
+        const job = a.job.trim();
+        const cv = tidy(a.cv);
+        // For a diploma, the AI likes to name the one on the CV instead of the one asked for.
+        const own = sameLanguage && a.kind !== "task" && a.kind !== "tool";
+        return { ...a, job, cv: capital(hasText(cv) && !own && inLanguage(cv, language) ? cv : job) };
+      })
+      .filter(({ job }) => {
+        if (job.length < 2 || job.length > 60 || !isIn(post, job) || seen.some((x) => mentions(x, job))) return false;
+        seen.push(job);
+        return true;
+      })
+      .slice(0, 15),
+    fits: doc.experience.filter((_, i) => fitting(match).includes(`J${i + 1}`)).map((e) => e.id),
+  };
+}
+
+interface Use {
+  helps: boolean;
+  /** 0 is the most useful line. */
+  rank: number;
+}
+
+const FEWEST_LINES = 3;
+
+/**
+ * Leaves out what an employer in another trade has no use for. Every job stays with its title,
+ * dates and at least one line, and so do diplomas and languages.
+ */
+function hideTheRest(
+  full: ResumeDocument,
+  draft: Draft,
+  useOf: (id: string) => Use,
+  usefulSkills: string[],
+  before: ResumeDocument,
+  post: string
+): { document: ResumeDocument; hidden: HiddenPart[] } {
+  const hidden: HiddenPart[] = [];
+  const linesAt = (section: Line["section"], index: number) =>
+    draft.lines.filter((l) => l.from[0].section === section && l.from[0].index === index);
+  const useful = (l: DraftLine) => l.from.some((f) => useOf(f.id).helps);
+  const rank = (l: DraftLine) => Math.min(...l.from.map((f) => useOf(f.id).rank));
+  const best = (list: DraftLine[]) => [...list].sort((a, b) => rank(a) - rank(b));
+  const originals = (l: DraftLine) => l.from.map((f) => f.text);
+
+  const atJobs = full.experience.map((_, i) => linesAt("experience", i));
+  const keep = new Set(atJobs.flatMap((lines) => (lines.some(useful) ? lines.filter(useful) : best(lines).slice(0, 1))));
+  // A CV with two lines of work looks empty, so the best of the rest stay too.
+  for (const line of best(atJobs.flat())) if (keep.size < FEWEST_LINES) keep.add(line);
+
+  const experience = full.experience.map((job, i) => {
+    const lines = atJobs[i];
+    const kept = best(lines.filter((l) => keep.has(l)));
+    const drop = lines.filter((l) => !kept.includes(l));
+    // One line of the draft can stand for several, when the user's own words were kept.
+    const texts = (l: DraftLine) =>
+      job.bullets.includes(l.text) ? [l.text] : originals(l).map(capital).filter((x) => job.bullets.includes(x));
+    const gone = new Set(drop.flatMap(texts));
+    for (const l of drop) {
+      const [text, ...others] = texts(l);
+      // When the user's own words were kept, each of them is a line again.
+      if (!others.length) hidden.push({ section: "experience", id: job.id, text, original: originals(l) });
+      else [text, ...others].forEach((x) => hidden.push({ section: "experience", id: job.id, text: x, original: [x] }));
+    }
+    const order = kept.flatMap(texts);
+    return {
+      ...job,
+      bullets: job.bullets.filter((b) => !gone.has(b)).sort((a, b) => order.indexOf(a) - order.indexOf(b)),
+    };
+  });
+  const projects = full.projects.filter((project, i) => {
+    if (linesAt("projects", i).some(useful)) return true;
+    hidden.push({ section: "projects", id: project.id, text: project.name || project.description, original: [before.projects.find((p) => p.id === project.id)?.description ?? ""], project });
+    return false;
+  });
+  const education = full.education.map((school, i) => {
+    if (!hasText(school.details) || linesAt("education", i).some(useful)) return school;
+    hidden.push({ section: "education", id: school.id, text: school.details, original: [before.education[i].details] });
+    return { ...school, details: "" };
+  });
+
+  const own = before.skills.flatMap((s) => s.items);
+  // A skill the AI added came from a line that is still there, or it says nothing any more.
+  const shown = [...experience.flatMap((e) => e.bullets), ...projects.map((p) => p.description)].join("\n");
+  const goneText = hidden.flatMap((h) => [...h.original, h.text]).join("\n");
+  const shownOriginal = draft.lines.filter((l) => !hidden.some((h) => originals(l).some((o) => h.original.includes(o)))).flatMap(originals).join("\n");
+  const keeps = (item: string) => {
+    const mine = own.find((s) => similar(s, item));
+    if (mentions(post, item) || (mine && mentions(post, mine))) return true;
+    // The AI is generous with tools. One that only hidden lines speak of goes with them.
+    if (mine && mentions(goneText, mine) && !mentions(`${shown}\n${shownOriginal}`, mine)) return false;
+    if (mine) return usefulSkills.some((s) => similar(s, mine));
+    return usefulSkills.some((s) => similar(s, item)) || stems(item).every((w) => stems(shown).includes(w));
+  };
+  const all = full.skills.flatMap((g) => g.items);
+  // Better a few skills of the old trade than none at all.
+  const spared = all.some(keeps) ? [] : all.slice(0, 3);
+  const skills = full.skills
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((item) => {
+        if (keeps(item) || spared.includes(item)) return true;
+        const mine = own.find((s) => similar(s, item));
+        // One the AI added was never the user's, so there is nothing to put back.
+        if (mine) hidden.push({ section: "skills", id: g.group, text: item, original: [mine] });
+        return false;
+      }),
+    }))
+    .filter((g) => g.items.length);
+
+  return {
+    document: {
+      ...full,
+      experience,
+      projects,
+      education,
+      skills,
+      aiChanges: full.aiChanges.filter((c) => !hidden.some((h) => h.text === c.revised)),
+    },
+    hidden,
   };
 }
 
@@ -155,7 +399,7 @@ function linesOf(doc: ResumeDocument): Line[] {
 const CURRENT = /pr[ée]sent|actuel|aujourd|en cours|current|now|today|الآن|حاليا|اليوم|الحاضر/i;
 
 /** No name, phone or email: the AI has no use for them. */
-function cvForAi(doc: ResumeDocument, lines: Line[], language: ResumeLanguage): string {
+function cvForAi(doc: ResumeDocument, lines: Line[], language: ResumeLanguage, numbered = false): string {
   const tense = (period: string) =>
     CURRENT.test(period) ? "current job" : language === "en" ? "ended, so write in the past tense" : "ended";
   const under = (section: Line["section"], index: number) =>
@@ -167,7 +411,7 @@ function cvForAi(doc: ResumeDocument, lines: Line[], language: ResumeLanguage): 
   return [
     `HEADLINE: ${doc.basics.headline || "none"}`,
     `SUMMARY: ${doc.summary || "none"}`,
-    ...block("JOBS", doc.experience.flatMap((e, i) => [heading(e.role, e.company, e.period, tense(e.period)), ...under("experience", i)])),
+    ...block("JOBS", doc.experience.flatMap((e, i) => [heading(numbered ? `J${i + 1}` : "", e.role, e.company, e.period, tense(e.period)), ...under("experience", i)])),
     ...block("PROJECTS", doc.projects.flatMap((p, i) => [heading(p.name, p.meta), ...under("projects", i)])),
     ...block("EDUCATION", doc.education.flatMap((e, i) => [heading(e.degree, e.school, e.period), ...under("education", i)])),
     ...block("SKILLS", doc.skills.map((s) => [s.group, s.items.join(", ")].filter(hasText).join(": "))),
@@ -262,24 +506,27 @@ async function repair(
   matches: { line: string; job: string }[],
   context: ClaimContext,
   language: ResumeLanguage,
+  newField: boolean,
   askers?: Asker[]
 ) {
   const unused = (l: DraftLine, text: string) =>
     matches
       .filter((m) => l.from.some((f) => f.id === m.line))
-      .filter((m) => !stems(m.job).some((w) => stems(text).includes(w)))
+      .filter((m) => !newField && !stems(m.job).some((w) => stems(text).includes(w)))
       .map((m) => `It does not use the job post's words for this task: "${m.job}".`);
   const wrongTense = (l: DraftLine, text: string) =>
     language === "en" && l.from[0].ended && !PAST_TENSE.test(text)
       ? ["This job ended, so start with a verb in the past tense."]
       : [];
+  const wrongLanguage = (text: string) =>
+    inLanguage(text, language) ? [] : [`It is in the wrong language. Write it in ${LANGUAGE_NAME[language]}.`];
   const items = [
     ...draft.lines.map((l) => ({
       id: l.id,
       original: original(l),
       written: l.text,
       check: (text: string) => [
-        problemsWith(text, original(l), context),
+        [...problemsWith(text, original(l), context), ...wrongLanguage(text)],
         [...styleProblems(text, original(l)), ...wrongTense(l, text)],
         unused(l, text),
       ],
@@ -292,6 +539,7 @@ async function repair(
       check: (text: string) => [
         [
           ...problemsWith(text, context.source, context, "summary"),
+          ...wrongLanguage(text),
           ...overstatedTasks(text, doc).map(
             (task) => `It presents this as a main task: "${task}". Leave it out, or name another task from the CV.`
           ),
@@ -305,7 +553,7 @@ async function repair(
   if (!items.length) return;
 
   const repairs = items.map(({ id, original, written, problems }): Repair => ({ id, original, written, problems }));
-  const answer = await askLlm(repairRequest(repairs, language), (j) => RepairSchema.parse(j), askers);
+  const answer = await askLlm(repairRequest(repairs, language, newField), (j) => RepairSchema.parse(j), askers);
   for (const { id, text } of answer.value?.lines ?? []) {
     const item = items.find((r) => r.id === id);
     if (item && hasText(text) && isBetter(item.check(tidy(text)), item.found)) item.save(text);

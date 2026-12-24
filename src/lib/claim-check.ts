@@ -97,6 +97,8 @@ export interface ClaimContext {
   skills: string[];
   /** See foreignWords. Empty when the AI has not seen the job post. */
   foreign?: Set<string>;
+  /** The job they apply for. Looking for a post as a manager does not say they are one. */
+  title?: string;
 }
 
 /** The start of each longer word, enough to recognise it in another form. */
@@ -131,11 +133,13 @@ export function styleProblems(written: string, original: string): string[] {
 
 /** What a rewritten text says that its original doesn't. The wording is for the AI, not the user. */
 export function problemsWith(
-  written: string,
+  text: string,
   original: string,
-  { source, gaps, named, skills, foreign = new Set() }: ClaimContext,
+  { source, gaps, named, skills, foreign = new Set(), title = "" }: ClaimContext,
   kind: "line" | "summary" | "skill" = "line"
 ): string[] {
+  const at = kind === "summary" && title ? text.toLowerCase().lastIndexOf(title.toLowerCase()) : -1;
+  const written = at === -1 ? text : text.slice(0, at) + text.slice(at + title.length);
   // The summary may use any fact on the CV. A line may only use its own.
   const own = kind === "line" ? original : source;
   const problems: string[] = [];

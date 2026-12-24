@@ -1,6 +1,8 @@
 import { z } from "zod";
 import {
   ChangeLevelSchema,
+  HiddenPartSchema,
+  JobOfferSchema,
   LanguageSchema,
   ResumeDocumentSchema,
   SAMPLE_RESUMES,
@@ -18,6 +20,22 @@ export function newCvId(): string {
 
 export const STEPS = ["start", "details", "job", "design", "done"] as const;
 export type Step = (typeof STEPS)[number];
+
+/** What the AI made of a CV. Older versions of the app saved only the first four. */
+export const ImprovementSchema = z.object({
+  before: ResumeDocumentSchema,
+  /** As the AI left it, to tell the user's later edits apart. */
+  after: ResumeDocumentSchema,
+  missing: z.array(z.string()),
+  level: ChangeLevelSchema,
+  /** Left out for this job, and not put back by the user. */
+  hidden: z.array(HiddenPartSchema).catch([]),
+  /** What the job post asks for, for the score. */
+  offer: JobOfferSchema.nullable().catch(null),
+  /** The job post it was made for. */
+  post: z.string().catch(""),
+});
+export type Improvement = z.infer<typeof ImprovementSchema>;
 
 /** Only the résumé has to be valid. Any other damaged field falls back to its default. */
 const AutosaveSchema = z.object({
@@ -45,16 +63,7 @@ const AutosaveSchema = z.object({
     })
     .nullable()
     .catch(null),
-  improvement: z
-    .object({
-      before: ResumeDocumentSchema,
-      /** As the AI left it, to tell the user's later edits apart. */
-      after: ResumeDocumentSchema,
-      missing: z.array(z.string()),
-      level: ChangeLevelSchema,
-    })
-    .nullable()
-    .catch(null),
+  improvement: ImprovementSchema.nullable().catch(null),
 });
 
 export type AutosaveState = z.infer<typeof AutosaveSchema>;
@@ -71,17 +80,17 @@ export function isUntouchedSample(doc: ResumeDocument): boolean {
   return JSON.stringify(withoutPhoto(doc)) === JSON.stringify(SAMPLE_RESUMES[doc.language]);
 }
 
+/** The live résumé holds the photo, so an improvement is kept without it. */
+export const lightImprovement = (improvement: Improvement | null): Improvement | null =>
+  improvement && {
+    ...improvement,
+    before: withoutPhoto(improvement.before),
+    after: withoutPhoto(improvement.after),
+  };
+
 /** The live résumé already holds the photo, so the earlier versions don't need their own copy. */
 export function serializeAutosave(state: AutosaveState): string {
-  const { improvement } = state;
-  return JSON.stringify({
-    ...state,
-    improvement: improvement && {
-      ...improvement,
-      before: withoutPhoto(improvement.before),
-      after: withoutPhoto(improvement.after),
-    },
-  });
+  return JSON.stringify({ ...state, improvement: lightImprovement(state.improvement) });
 }
 
 export function parseAutosave(raw: string | null): AutosaveState | null {

@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { STEPS, type Step } from "@/lib/autosave";
 import type { ListKey, ResumePath } from "@/lib/edit-resume";
 
-export type PanelSection = "import" | "basics" | "summary" | "links" | ListKey;
+/** "new-job" is the only one outside Details: an experience added from the Job step. */
+export type PanelSection = "import" | "new-job" | "basics" | "summary" | "links" | ListKey;
 
 /** A screen opened inside a step, such as one job in Details. */
 export interface Panel {

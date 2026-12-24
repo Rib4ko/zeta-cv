@@ -5,6 +5,7 @@ import { IMPORT_FILE_TYPES, MAX_IMPORT_PICTURES, MAX_IMPORT_TEXT, MIN_IMPORT_TEX
 import { askGemini } from "@/lib/llm/gemini";
 import { askGroq } from "@/lib/llm/groq";
 import { improveCv } from "@/lib/llm/improve";
+import { wordExperience, type WordedExperience } from "@/lib/llm/experience";
 import { normalizeLlmResume } from "@/lib/llm/normalize";
 import { importRequest } from "@/lib/llm/prompts";
 import { askLlm, type AiError } from "@/lib/llm/provider";
@@ -12,6 +13,8 @@ import {
   ChangeLevelSchema,
   LanguageSchema,
   ResumeDocumentSchema,
+  type HiddenPart,
+  type JobOffer,
   type ResumeDocument,
   type ResumeLanguage,
 } from "@/lib/schema";
@@ -39,13 +42,23 @@ const RequestSchema = z.discriminatedUnion("task", [
     language: LanguageSchema,
     level: ChangeLevelSchema,
   }),
+  /** Words an experience the user describes, for them to check and add. */
+  z.object({
+    task: z.literal("experience"),
+    text: z.string().trim().min(3).max(3_000),
+    doc: ResumeDocumentSchema,
+    jobDescription: z.string().max(30_000).default(""),
+    wanted: z.array(z.string().max(100)).max(20).default([]),
+    language: LanguageSchema,
+  }),
 ]);
 
 /** The app turns these into a message in the user's language. */
 export type TailorError = "invalid" | AiError;
 
 export type TailorResponse =
-  | { document: ResumeDocument; missing: string[] }
+  | { document: ResumeDocument; missing: string[]; hidden?: HiddenPart[]; offer?: JobOffer }
+  | { experience: WordedExperience }
   | { error: TailorError };
 
 const MAX_BODY = 200_000;
@@ -73,6 +86,10 @@ export async function POST(req: NextRequest) {
   if (args.task === "improve") {
     const result = await improveCv(args);
     return "error" in result ? fail(result.error) : answer(result);
+  }
+  if (args.task === "experience") {
+    const result = await wordExperience(args);
+    return "error" in result ? fail(result.error) : answer({ experience: result });
   }
   const { sourceText, files, language } = args;
   const hasText = sourceText.length >= MIN_IMPORT_TEXT;

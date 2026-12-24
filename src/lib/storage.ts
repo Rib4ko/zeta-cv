@@ -1,5 +1,6 @@
 "use client";
 
+import type { Improvement } from "./autosave";
 import type { ChangeLevel } from "./change-level";
 import type { ResumeDocument, TemplateId } from "./schema";
 
@@ -19,6 +20,8 @@ export interface SavedCv {
   /** Missing on CVs saved before the app recommended an option. */
   chosenLevel?: ChangeLevel | null;
   doc: ResumeDocument;
+  /** Holds the user's own text, including what an adapted CV leaves out. */
+  improvement?: Improvement | null;
 }
 
 type CvStore = Pick<Storage, "getItem" | "setItem">;
@@ -45,7 +48,9 @@ function writeCvs(store: CvStore, list: SavedCv[]): boolean {
 
 /** Adds or updates a CV. False when the browser has no room, and then nothing was changed. */
 export function saveCv(store: CvStore, cv: SavedCv): boolean {
-  return writeCvs(store, [cv, ...loadCvs(store).filter((d) => d.id !== cv.id)]);
+  const others = loadCvs(store).filter((d) => d.id !== cv.id);
+  // When there is little room, the CV as it is matters more than what it was before.
+  return writeCvs(store, [cv, ...others]) || writeCvs(store, [{ ...cv, improvement: null }, ...others]);
 }
 
 export function deleteCv(store: CvStore, id: string): boolean {

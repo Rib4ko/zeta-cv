@@ -2,7 +2,7 @@ import { LEVEL_EXAMPLE, type ChangeLevel } from "../change-level";
 import { LLM_RESUME_JSON_SCHEMA, type ResumeLanguage } from "../schema";
 import type { LlmFile, LlmRequest } from "./types";
 
-const LANGUAGE_NAME: Record<ResumeLanguage, string> = {
+export const LANGUAGE_NAME: Record<ResumeLanguage, string> = {
   en: "English",
   fr: "French",
   ar: "Modern Standard Arabic",
@@ -68,13 +68,31 @@ RULES
 
 // ── Comparing the CV with the job post ───────────────────────────────────────
 
+/** One word for each trade. Two jobs in the same one share most of their daily work. */
+export const SECTORS = [
+  "sales", "customer service and call centres", "marketing and communication", "accounting and finance",
+  "office and administration", "human resources", "law", "IT, software and data", "engineering",
+  "factory work and maintenance", "construction", "transport and logistics", "hotels and restaurants", "tourism",
+  "health and care", "teaching", "design, photo and video", "beauty", "cleaning and security", "farming", "other",
+];
+
 /** Done before any writing, so the writer knows what is true for this person and what is not. */
-export function matchRequest(cv: string, job: string): LlmRequest {
+export function matchRequest(cv: string, job: string, language: ResumeLanguage): LlmRequest {
   return {
     system: `You compare a CV with a job post, fairly and strictly.
-${answerWith(`{ "matches": [{ "line": "L1", "job": "" }], "gaps": [""] }`)}
+${answerWith(`{
+  "title": "", "sector": "", "jobs": [{ "id": "J1", "sector": "" }],
+  "matches": [{ "line": "L1", "job": "" }], "gaps": [""],
+  "asks": [{ "job": "", "cv": "", "kind": "tool|task|language|diploma|licence", "must": true, "met": false }],
+  "uses": [{ "line": "L1", "use": "high|some|none" }], "skills": [""]
+}`)}
 
-"matches": go through every line of the CV that has an id (L1, L2…), one by one. If the job post asks for that same activity, even in other words or in another language, give the job post's own wording for it (1 to 5 words, copied exactly). Otherwise use "". People describe their work in simple words, so look at what they did: "I call people who did not pay" is the job post's "debt collection", and "I fix the machines when they stop" is its "first-level maintenance". A match names what the person does, not only the people or things around it. Copy only the part that the line really shows, and leave out every word that claims more: for the line "I count the money at closing time" and the job post "daily counting and reporting of the money", the match is "counting", not the whole phrase. Leading a team, checking quality, doing something every month or using another tool all claim more, unless the line says so.
+"title": the job title of the post in ${LANGUAGE_NAME[language]}, only the title: no "(H/F)", employer, place, star rating or contract.
+
+"sector": the trade of the position itself, whatever the company sells: a salesperson in a hotel is "sales", an accountant in a hospital is "accounting and finance". Choose one of: ${SECTORS.join("; ")}.
+"jobs": the same for every job on the CV (J1, J2…), judged by what the person did there.
+
+"matches": go through every line of the CV that has an id (L1, L2…), one by one. If the job post asks for that same activity, even in other words or in another language, give the job post's own wording for it (1 to 5 words, copied exactly). Otherwise use "". People describe their work in simple words, so look at what they did: "I call people who did not pay" is the job post's "debt collection", and "I fix the machines when they stop" is its "first-level maintenance". A match names what the person does, not only the people or things around it: following up payments in an office is not running a till, and answering questions is not selling. Copy only the part that the line really shows, and leave out every word that claims more: for the line "I count the money at closing time" and the job post "daily counting and reporting of the money", the match is "counting", not the whole phrase. Leading a team, checking quality, doing something every month or using another tool all claim more, unless the line says so.
 
 "gaps": every tool, software, version, method, certificate, language level or duty that the job post asks for and the CV does not show. Copy each one exactly from the job post, as short as possible (1 to 4 words, one thing each), but clear to someone who has not read the post: "contrôle des écritures", never only "contrôle". Be strict:
 - A product with a version or edition is a gap if the CV names only the product: CV "Ciel", job "Ciel Compta 200" → gap "Ciel Compta 200".
@@ -83,11 +101,41 @@ ${answerWith(`{ "matches": [{ "line": "L1", "job": "" }], "gaps": [""] }`)}
 - Leave out personal qualities, diplomas the candidate has, years of experience, places, contract details and the employer's name.
 Put the most important first, at most 12.
 
+"asks": everything the job post asks for that software would search a CV for, whether the CV has it or not, the most important first, at most 15. The same rules as for the gaps: one thing each, 1 to 4 words, copied exactly from the job post into "job". No personal qualities, years of experience, places or contract details.
+- "job": keep the object, so that it is clear alone: "réception des marchandises", never only "réception".
+- "cv": a faithful translation of "job" into ${LANGUAGE_NAME[language]}, written as it would stand in a list of skills. If the job post is already in ${LANGUAGE_NAME[language]}, keep its words. Never use the CV's words for something else in their place. Product names stay as they are.
+- "kind": "tool" for software, machines and methods, "task" for a duty or a field of knowledge, "language", "diploma", or "licence" for driving licences and certificates.
+- "must": true if the post requires it or it is a main task, false if it is only welcome.
+- "met": for a language, diploma or licence, true if the CV has it at that level or higher. A native speaker meets every level. For tools and tasks always false.
+
+"uses": every line of the CV (L1, L2…) with how useful it is to this employer, the most useful first.
+- "high": it shows something this position needs: the same task, or dealing with customers, selling, presenting, listening to needs, handling complaints or money, reporting, organising or leading people, when the position needs it. Look at who the work was for and not only at the tool: a chatbot for the customer service of banks, or reports for a sales team, are useful to an employer who sells.
+- "some": it shows ordinary good work that anyone outside the old trade understands at once, such as serving many people or keeping things in order.
+- "none": it is about the paperwork, tools, products or methods of the old trade, such as code, tax returns, payroll declarations or lab tests, and it makes the candidate look like someone for another job.
+"skills": those of the CV's own skills, copied exactly, that this position needs or that are useful in most jobs, such as office software and reporting tools.
+
 ${DATA_ONLY}`,
     user: `${quoted("JOB POST", job)}\n\n${quoted("CV", cv)}`,
     schema: {
       name: "match",
-      schema: object({ matches: list(object({ line: text, job: text })), gaps: list(text) }),
+      schema: object({
+        title: text,
+        sector: { type: "string", enum: SECTORS },
+        jobs: list(object({ id: text, sector: { type: "string", enum: SECTORS } })),
+        matches: list(object({ line: text, job: text })),
+        gaps: list(text),
+        asks: list(
+          object({
+            job: text,
+            cv: text,
+            kind: { type: "string", enum: ["tool", "task", "language", "diploma", "licence"] },
+            must: { type: "boolean" },
+            met: { type: "boolean" },
+          })
+        ),
+        uses: list(object({ line: text, use: { type: "string", enum: ["high", "some", "none"] } })),
+        skills: list(text),
+      }),
     },
   };
 }
@@ -129,6 +177,22 @@ const SUMMARY_LIKE: Record<ResumeLanguage, string> = {
   ar: "مساعدة تمريض في مصحة الأمل، تقدم العناية اليومية وتستقبل العائلات. حاصلة على دبلوم في مساعدة التمريض وتبحث عن منصب في طب الأطفال.",
 };
 
+/** For somebody who changes to another trade: what they did comes first, not what they were called. */
+const NEW_FIELD: Record<ResumeLanguage, { summary: string; line: string }> = {
+  fr: {
+    summary: "Présentation de services bancaires aux clients, écoute de leurs besoins et suivi de leurs dossiers en français et en arabe. Titulaire d'une licence en gestion, à la recherche d'un poste d'assistant commercial.",
+    line: '"Configuration d\'un CRM Odoo pour les vendeurs de 4 magasins" → "Mise en place d\'un outil de suivi des clients pour les vendeurs de 4 magasins"',
+  },
+  en: {
+    summary: "Presenting banking services to customers, listening to their needs and following up their files in French and Arabic. Holds a degree in management and is looking for a post as a sales assistant.",
+    line: '"Configured an Odoo CRM for the sales staff of 4 shops" → "Set up a customer follow-up tool for the sales staff of 4 shops"',
+  },
+  ar: {
+    summary: "تقديم الخدمات البنكية للزبائن والاستماع إلى حاجاتهم وتتبع ملفاتهم بالعربية والفرنسية. حاصل على إجازة في التدبير ويبحث عن منصب مساعد تجاري.",
+    line: '"إعداد نظام Odoo CRM لبائعي 4 متاجر" → "إعداد أداة لتتبع الزبائن لفائدة بائعي 4 متاجر"',
+  },
+};
+
 /** In the language of the CV. The AI copies foreign examples straight into its text. */
 const SHOWN: Record<ResumeLanguage, { skill: string; form: string; modest: string }> = {
   fr: {
@@ -163,9 +227,21 @@ const howMuch = (level: ChangeLevel, { skill, form }: { skill: string; form: str
 - Within each job, put the lines that matter most for the job post first.
 - Two lines about the same task become one. A line that is only background, such as the size of the shop, becomes part of a line it explains. Never drop a line because it seems unrelated.
 - "headline": the job title from the job post, without "(H/F)" or similar.
-- "summary": two sentences, 25 to 45 words. First the candidate's own current job title with the two or three facts from the CV that this employer needs most, then their diploma and that they are looking for this kind of position. Never call them by the job post's title, and do not name or describe the employer.
+- "summary": two sentences, 25 to 45 words. First the candidate's own current job title with the two or three facts from the CV that this employer needs most, then their diploma and that they are looking for the position in the job post, named by its title. Never look for another trade, never say that they already hold that title, and do not name or describe the employer.
 - "skills": sort them into one to three named groups, the most relevant first. Add up to four skills that the lines plainly show, as short nouns in the job post's wording (${skill}).`,
 })[level];
+
+const changeOfField = (language: ResumeLanguage) => {
+  const { skill, form } = SHOWN[language];
+  return `ADAPT TO A JOB IN ANOTHER TRADE. The candidate wants to change trade. This employer does not know the old one, so show them what is useful for their position, using only what the candidate really did:
+- MATCHES gives, for some lines, what the job post calls that same task. Use those words only if they say nothing more than the line does, in a natural sentence that follows STYLE (${form}). Never add a duty of the job post to a line.
+- HELPFUL lists the lines this employer cares about. Write them for a reader outside the old trade: first the customers, people or service concerned, then what was done for them. Replace technical names by what the thing is for. For example, for another candidate: ${NEW_FIELD[language].line}
+- Write the other lines short and plain.
+- Never drop a line. Two lines about the same task become one.
+- "headline": the job title from the job post and nothing else, without "(H/F)", employer, place or star rating.
+- "summary": two sentences, 25 to 45 words. Start with the one to three things from the HELPFUL lines that this employer needs most, not with the old job title and not with technical work. Then the diploma, and that they are looking for the position in the job post, named by its title. Say that they worked in the new trade only if a job on the CV shows it, and do not name or describe the employer.
+- "skills": sort them into one to three named groups, the most relevant for this position first. Add two to four skills that the lines plainly show, as short nouns in the job post's wording (${skill}).`;
+};
 
 /** Seeing one line at every strength is what keeps the options apart. */
 const exampleFor = (language: ResumeLanguage, level: ChangeLevel) => {
@@ -192,7 +268,13 @@ export interface WriteArgs {
   level: ChangeLevel;
   language: ResumeLanguage;
   /** Only for the option that adapts the CV to the job post. */
-  job?: { post: string; matches: { line: string; job: string }[]; gaps: string[] };
+  job?: {
+    post: string;
+    matches: { line: string; job: string }[];
+    gaps: string[];
+    /** The lines that matter to this employer, when the job is in another trade. */
+    helpful?: string[];
+  };
 }
 
 export function writeRequest({ cv, level, language, job }: WriteArgs): LlmRequest {
@@ -203,12 +285,12 @@ ${answerWith(`{ "headline": "", "summary": "", "lines": [{ "from": ["L1"], "text
 "lines" holds the new version of every line of the CV that has an id (L1, L2…). "from" lists the id or ids of the original line it replaces. Every id is used exactly once. Lines from different jobs are never combined. "skills" never holds languages, diplomas or certificates.
 
 HOW MUCH TO CHANGE
-${howMuch(level, SHOWN[language])}
+${job?.helpful ? changeOfField(language) : howMuch(level, SHOWN[language])}
 
 STYLE
 ${STYLE[language]}
 A line that is a fact and not a task stays a fact ("Restaurant de 12 tables", "12-table restaurant"). Do not turn it into something the candidate did.${
-      level === 0 ? "" : `\nThe summary has no "I", "he" or "she". Write it like this one: "${SUMMARY_LIKE[language]}"`
+      level === 0 ? "" : `\nThe summary has no "I", "he" or "she". Write it like this one: "${job?.helpful ? NEW_FIELD[language].summary : SUMMARY_LIKE[language]}"`
     }
 
 ${exampleFor(language, level)}
@@ -225,9 +307,12 @@ ${DATA_ONLY}`,
         ? [
             quoted("JOB POST", job.post),
             quoted("MATCHES", job.matches.map((m) => `${m.line} is what the job post calls "${m.job}"`).join("\n") || "none"),
+            ...(job.helpful ? [quoted("HELPFUL", job.helpful.join(", ") || "none")] : []),
           ]
         : []),
       quoted("CV", cv),
+      // The CV can be in another language, and the last thing said counts the most.
+      `Write everything in ${LANGUAGE_NAME[language]}, the summary too.`,
     ].join("\n\n"),
     schema: {
       name: "rewrite",
@@ -236,6 +321,59 @@ ${DATA_ONLY}`,
         summary: text,
         lines: list(object({ from: list(text), text })),
         skills: list(object({ group: text, items: list(text) })),
+      }),
+    },
+  };
+}
+
+// ── Wording an experience that was not on the CV ─────────────────────────────
+
+export interface ExperienceArgs {
+  /** What the user typed about it, in their own words. */
+  text: string;
+  cv: string;
+  post: string;
+  /** What the job post asks for and the CV does not show, in the language of the CV. */
+  wanted: string[];
+  language: ResumeLanguage;
+}
+
+const PLACE: Record<ResumeLanguage, [string, string]> = {
+  fr: ["la boutique de téléphones de mon oncle", "Boutique de téléphonie"],
+  en: ["my uncle's phone shop", "Phone shop"],
+  ar: ["محل الهواتف ديال عمي", "محل لبيع الهواتف"],
+};
+
+export function experienceRequest({ text: typed, cv, post, wanted, language }: ExperienceArgs): LlmRequest {
+  return {
+    system: `You help somebody add an experience that is missing from their CV. They describe it in simple words, maybe with mistakes or in Moroccan Darija. You write it in ${LANGUAGE_NAME[language]}, whatever language they used.
+${answerWith(`{ "role": "", "company": "", "location": "", "period": "", "sector": "", "bullets": [""], "suggestions": [""], "summary": "" }`)}
+
+- "role": the usual name on a CV for what they did, neither higher nor better than it was. Someone who helps in a shop is a sales assistant and not a manager.
+- "company": the name if they give one. If they only say what kind of place it is, describe it in ${LANGUAGE_NAME[language]} in 1 to 4 words, without "my" or family members: "${PLACE[language][0]}" becomes "${PLACE[language][1]}". Otherwise "".
+- "location" and "period": only what they say, in the usual form on a CV. Never guess a place or a year. If they do not say it, "".
+- "sector": the trade of this work, one of: ${SECTORS.join("; ")}.
+- "bullets": one to four lines, each saying one thing they really told you in NEW EXPERIENCE. The CV is only there for context, so never repeat anything from it. One small task gives one line. If what they did is what WANTED calls by another name, use the words of WANTED: for "I agreed the prices with customers" and WANTED "price negotiation", write about price negotiation. Join small things that belong together. Never add a task, tool, result or number they did not mention, even if it is usual in that work.
+- "suggestions": up to five other tasks that people in exactly this kind of work often do and that they did not mention. They tick only what is true, so write each as a CV line that needs no change: one task, no number, no result, no tool name, nothing about leading people unless they did. Take a task from WANTED, in its words, only if most people in exactly this kind of work do it: nobody organises seminars in a phone shop. Most of WANTED usually does not fit, and then you leave it out. Leave out what the CV or the bullets already say.
+- "summary": ${post ? "the summary of the CV with this experience added where it helps to get the job in the job post. Two sentences, 25 to 45 words. Keep how it is built and what they are looking for, and name in it one or two tasks of the new experience. Never mention that something was added, and never name a duty of the job post they have not done. Like this one: \"" + NEW_FIELD[language].summary + "\"" : '""'}
+
+STYLE
+${STYLE[language]}
+
+${honesty(language)}
+
+${DATA_ONLY}`,
+    user: [
+      ...(post ? [quoted("JOB POST", post), quoted("WANTED", wanted.join("\n") || "none")] : []),
+      quoted("CV", cv),
+      quoted("NEW EXPERIENCE, IN THEIR WORDS", typed),
+    ].join("\n\n"),
+    schema: {
+      name: "experience",
+      schema: object({
+        role: text, company: text, location: text, period: text,
+        sector: { type: "string", enum: SECTORS },
+        bullets: list(text), suggestions: list(text), summary: text,
       }),
     },
   };
@@ -250,7 +388,7 @@ export interface Repair {
   problems: string[];
 }
 
-export function repairRequest(repairs: Repair[], language: ResumeLanguage): LlmRequest {
+export function repairRequest(repairs: Repair[], language: ResumeLanguage, newField = false): LlmRequest {
   return {
     system: `You correct lines of a CV that say more than the candidate did. Write in ${LANGUAGE_NAME[language]}.
 ${answerWith(`{ "lines": [{ "id": "", "text": "" }] }`)}
@@ -260,7 +398,7 @@ For each item, rewrite "written" so that every problem is gone and it says only 
     }
 
 STYLE
-${STYLE[language]} The item "summary" is two full sentences instead of a line, like this one: "${SUMMARY_LIKE[language]}" Keep all of it that has no problem.
+${STYLE[language]} The item "summary" is two full sentences instead of a line, like this one: "${newField ? NEW_FIELD[language].summary : SUMMARY_LIKE[language]}" Keep all of it that has no problem.
 
 ${honesty(language)}
 

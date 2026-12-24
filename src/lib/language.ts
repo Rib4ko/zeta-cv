@@ -257,3 +257,10 @@ export function renderBidiHtml(text: string, isRtl: boolean): string {
     )
     .join("");
 }
+
+/** False when a text for a French or English CV is in Arabic, or the other way round. */
+export function inLanguage(text: string, language: ResumeLanguage): boolean {
+  const letters = text.match(/\p{L}/gu)?.length ?? 0;
+  const arabic = text.match(/[\u0600-\u06FF]/g)?.length ?? 0;
+  return !letters || (language === "ar" ? arabic > letters * 0.2 : arabic < letters * 0.3);
+}

@@ -33,7 +33,7 @@ function makeState(): AutosaveState {
     overrides: { fontScale: 1.1, density: 0.2, marginMm: 14 },
     useManualLayout: true,
     photoSource: { raw: RAW, crop: { zoom: 1.6, offsetX: 0.1, offsetY: -0.4 } },
-    improvement: { before: structuredClone(doc), after: structuredClone(doc), missing: ["SAP"], level: 5 },
+    improvement: { before: structuredClone(doc), after: structuredClone(doc), missing: ["SAP"], level: 5, hidden: [], offer: null, post: "Offre" },
   };
 }
 

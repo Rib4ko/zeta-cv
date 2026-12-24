@@ -19,7 +19,7 @@ export interface BenchCase {
 type Job = [role: string, company: string, location: string, period: string, bullets: string[]];
 type School = [degree: string, school: string, location: string, period: string];
 
-function person(p: {
+export function person(p: {
   language: ResumeLanguage;
   name: string;
   headline: string;

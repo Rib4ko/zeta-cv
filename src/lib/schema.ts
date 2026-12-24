@@ -73,6 +73,45 @@ export const AiChangeSchema = z.object({
 /** The options in change-level.ts. */
 export const ChangeLevelSchema = z.union([z.literal(0), z.literal(2), z.literal(5)]);
 
+/** One thing the job post asks for. */
+export const JobAskSchema = z.object({
+  /** As the job post writes it. */
+  job: z.string(),
+  /** The same in the language of the CV. */
+  cv: z.string(),
+  kind: z.enum(["tool", "task", "language", "diploma", "licence"]),
+  /** Required, and not only welcome. */
+  must: z.boolean(),
+  /** The CV already proves a language, diploma or licence, in whatever words. */
+  met: z.boolean(),
+});
+export type JobAsk = z.infer<typeof JobAskSchema>;
+
+/** What the AI found in the job post, and how the CV compares. */
+export const JobOfferSchema = z.object({
+  title: z.string(),
+  /** One of the trades in `SECTORS`. */
+  sector: z.string(),
+  field: z.enum(["same", "close", "different"]),
+  asks: z.array(JobAskSchema),
+  /** Ids of the jobs on the CV that are in the same or a close field. */
+  fits: z.array(z.string()),
+});
+export type JobOffer = z.infer<typeof JobOfferSchema>;
+
+/** Something left out of an adapted CV because it says nothing to this employer. */
+export const HiddenPartSchema = z.object({
+  section: z.enum(["experience", "projects", "education", "skills"]),
+  /** The job, project or school it belongs to, or the title of the skill group. */
+  id: z.string(),
+  /** As it would appear on the adapted CV. */
+  text: z.string(),
+  /** The user's own words for it. */
+  original: z.array(z.string()),
+  project: ProjectItemSchema.optional(),
+});
+export type HiddenPart = z.infer<typeof HiddenPartSchema>;
+
 /**
  * A picture held in the CV itself. The PDF maker would open a web address, so those are refused.
  * About 1.5 MB, far more than the cropped photo needs.

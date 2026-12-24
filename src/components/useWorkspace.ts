@@ -21,6 +21,8 @@ import {
   type LayoutVars,
 } from "@/lib/autofit";
 import {
+  ImprovementSchema,
+  lightImprovement,
   loadAutosave,
   newCvId,
   serializeAutosave,
@@ -45,6 +47,9 @@ import {
   type ResumePath,
 } from "@/lib/edit-resume";
 import { useI18n } from "@/lib/i18n/context";
+import { askState } from "@/lib/ats-score";
+import type { WordedExperience } from "@/lib/llm/experience";
+import { addAsk, addJob, putBack } from "@/lib/offer-edits";
 import { MAX_IMPORT_TEXT, MIN_IMPORT_TEXT } from "@/lib/import-limits";
 import { detectLanguage, getDirection } from "@/lib/language";
 import {
@@ -57,6 +62,10 @@ import {
 } from "@/lib/parse-input";
 import {
   ResumeDocumentSchema,
+  type ExperienceItem,
+  type HiddenPart,
+  type JobAsk,
+  type JobOffer,
   type ResumeDocument,
   type ResumeLanguage,
   type TemplateId,
@@ -76,7 +85,9 @@ interface PhotoSource {
   crop: PhotoCrop;
 }
 
-export type Busy = "opening" | "import" | "improve" | "export";
+export type Busy = "opening" | "import" | "improve" | "experience" | "export";
+
+type CvAnswer = Extract<TailorResponse, { document: ResumeDocument }>;
 
 const DEFAULT_OVERRIDES: LayoutOverrides = { fontScale: 1, density: 0.5, marginMm: 12 };
 const AUTOSAVE_DELAY_MS = 600;
@@ -167,7 +178,7 @@ export function useWorkspace() {
 
   const abortRef = useRef<AbortController | null>(null);
   /** Versions made since the page was opened, so going back to one is instant. */
-  const versionsRef = useRef(new Map<string, { document: ResumeDocument; missing: string[] }>());
+  const versionsRef = useRef(new Map<string, CvAnswer>());
   const savedJsonRef = useRef("");
   /** The last PDF, so downloading and sending the same CV makes it once. */
   const pdfRef = useRef<{ body: string; file: File } | null>(null);
@@ -567,6 +578,7 @@ export function useWorkspace() {
       jobDescription: s.jobDescription,
       chosenLevel: s.chosenLevel,
       doc: s.doc,
+      improvement: lightImprovement(s.improvement),
     });
     setCvs(loadCvs(window.localStorage));
     if (!ok) setProblem(t.cvs.full);
@@ -608,6 +620,7 @@ export function useWorkspace() {
     setTemplate(cv.template);
     setAccent(cv.accent ?? null);
     setPageMode(cv.pageMode);
+    setImprovement(ImprovementSchema.safeParse(cv.improvement).data ?? null);
     setSourceText(cv.sourceText);
     setJobDescription(cv.jobDescription);
     setLevel(cv.chosenLevel ?? null);
@@ -616,9 +629,14 @@ export function useWorkspace() {
     go(screen("details"));
   };
 
-  /** Keeps this version in My CVs and carries on with a copy of it. */
+  /**
+   * Keeps this version in My CVs and carries on with a copy. The copy has the user's own text, because
+   * an adapted CV leaves out what the last employer did not need, and the next one may.
+   */
   const copyForAnotherJob = () => {
-    if (!replaceCv(snapshotRef.current.doc)) return;
+    commitActiveField();
+    const { doc: now, improvement: last } = snapshotRef.current;
+    if (!replaceCv(last ? ownText(last, now) : now)) return;
     setJobDescription("");
     setCvsOpen(false);
     go(screen("job"));
@@ -646,11 +664,11 @@ export function useWorkspace() {
   const cancel = () => abortRef.current?.abort();
 
   /** The AI's answer, or null when it failed (the reason is on screen) or was cancelled. */
-  const ask = async (
-    task: "import" | "improve",
+  const ask = async <T extends TailorResponse = CvAnswer>(
+    task: "import" | "improve" | "experience",
     body: object,
     messages: Partial<Record<TailorError, string>> = {}
-  ) => {
+  ): Promise<T | null> => {
     const controller = new AbortController();
     abortRef.current = controller;
     setBusy(task);
@@ -668,9 +686,9 @@ export function useWorkspace() {
         signal: controller.signal,
       });
       const data: TailorResponse | null = await res.json().catch(() => null);
-      if (data && !("error" in data)) return data;
+      if (data && !("error" in data)) return data as T;
       // The host's own request limit answers in its own words, not in ours.
-      if (typeof data?.error === "string") say(data.error);
+      if (data && "error" in data) say(data.error);
       else say(res.status === 429 ? "busy" : "failed");
     } catch {
       if (!controller.signal.aborted) say(navigator.onLine ? "failed" : "offline");
@@ -686,7 +704,7 @@ export function useWorkspace() {
       setProblem(t.errors.tooShort);
       return;
     }
-    const answer = await ask(
+    const answer = await ask<CvAnswer>(
       "import",
       { sourceText: text.slice(0, MAX_IMPORT_TEXT), language: detectLanguage(text), files },
       // Trying again helps less here than pasting the text, which other AI services can read too.
@@ -738,7 +756,7 @@ export function useWorkspace() {
     };
     const key = JSON.stringify(body);
     const made = versionsRef.current.get(key);
-    const answer = made ?? (await ask("improve", body));
+    const answer = made ?? (await ask<CvAnswer>("improve", body));
     if (!answer) return;
     if (!made) countStep("cv-improved");
     versionsRef.current.set(key, answer);
@@ -746,23 +764,78 @@ export function useWorkspace() {
     const after = { ...answer.document, basics: { ...answer.document.basics, photoDataUrl } };
     setLevel(wanted);
     setDoc(after);
-    setImprovement({ before, after, missing: answer.missing, level: wanted });
+    // The same job post always asks for the same things, so the score moves only when the CV does.
+    const known = last?.offer && last.post === jobDescription && last.after.language === after.language ? last.offer : null;
+    const offer = answer.offer?.asks.length ? answer.offer : null;
+    setImprovement({
+      before,
+      after,
+      missing: answer.missing,
+      level: wanted,
+      hidden: answer.hidden ?? [],
+      offer: known ? { ...(offer ?? known), title: known.title, asks: known.asks, fits: [...new Set([...known.fits, ...(offer?.fits ?? [])])] } : offer,
+      post: jobDescription,
+    });
     setUndo(null);
     window.scrollTo(0, 0);
   };
 
   /** Something from the job post that the user says is true. */
-  const addSkill = (skill: string) =>
-    setDoc((prev) => {
-      const groups = prev.skills.length ? prev.skills : [{ group: "", items: [] }];
-      const last = groups.length - 1;
-      return {
-        ...prev,
-        skills: groups.map((g, i) =>
-          i === last ? { ...g, items: [...g.items.filter(hasText), skill] } : g
-        ),
-      };
+  const addFromPost = (ask: Pick<JobAsk, "cv" | "kind">) => {
+    const done = editDoc((d) => ({ doc: addAsk(d, { job: ask.cv, must: false, met: false, ...ask }), path: null }));
+    if (done) setUndo({ before: done.before, after: done.after, label: t.job.added(ask.cv) });
+  };
+
+  const showAgain = (part: HiddenPart) => {
+    const done = editDoc((d) => ({ doc: putBack(d, part), path: null }));
+    if (!done) return;
+    // Also in the AI's version, or putting it back would count as the user rewriting that job.
+    setImprovement(
+      (last) => last && { ...last, after: putBack(last.after, part), hidden: last.hidden.filter((h) => h !== part) }
+    );
+    setUndo(null);
+  };
+
+  const wordExperience = async (text: string): Promise<WordedExperience | null> => {
+    const { doc: now, improvement: last } = snapshotRef.current;
+    const answer = await ask<Extract<TailorResponse, { experience: WordedExperience }>>("experience", {
+      text,
+      doc: { ...withoutPhoto(now), aiChanges: [] },
+      jobDescription: last?.post ?? jobDescription,
+      wanted: (last?.offer?.asks ?? []).filter((a) => a.kind === "task" && askState(now, a) !== "shown").map((a) => a.cv),
+      language: now.language,
     });
+    return answer?.experience ?? null;
+  };
+
+  /** Adds a job the user has checked, or its lines to a job that is on the CV already. */
+  const addExperience = (
+    job: Omit<ExperienceItem, "id">,
+    { to, summary, sector }: { to?: string; summary?: string; sector?: string }
+  ) => {
+    let id = to;
+    const done = editDoc((d) => {
+      const next = to
+        ? {
+            ...d,
+            experience: d.experience.map((e) =>
+              e.id === to ? { ...e, bullets: [...e.bullets.filter(hasText), ...job.bullets.filter(hasText)] } : e
+            ),
+          }
+        : addJob(d, { ...job, bullets: job.bullets.filter(hasText) });
+      if ("id" in next) id = next.id;
+      const added: ResumeDocument = "id" in next ? next.doc : next;
+      return { doc: summary ? { ...added, summary } : added, path: null };
+    });
+    if (!done) return;
+    setImprovement((last) => {
+      const offer: JobOffer | null = last?.offer ?? null;
+      if (!last || !offer || !id || sector !== offer.sector) return last;
+      return { ...last, offer: { ...offer, fits: [...offer.fits, id] } };
+    });
+    setUndo({ before: done.before, after: done.after, label: t.experience.added });
+    countStep("experience-added");
+  };
 
   const undoImprovement = () => {
     if (!improvement) return;
@@ -920,7 +993,10 @@ export function useWorkspace() {
     improvement,
     improve,
     undoImprovement,
-    addSkill,
+    addFromPost,
+    showAgain,
+    wordExperience,
+    addExperience,
     approveCheck,
 
     cvs,

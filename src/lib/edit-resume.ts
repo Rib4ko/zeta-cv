@@ -135,7 +135,7 @@ function withBullets(doc: ResumeDocument, index: number, bullets: string[]): Res
   };
 }
 
-function freshId(prefix: string, existing: { id: string }[]): string {
+export function freshId(prefix: string, existing: { id: string }[]): string {
   const taken = new Set(existing.map((e) => e.id));
   let n = existing.length + 1;
   while (taken.has(`${prefix}-${n}`)) n += 1;
