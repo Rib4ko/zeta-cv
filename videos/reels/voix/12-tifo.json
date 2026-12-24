@@ -1,0 +1,9 @@
+{ "video": "../12-tifo.mp4", "out": "12-tifo-voix.mp4", "lines": [
+  {"id":"tifo-1","at":0.1,"until":1.45,"who":"jamal","rate":-14,"pitch":-8,"gain":1,"say":"نفس السيفي!"},
+  {"id":"tifo-2","at":1.75,"until":3.1,"who":"jamal","rate":-16,"pitch":-8,"gain":1,"say":"لكلشي؟"},
+  {"id":"tifo-3","at":3.9,"until":5.9,"who":"mouna","say":"كلشي هاز نفس الورقة."},
+  {"id":"tifo-4","at":6.3,"until":8.7,"who":"mouna","say":"أمين قرا لُوفْر، وبدل السيفي."},
+  {"id":"tifo-5","at":9.1,"until":10.7,"who":"mouna","say":"ودابا، كيبان."},
+  {"id":"tifo-6","at":13.45,"until":14.75,"who":"jamal","rate":-16,"pitch":-8,"gain":1,"say":"كل أوفر!"},
+  {"id":"tifo-7","at":14.95,"until":16.7,"who":"jamal","rate":-16,"pitch":-8,"gain":1,"say":"السيفي ديالها!"},
+  {"id":"tifo-8","at":18.0,"until":21.0,"gain":3,"who":"mouna","say":"زيتا سيفي. الليان فالبيو."} ] }

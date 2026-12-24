@@ -1,7 +1,7 @@
 # Fifteen Zeta CV reels
 
-Vertical, 1080 x 1920, ready for Instagram Reels, TikTok and YouTube Shorts. No voice-over: music, real sounds and
-on-screen text. Put the site link in your bio before posting, because every reel ends on "Lien en bio".
+Vertical, 1080 x 1920, ready for Instagram Reels, TikTok and YouTube Shorts. Music, real sounds and
+on-screen text. Three of them also exist with a Darija voice (see below). Put the site link in your bio before posting, because every reel ends on "Lien en bio".
 
 | File | Length | The idea | Who it speaks to | Text on screen |
 | --- | --- | --- | --- | --- |
@@ -42,3 +42,39 @@ on-screen text. Put the site link in your bio before posting, because every reel
 The people, names, companies and phone calls in the reels are invented for the stories.
 
 To change a reel, edit its folder in `reels/`. The rules they all follow are in `reels/BRIEF.md`.
+
+## With a Darija voice
+
+In `voix/`. To change a line, edit its `.json` and run the `darija-reel` skill's `voice.py` on it. To use a real voice, record the
+line on a phone and save it as `voix/rec/<id>.m4a` (the ids are in the `.json`).
+
+**Petit taxi** (`voix/1-petit-taxi-voix.mp4`)
+
+- 0.1 s, jamal: كل مدينة، وعندها الطاكسي ديالها.
+- 5.0 s, jamal: وكل خدمة، خاصها السيفي ديالها.
+- 7.8 s, jamal: حط لُوفْر هنا.
+- 9.9 s, jamal: والسيفي كيتبدل على حساب الخدمة.
+- 14.0 s, jamal: فين غادي؟
+- 15.6 s, jamal: زيتا سيفي. الليان فالبيو.
+
+**Tifo** (`voix/12-tifo-voix.mp4`)
+
+- 0.1 s, jamal: نفس السيفي!
+- 1.8 s, jamal: لكلشي؟
+- 3.9 s, mouna: كلشي هاز نفس الورقة.
+- 6.3 s, mouna: أمين قرا لُوفْر، وبدل السيفي.
+- 9.1 s, mouna: ودابا، كيبان.
+- 13.4 s, jamal: كل أوفر!
+- 14.9 s, jamal: السيفي ديالها!
+- 18.0 s, mouna: زيتا سيفي. الليان فالبيو.
+
+**Niveau 1** (`voix/15-niveau-1-voix.mp4`)
+
+- 0.1 s, mouna: مرحبا بالمبتدئ، غير يجيب خمس سنين ديال التجربة.
+- 5.0 s, jamal: غادي نعيطو ليك.
+- 7.0 s, mouna: باك صاحبي...
+- 9.7 s, mouna: نعاودو؟
+- 11.7 s, mouna: هاد المرة، قرا لُوفْر، وقاد السيفي على حسابها.
+- 19.1 s, mouna: النيڤو الأول سالا!
+- 21.0 s, mouna: ودابا، نوبتك.
+- 23.7 s, mouna: زيتا سيفي. الليان فالبيو.

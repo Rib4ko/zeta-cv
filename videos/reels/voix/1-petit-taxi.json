@@ -1,0 +1,7 @@
+{ "video": "../1-petit-taxi.mp4", "out": "1-petit-taxi-voix.mp4", "lines": [
+  {"id":"taxi-1","at":0.15,"until":4.7,"who":"jamal","say":"كل مدينة، وعندها الطاكسي ديالها."},
+  {"id":"taxi-2","at":4.95,"until":7.5,"who":"jamal","say":"وكل خدمة، خاصها السيفي ديالها."},
+  {"id":"taxi-3","at":7.75,"until":9.4,"who":"jamal","say":"حط لُوفْر هنا."},
+  {"id":"taxi-4","at":9.9,"until":13.1,"who":"jamal","say":"والسيفي كيتبدل على حساب الخدمة."},
+  {"id":"taxi-5","at":14.0,"until":15.3,"gain":3,"who":"jamal","pitch":-6,"say":"فين غادي؟"},
+  {"id":"taxi-6","at":15.55,"until":18.35,"gain":3,"who":"jamal","say":"زيتا سيفي. الليان فالبيو."} ] }

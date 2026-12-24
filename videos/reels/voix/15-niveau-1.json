@@ -1,0 +1,9 @@
+{ "video": "../15-niveau-1.mp4", "out": "15-niveau-1-voix.mp4", "lines": [
+  {"id":"niveau-1","at":0.1,"until":4.1,"who":"mouna","rate":8,"say":"مرحبا بالمبتدئ، غير يجيب خمس سنين ديال التجربة."},
+  {"id":"niveau-2","at":4.95,"until":6.6,"who":"jamal","say":"غادي نعيطو ليك."},
+  {"id":"niveau-3","at":7.05,"until":8.6,"who":"mouna","say":"باك صاحبي..."},
+  {"id":"niveau-4","at":9.7,"until":11.0,"who":"mouna","say":"نعاودو؟"},
+  {"id":"niveau-5","at":11.7,"until":15.6,"who":"mouna","say":"هاد المرة، قرا لُوفْر، وقاد السيفي على حسابها."},
+  {"id":"niveau-6","at":19.1,"until":20.6,"who":"mouna","say":"النيڤو الأول سالا!"},
+  {"id":"niveau-7","at":21.0,"until":22.6,"who":"mouna","say":"ودابا، نوبتك."},
+  {"id":"niveau-8","at":23.7,"until":26.6,"who":"mouna","say":"زيتا سيفي. الليان فالبيو."} ] }
