@@ -61,6 +61,7 @@ import {
   type ResumeLanguage,
   type TemplateId,
 } from "@/lib/schema";
+import { shareFile } from "@/lib/share";
 import { deleteCv, loadCvs, saveCv, type SavedCv } from "@/lib/storage";
 import { TEMPLATE_LAYOUTS } from "@/lib/templates";
 import { slugifyFilename } from "@/lib/utils";
@@ -167,6 +168,8 @@ export function useWorkspace() {
   /** Versions made since the page was opened, so going back to one is instant. */
   const versionsRef = useRef(new Map<string, { document: ResumeDocument; missing: string[] }>());
   const savedJsonRef = useRef("");
+  /** The last PDF, so downloading and sending the same CV makes it once. */
+  const pdfRef = useRef<{ body: string; file: File } | null>(null);
   const sheetRef = useRef<HTMLElement | null>(null);
   const paneRef = useRef<HTMLDivElement | null>(null);
 
@@ -775,43 +778,63 @@ export function useWorkspace() {
 
   // ── PDF ───────────────────────────────────────────────────────────────────
 
-  const exportPdf = async () => {
+  /** The CV as a PDF, or null when that failed and the user has been told what happens instead. */
+  const makePdf = async (): Promise<File | null> => {
     commitActiveField();
     const fitted = runFit() ?? vars;
+    const { doc: now } = snapshotRef.current;
+    const body = JSON.stringify({ doc: now, template, accent, vars: fitted });
+    if (pdfRef.current?.body === body) return pdfRef.current.file;
     setBusy("export");
     setProblem(null);
+    setNotice(null);
     const print = () => {
       setNotice(t.done.print);
       window.setTimeout(() => window.print(), 600);
+      return null;
     };
     try {
       const res = await fetch("/api/export-pdf", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ doc: snapshotRef.current.doc, template, accent, vars: fitted }),
+        body,
       });
-      if (res.status === 501) {
-        print();
-        return;
-      }
+      if (res.status === 501) return print();
       if (!res.ok) {
         setProblem(t.done.failed);
-        return;
+        return null;
       }
-      const url = URL.createObjectURL(await res.blob());
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${slugifyFilename(doc.basics.name)}-${doc.language}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      setNotice(t.done.downloaded);
+      const name = `${slugifyFilename(now.basics.name)}-${now.language}.pdf`;
+      const file = new File([await res.blob()], name, { type: "application/pdf" });
+      pdfRef.current = { body, file };
+      return file;
     } catch {
-      print();
+      return print();
     } finally {
       setBusy(null);
     }
+  };
+
+  const exportPdf = async () => {
+    const file = await makePdf();
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    setNotice(t.done.downloaded);
+  };
+
+  const sharePdf = async () => {
+    const file = await makePdf();
+    if (!file) return;
+    const result = await shareFile(file);
+    if (result === "tap-again") setNotice(t.done.sendAgain);
+    if (result === "failed") setProblem(t.done.sendFailed);
   };
 
   return {
@@ -903,6 +926,7 @@ export function useWorkspace() {
     setNotice,
     saveState,
     exportPdf,
+    sharePdf,
   };
 }
 

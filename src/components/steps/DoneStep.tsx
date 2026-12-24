@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { ChecksToMake } from "@/components/ChecksToMake";
 import { Screen } from "@/components/Screen";
 import { Button, Group, Problem, Row } from "@/components/ui";
@@ -8,11 +8,13 @@ import { screen } from "@/components/useNav";
 import { useCv } from "@/components/useWorkspace";
 import { hasText } from "@/lib/edit-resume";
 import { useT } from "@/lib/i18n/context";
+import { canSharePdf } from "@/lib/share";
 import { TooLong } from "./DesignStep";
 
 export function DoneStep() {
   const t = useT();
   const cv = useCv();
+  const [canSend] = useState(canSharePdf);
   const { name, phone, email } = cv.doc.basics;
 
   if (cv.isBlank) {
@@ -42,9 +44,16 @@ export function DoneStep() {
       title={t.done.title}
       intro={t.done.intro}
       actions={
-        <Button className="flex-1" busy={exporting} onClick={cv.exportPdf}>
-          {exporting ? t.done.preparing : t.done.download}
-        </Button>
+        <>
+          {canSend && (
+            <Button variant="gray" disabled={exporting} onClick={cv.sharePdf}>
+              {t.done.send}
+            </Button>
+          )}
+          <Button className="flex-1" busy={exporting} onClick={cv.exportPdf}>
+            {exporting ? t.done.preparing : t.done.download}
+          </Button>
+        </>
       }
     >
       <Problem>{cv.problem}</Problem>
