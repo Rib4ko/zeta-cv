@@ -7,9 +7,10 @@ import { ResumeDocumentSchema, TemplateIdSchema } from "@/lib/schema";
 import { ACCENT_PATTERN } from "@/lib/templates";
 import { renderStandaloneResumeHtml } from "@/lib/render-standalone-html";
 import { slugifyFilename } from "@/lib/utils";
-import type { Browser, BrowserContext } from "playwright";
+import type { Browser, BrowserContext } from "playwright-core";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 const ExportRequestSchema = z.object({
   doc: ResumeDocumentSchema,
@@ -98,6 +99,24 @@ function findChromiumExecutable(): string | undefined {
   return undefined;
 }
 
+/** Vercel has no browser of its own, so there we bring a small one along. */
+async function launchBrowser(): Promise<Browser> {
+  const { chromium } = await import("playwright-core");
+  if (process.env.VERCEL) {
+    const { default: bundled } = await import("@sparticuz/chromium");
+    return chromium.launch({
+      executablePath: await bundled.executablePath(),
+      headless: true,
+      args: bundled.args,
+    });
+  }
+  return chromium.launch({
+    executablePath: findChromiumExecutable(),
+    headless: true,
+    args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
+  });
+}
+
 let browserPromise: Promise<Browser> | null = null;
 
 async function getBrowser(): Promise<Browser> {
@@ -110,13 +129,7 @@ async function getBrowser(): Promise<Browser> {
     }
   }
 
-  const { chromium } = await import("playwright");
-  const executablePath = findChromiumExecutable();
-  browserPromise = chromium.launch({
-    executablePath,
-    headless: true,
-    args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
-  });
+  browserPromise = launchBrowser();
   return browserPromise;
 }
 
