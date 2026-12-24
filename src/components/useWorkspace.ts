@@ -663,9 +663,11 @@ export function useWorkspace() {
         body: JSON.stringify({ task, uiLanguage: lang, ...body }),
         signal: controller.signal,
       });
-      const data: TailorResponse = await res.json();
-      if (!("error" in data)) return data;
-      say(data.error);
+      const data: TailorResponse | null = await res.json().catch(() => null);
+      if (data && !("error" in data)) return data;
+      // The host's own request limit answers in its own words, not in ours.
+      if (typeof data?.error === "string") say(data.error);
+      else say(res.status === 429 ? "busy" : "failed");
     } catch {
       if (!controller.signal.aborted) say(navigator.onLine ? "failed" : "offline");
     } finally {
