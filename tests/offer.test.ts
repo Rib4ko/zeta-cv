@@ -93,6 +93,19 @@ describe("adapting to a job in another field", () => {
     expect(document.skills.flatMap((s) => s.items)).toEqual(["Power BI"]);
   });
 
+  it("keeps a project only when it clearly helps", async () => {
+    const judged = (use?: string) => [...match.uses.filter((u) => u.line !== "L7"), ...(use ? [{ line: "L7", use }] : [])];
+    expect((await adapt({ uses: judged() })).document.projects).toEqual([]);
+    expect((await adapt({ uses: judged("some") })).document.projects).toEqual([]);
+    expect((await adapt({ uses: judged("high") })).document.projects).toHaveLength(1);
+  });
+
+  it("fills a short CV with the line that names no tool of the old trade", async () => {
+    const order = ["L4", "L1", "L2", "L3", "L5", "L6", "L7"];
+    const { document } = await adapt({ uses: order.map((line) => ({ line, use: line === "L4" ? "high" : "none" })) });
+    expect(document.experience[0].bullets).toEqual(["Présentation des solutions aux clients", "Outils de service client pour 3 banques"]);
+  });
+
   it("never leaves the CV almost empty", async () => {
     const { document } = await adapt({ uses: match.uses.map((u) => ({ ...u, use: "none" })), skills: [] });
     expect(document.experience.flatMap((e) => e.bullets)).toHaveLength(3);

@@ -130,7 +130,12 @@ export async function improveCv(args: ImproveArgs, askers?: Asker[]): Promise<Im
     const from = lines.find((l) => l.id === id);
     const inTrade = from?.section === "experience" && newField && fitting(newField).includes(`J${from.index + 1}`);
     // A project is an extra, so it has to earn its place. A job stays, and may show ordinary good work.
-    if (from?.section === "projects" && at !== -1 && uses[at].use === "some" && !asked) return { helps: false, rank: at };
+    if (from?.section === "projects" && !asked && uses[at]?.use !== "high") return { helps: false, rank: uses.length };
+    const oldTools = doc.skills.flatMap((s) => s.items).filter((s) => !mentions(post, s));
+    // When a line has to stay only to fill the CV, one about a tool of the old trade is the last choice.
+    if (from && !asked && !inTrade && uses[at]?.use === "none" && oldTools.some((s) => mentions(from.text, s))) {
+      return { helps: false, rank: at + uses.length };
+    }
     return { helps: asked || inTrade || at === -1 || uses[at].use !== "none", rank: asked ? -1 : at === -1 ? uses.length : at };
   };
   const helpful = newField && uses.filter((u) => u.use === "high" || matches.some((m) => m.line === u.line)).map((u) => u.line);
