@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Check } from "lucide-react";
 import { LayoutThumb } from "@/components/LayoutThumb";
+import { PhotoHolder } from "@/components/PhotoHolder";
 import { Screen } from "@/components/Screen";
 import { Button, Group, Row, SliderRow, SwitchRow } from "@/components/ui";
 import { screen } from "@/components/useNav";
@@ -30,6 +31,7 @@ export function DesignStep() {
         </Button>
       }
     >
+      <PhotoHolder />
       <div role="group" aria-label={t.design.layouts} className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
         {LAYOUTS.map((id) => {
           const active = id === cv.template;
