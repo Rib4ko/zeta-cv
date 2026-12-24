@@ -149,7 +149,6 @@ export const fr: Messages = {
       skills: "Séparez les compétences par des virgules.",
       languages: "Ajoutez votre niveau, par exemple « Anglais (courant) ».",
       links: "LinkedIn, un portfolio ou un site web.",
-      photo: "Au Maroc, beaucoup d’employeurs attendent une photo, mais c’est votre choix.",
       duties: "Une tâche ou un résultat par ligne. Appuyez sur Entrée pour en ajouter une.",
     },
     moveUp: "Monter",

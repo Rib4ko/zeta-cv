@@ -147,7 +147,6 @@ export const en = {
       skills: "Separate skills with commas.",
       languages: "Add your level, for example “French (fluent)”.",
       links: "LinkedIn, a portfolio or a website.",
-      photo: "Many employers in Morocco expect a photo, but it's your choice.",
       duties: "One task or result per line. Press Enter to add another.",
     },
     moveUp: "Move up",

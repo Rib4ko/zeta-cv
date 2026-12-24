@@ -540,7 +540,11 @@ export function useWorkspace() {
   };
 
   const removePhoto = () => {
-    patchBasics({ photoDataUrl: undefined });
+    const done = editDoc((d) => ({
+      doc: { ...d, basics: { ...d.basics, photoDataUrl: undefined } },
+      path: null,
+    }));
+    if (done) setUndo({ before: done.before, after: done.after, label: t.details.deleted });
     setPhotoSource(null);
   };
 
