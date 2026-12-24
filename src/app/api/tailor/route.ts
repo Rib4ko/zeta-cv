@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { isBlankResume } from "@/lib/edit-resume";
+import { IMPORT_FILE_TYPES, MAX_IMPORT_PICTURES, MAX_IMPORT_TEXT, MIN_IMPORT_TEXT } from "@/lib/import-limits";
+import { askGemini } from "@/lib/llm/gemini";
+import { askGroq } from "@/lib/llm/groq";
 import { improveCv } from "@/lib/llm/improve";
 import { normalizeLlmResume } from "@/lib/llm/normalize";
 import { importRequest } from "@/lib/llm/prompts";
@@ -10,16 +13,21 @@ import {
   LanguageSchema,
   ResumeDocumentSchema,
   type ResumeDocument,
+  type ResumeLanguage,
 } from "@/lib/schema";
 
 export const runtime = "nodejs";
 
 const RequestSchema = z.discriminatedUnion("task", [
-  /** Copies an uploaded CV into the form as it is. */
+  /** Copies an uploaded CV into the form as it is, from the file itself or from its text. */
   z.object({
     task: z.literal("import"),
-    sourceText: z.string().trim().min(10).max(60_000),
+    sourceText: z.string().trim().max(MAX_IMPORT_TEXT).default(""),
     language: LanguageSchema,
+    files: z
+      .array(z.object({ mimeType: z.enum(IMPORT_FILE_TYPES), data: z.string().regex(/^[A-Za-z0-9+/]+=*$/) }))
+      .max(MAX_IMPORT_PICTURES)
+      .default([]),
   }),
   /** Rewrites the CV in the form. */
   z.object({
@@ -39,6 +47,8 @@ export type TailorResponse =
   | { error: TailorError };
 
 const MAX_BODY = 200_000;
+/** Vercel refuses more than 4.5 MB. */
+const MAX_BODY_WITH_FILES = 4_400_000;
 
 const answer = (body: TailorResponse, status = 200) => NextResponse.json(body, { status });
 const fail = (error: TailorError) =>
@@ -46,7 +56,7 @@ const fail = (error: TailorError) =>
 
 export async function POST(req: NextRequest) {
   const body = await req.text().catch(() => "");
-  if (body.length > MAX_BODY) return fail("invalid");
+  if (body.length > MAX_BODY_WITH_FILES) return fail("invalid");
   let json: unknown;
   try {
     json = JSON.parse(body);
@@ -56,16 +66,33 @@ export async function POST(req: NextRequest) {
   const parsed = RequestSchema.safeParse(json);
   if (!parsed.success) return fail("invalid");
   const args = parsed.data;
+  if (body.length > MAX_BODY && !(args.task === "import" && args.files.length)) return fail("invalid");
 
   if (args.task === "improve") {
     const result = await improveCv(args);
     return "error" in result ? fail(result.error) : answer(result);
   }
-  const result = await askLlm(importRequest(args.sourceText, args.language), (j) => {
-    const document = normalizeLlmResume(j, args.language);
+  const { sourceText, files, language } = args;
+  const hasText = sourceText.length >= MIN_IMPORT_TEXT;
+  if (!files.length && !hasText) return fail("invalid");
+
+  const read = (json: unknown, language?: ResumeLanguage) => {
+    const document = normalizeLlmResume(json, language);
     if (isBlankResume(document)) throw new Error("The answer is an empty CV.");
     return document;
-  });
+  };
+  // Only Google reads files. When it can't, the text found in the file goes to the backup.
+  const fromFile = files.length
+    ? await askLlm(importRequest({ files }), (j) => read(j), [askGemini])
+    : null;
+  const result =
+    fromFile && (fromFile.value || !hasText)
+      ? fromFile
+      : await askLlm(
+          importRequest({ text: sourceText, language }),
+          (j) => read(j, language),
+          fromFile ? [askGroq] : undefined
+        );
   if (result.value) return answer({ document: result.value, missing: [] });
-  return fail(result.rateLimited ? "busy" : "failed");
+  return fail(result.rateLimited || (fromFile && !fromFile.value && fromFile.rateLimited) ? "busy" : "failed");
 }

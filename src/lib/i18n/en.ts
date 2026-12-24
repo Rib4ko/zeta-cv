@@ -45,7 +45,7 @@ export const en = {
   import: {
     title: "Add your CV",
     choose: "Choose a file",
-    formats: "PDF, Word or text. You can also drop it here.",
+    formats: "PDF, Word, a photo of your CV, or text.",
     paste: "Or paste the text",
     pastePlaceholder: "Paste your CV here",
     read: "Fill in my details",
@@ -55,7 +55,7 @@ export const en = {
     manual: "Fill it in myself",
     success: "Your details are filled in. Please check them.",
     privacy:
-      "To fill in the form, the text of your CV is sent to an AI service. Your CV itself is saved only in this browser.",
+      "To fill in the form, your file or text is sent to an AI service (Google or Groq). We don't keep it: your CV is saved only in this browser.",
   },
   details: {
     title: "Your details",
@@ -294,9 +294,10 @@ export const en = {
     toolbar: (what: string) => `Edit: ${what}`,
   },
   errors: {
-    fileType: "This file type isn't supported. Use a PDF, Word (.docx) or text file.",
+    fileType: "This file type isn't supported. Use a PDF, a Word file (.docx), a photo or a text file.",
     fileRead: "We couldn't open this file. Try another one, or paste the text.",
-    fileEmpty: "There's no text in this file. It may be a scan or a photo. Paste the text instead.",
+    fileEmpty: "There's no text in this file. Try another one, or paste the text.",
+    fileBusy: "We can't read this file right now. Paste the text of your CV instead, or try again later.",
     tooShort: "Add a bit more text first.",
     busy: "Too many people are using this right now. Wait a minute and try again.",
     failed: "That didn't work. Nothing was lost. Please try again.",

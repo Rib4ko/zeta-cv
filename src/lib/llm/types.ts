@@ -1,8 +1,15 @@
+/** A document or picture the AI reads itself, in base64. */
+export interface LlmFile {
+  mimeType: string;
+  data: string;
+}
+
 export interface LlmRequest {
   system: string;
   user: string;
   /** JSON schema of the answer. Every object lists all its keys as required (Groq strict mode). */
   schema: { name: string; schema: object };
+  files?: LlmFile[];
 }
 
 export interface LlmReply {

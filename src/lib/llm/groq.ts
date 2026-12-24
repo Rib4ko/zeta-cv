@@ -4,9 +4,10 @@ const TIMEOUT_MS = 30_000;
 /** Groq retires models often, so an unknown one just moves on to the next. */
 const MODELS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
 
-export async function askGroq({ system, user, schema }: LlmRequest): Promise<LlmReply> {
+export async function askGroq({ system, user, schema, files }: LlmRequest): Promise<LlmReply> {
   const apiKey = process.env.GROQ_API_KEY?.trim();
   const models = [...new Set([process.env.GROQ_MODEL?.trim() || MODELS[0], ...MODELS])];
+  if (files?.length) return { model: models[0], error: "Groq is only asked about text." };
   if (!apiKey) return { model: models[0], error: "GROQ_API_KEY is not configured." };
 
   let error = "";

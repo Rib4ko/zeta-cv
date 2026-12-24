@@ -47,7 +47,7 @@ export const fr: Messages = {
   import: {
     title: "Ajoutez votre CV",
     choose: "Choisir un fichier",
-    formats: "PDF, Word ou texte. Vous pouvez aussi le déposer ici.",
+    formats: "PDF, Word, photo de votre CV ou texte.",
     paste: "Ou collez le texte",
     pastePlaceholder: "Collez votre CV ici",
     read: "Remplir mes informations",
@@ -57,7 +57,7 @@ export const fr: Messages = {
     manual: "Remplir moi-même",
     success: "Vos informations sont remplies. Vérifiez-les.",
     privacy:
-      "Pour remplir le formulaire, le texte de votre CV est envoyé à un service d’IA. Le CV lui-même est enregistré uniquement dans ce navigateur.",
+      "Pour remplir le formulaire, votre fichier ou votre texte est envoyé à un service d’IA (Google ou Groq). Nous ne le gardons pas : votre CV est enregistré uniquement dans ce navigateur.",
   },
   details: {
     title: "Vos informations",
@@ -296,9 +296,10 @@ export const fr: Messages = {
     toolbar: (what) => `Modifier : ${what}`,
   },
   errors: {
-    fileType: "Ce type de fichier n’est pas pris en charge. Utilisez un PDF, un fichier Word (.docx) ou un texte.",
+    fileType: "Ce type de fichier n’est pas pris en charge. Utilisez un PDF, un fichier Word (.docx), une photo ou un texte.",
     fileRead: "Impossible d’ouvrir ce fichier. Essayez-en un autre ou collez le texte.",
-    fileEmpty: "Ce fichier ne contient pas de texte. C’est peut-être un scan ou une photo. Collez plutôt le texte.",
+    fileEmpty: "Ce fichier ne contient pas de texte. Essayez-en un autre ou collez le texte.",
+    fileBusy: "Nous ne pouvons pas lire ce fichier pour le moment. Collez plutôt le texte de votre CV, ou réessayez plus tard.",
     tooShort: "Ajoutez d’abord un peu plus de texte.",
     busy: "Trop de personnes utilisent ce service en ce moment. Attendez une minute, puis réessayez.",
     failed: "Cela n’a pas fonctionné. Rien n’est perdu. Réessayez.",

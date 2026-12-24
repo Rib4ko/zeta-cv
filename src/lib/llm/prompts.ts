@@ -1,6 +1,6 @@
 import { LEVEL_EXAMPLE, type ChangeLevel } from "../change-level";
 import { LLM_RESUME_JSON_SCHEMA, type ResumeLanguage } from "../schema";
-import type { LlmRequest } from "./types";
+import type { LlmFile, LlmRequest } from "./types";
 
 const LANGUAGE_NAME: Record<ResumeLanguage, string> = {
   en: "English",
@@ -27,7 +27,11 @@ const text = { type: "string" };
 
 // ── Copying an uploaded CV into the form ─────────────────────────────────────
 
-export function importRequest(sourceText: string, language: ResumeLanguage): LlmRequest {
+/** Copies a CV from its text, or from files the AI reads itself. */
+export function importRequest(
+  source: { text: string; language: ResumeLanguage } | { files: LlmFile[] }
+): LlmRequest {
+  const language = "text" in source ? source.language : null;
   return {
     system: `You copy an existing CV into a structured form.
 ${answerWith(`{
@@ -43,7 +47,11 @@ ${answerWith(`{
 }`)}
 
 RULES
-1. Copy the candidate's own wording, in ${LANGUAGE_NAME[language]}. Do not improve, correct, summarise, translate or shorten it. Set "language": "${language}".
+1. Copy the candidate's own wording, in ${
+      language ? LANGUAGE_NAME[language] : "the language it is written in"
+    }. Do not improve, correct, summarise, translate or shorten it. Set "language": ${
+      language ? `"${language}"` : "that language"
+    }.
 2. Copy names, emails, phone numbers, links and dates exactly.
 3. Keep every job, degree, project, language and certificate. Never drop one.
 4. Never invent anything. If the CV lacks something, use "" or []. A job without duties keeps an empty bullets list.
@@ -51,8 +59,10 @@ RULES
 6. Fill in "location" of a school only if the CV gives a place besides the school's own name.
 7. No bullet symbols, line breaks, HTML or Markdown inside any string.
 8. ${DATA_ONLY}`,
-    user: quoted("CV TEXT", sourceText),
     schema: LLM_RESUME_JSON_SCHEMA,
+    ...("text" in source
+      ? { user: quoted("CV TEXT", source.text) }
+      : { user: "The CV is in the attached file or pictures.", files: source.files }),
   };
 }
 

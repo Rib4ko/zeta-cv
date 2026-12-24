@@ -45,11 +45,14 @@ import {
   type ResumePath,
 } from "@/lib/edit-resume";
 import { useI18n } from "@/lib/i18n/context";
+import { MAX_IMPORT_TEXT, MIN_IMPORT_TEXT } from "@/lib/import-limits";
 import { detectLanguage, getDirection } from "@/lib/language";
 import {
   DEFAULT_PHOTO_CROP,
-  extractTextFromFile,
+  fileKind,
   loadRawProfilePhoto,
+  readCvFile,
+  type CvFile,
   type PhotoCrop,
 } from "@/lib/parse-input";
 import {
@@ -635,14 +638,20 @@ export function useWorkspace() {
   const cancel = () => abortRef.current?.abort();
 
   /** The AI's answer, or null when it failed (the reason is on screen) or was cancelled. */
-  const ask = async (task: "import" | "improve", body: object) => {
+  const ask = async (
+    task: "import" | "improve",
+    body: object,
+    messages: Partial<Record<TailorError, string>> = {}
+  ) => {
     const controller = new AbortController();
     abortRef.current = controller;
     setBusy(task);
     setProblem(null);
     setNotice(null);
     const say = (error: TailorError | "offline") =>
-      setProblem(error === "invalid" ? t.errors.tooShort : t.errors[error]);
+      setProblem(
+        { ...t.errors, invalid: t.errors.tooShort, ...messages }[error]
+      );
     try {
       const res = await fetch("/api/tailor", {
         method: "POST",
@@ -661,12 +670,18 @@ export function useWorkspace() {
     return null;
   };
 
-  const importCv = async (text: string) => {
-    if (text.trim().length < 10) {
+  const importCv = async (text: string, files: CvFile["files"] = []) => {
+    const isLong = text.trim().length >= MIN_IMPORT_TEXT;
+    if (!isLong && !files.length) {
       setProblem(t.errors.tooShort);
       return;
     }
-    const answer = await ask("import", { sourceText: text, language: detectLanguage(text) });
+    const answer = await ask(
+      "import",
+      { sourceText: text.slice(0, MAX_IMPORT_TEXT), language: detectLanguage(text), files },
+      // Trying again helps less here than pasting the text, which other AI services can read too.
+      isLong ? {} : { busy: t.errors.fileBusy, failed: t.errors.fileRead, invalid: t.errors.fileRead }
+    );
     if (!answer) return;
     const { photoDataUrl } = snapshotRef.current.doc.basics;
     const next = {
@@ -681,22 +696,22 @@ export function useWorkspace() {
 
   const importFile = async (file: File) => {
     setProblem(null);
-    if (!/\.(pdf|docx|txt|md)$/i.test(file.name)) {
+    if (!fileKind(file)) {
       setProblem(t.errors.fileType);
       return;
     }
     setBusy("opening");
-    let text = "";
+    let cv: CvFile | null = null;
     try {
-      text = await extractTextFromFile(file);
-      if (!text) setProblem(t.errors.fileEmpty);
+      cv = await readCvFile(file);
+      if (!cv.text && !cv.files.length) setProblem(t.errors.fileEmpty);
     } catch {
       setProblem(t.errors.fileRead);
     }
     setBusy(null);
-    if (!text) return;
-    setSourceText(text);
-    await importCv(text);
+    if (!cv || (!cv.text && !cv.files.length)) return;
+    setSourceText(cv.text);
+    await importCv(cv.text, cv.files);
   };
 
   /** Always starts from the user's own text, so trying several versions never piles up changes. */

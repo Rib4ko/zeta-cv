@@ -17,7 +17,7 @@ export async function askGemini(request: LlmRequest): Promise<LlmReply> {
   return { ...second, rateLimited: second.rateLimited || reply.rateLimited };
 }
 
-async function askModel(model: string, { system, user, schema }: LlmRequest): Promise<LlmReply> {
+async function askModel(model: string, { system, user, schema, files = [] }: LlmRequest): Promise<LlmReply> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) return { model, error: "GEMINI_API_KEY is not configured." };
 
@@ -31,7 +31,7 @@ async function askModel(model: string, { system, user, schema }: LlmRequest): Pr
   ];
   const body = JSON.stringify({
     systemInstruction: { parts: [{ text: system }] },
-    contents: [{ role: "user", parts: [{ text: user }] }],
+    contents: [{ role: "user", parts: [...files.map((inlineData) => ({ inlineData })), { text: user }] }],
     generationConfig: {
       temperature: TEMPERATURE,
       responseMimeType: "application/json",

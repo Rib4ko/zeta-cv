@@ -1,16 +1,18 @@
-import { ResumeDocumentSchema, type ResumeDocument, type ResumeLanguage } from "../schema";
+import { LanguageSchema, ResumeDocumentSchema, type ResumeDocument, type ResumeLanguage } from "../schema";
 import { getDirection } from "../language";
 import { cleanPlainText } from "../utils";
 
 /**
  * Strips stray markdown bullets, horizontal dividers, and weird spacing before validating with Zod.
+ * Without a target language, the CV is in the one the AI says it is.
  */
-export function normalizeLlmResume(json: unknown, targetLanguage: ResumeLanguage): ResumeDocument {
+export function normalizeLlmResume(json: unknown, targetLanguage?: ResumeLanguage): ResumeDocument {
   const parsed = json as Partial<ResumeDocument>;
+  const language = targetLanguage ?? LanguageSchema.parse(parsed.language);
 
   const cleaned: ResumeDocument = {
-    language: targetLanguage,
-    direction: getDirection(targetLanguage),
+    language,
+    direction: getDirection(language),
     basics: {
       name: cleanPlainText(parsed.basics?.name ?? ""),
       headline: cleanPlainText(parsed.basics?.headline ?? ""),
