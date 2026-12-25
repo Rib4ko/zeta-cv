@@ -74,9 +74,10 @@ import { shareFile } from "@/lib/share";
 import { deleteCv, loadCvs, saveCv, type SavedCv } from "@/lib/storage";
 import { TEMPLATE_LAYOUTS } from "@/lib/templates";
 import { slugifyFilename } from "@/lib/utils";
-import { countStep } from "@/lib/visits";
+import { countStep as countVisit } from "@/lib/visits";
 import { ownText } from "@/lib/versions";
 import { EDIT_BAR_ID, pathAtDepth, pathDepth, type SheetSelection } from "./resume/SheetEditor";
+import { usePlay } from "./play/PlayContext";
 import { screen, useNav, type Nav, type Panel } from "./useNav";
 
 /** The uncropped upload plus the crop chosen for it, so a photo can be re-cropped later. */
@@ -135,6 +136,7 @@ function previewMode(at: { isDesktop: boolean; nav: Nav; isBlank: boolean }): Pr
 export function useWorkspace() {
   const { t, lang } = useI18n();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const { store, game, mark, answerFor } = usePlay();
 
   const [cvId, setCvId] = useState("");
   const [doc, setDoc] = useState<ResumeDocument>(() => blankResume(lang));
@@ -175,6 +177,12 @@ export function useWorkspace() {
     after: ResumeDocument;
     label: string;
   } | null>(null);
+
+  /** Tests of the games are not visits. */
+  const countStep: typeof countVisit = (step) => {
+    if (!game) countVisit(step);
+    else if (step === "cv-downloaded" || step === "cv-sent") mark(snapshotRef.current.cvId, "sent");
+  };
 
   const abortRef = useRef<AbortController | null>(null);
   /** Versions made since the page was opened, so going back to one is instant. */
@@ -242,7 +250,7 @@ export function useWorkspace() {
   // ── Saving ────────────────────────────────────────────────────────────────
 
   useEffect(() => {
-    const saved = loadAutosave(window.localStorage);
+    const saved = loadAutosave(store);
     if (saved) {
       setCvId(saved.cvId);
       setDoc(saved.doc);
@@ -265,7 +273,7 @@ export function useWorkspace() {
     // A reload keeps the open form, and a new visit returns to the last step.
     const open = window.history.state?.zeta;
     restore(open?.step === saved?.step && open ? open : screen(saved?.step ?? "start"));
-    setCvs(loadCvs(window.localStorage));
+    setCvs(loadCvs(store));
     setHydrated(true);
   }, [restore]);
 
@@ -274,7 +282,7 @@ export function useWorkspace() {
     const json = serializeAutosave(state);
     // Skipping unchanged work also stops an idle second tab from overwriting newer edits.
     if (json === savedJsonRef.current) return;
-    const result = writeAutosave(window.localStorage, state);
+    const result = writeAutosave(store, state);
     if (result !== "failed") savedJsonRef.current = json;
     setSaveState(result === "saved" && isBlankResume(state.doc) ? null : result);
   }, []);
@@ -568,7 +576,7 @@ export function useWorkspace() {
     commitActiveField();
     const s = snapshotRef.current;
     if (isBlankResume(s.doc)) return true;
-    const ok = saveCv(window.localStorage, {
+    const ok = saveCv(store, {
       id: s.cvId,
       updatedAt: new Date().toISOString(),
       template: s.template,
@@ -580,7 +588,7 @@ export function useWorkspace() {
       doc: s.doc,
       improvement: lightImprovement(s.improvement),
     });
-    setCvs(loadCvs(window.localStorage));
+    setCvs(loadCvs(store));
     if (!ok) setProblem(t.cvs.full);
     return ok;
   };
@@ -644,8 +652,8 @@ export function useWorkspace() {
   };
 
   const removeCv = (id: string) => {
-    deleteCv(window.localStorage, id);
-    setCvs(loadCvs(window.localStorage));
+    deleteCv(store, id);
+    setCvs(loadCvs(store));
     if (id !== snapshotRef.current.cvId) return;
     setCvId(newCvId());
     setDoc(blankResume(lang));
@@ -679,6 +687,8 @@ export function useWorkspace() {
         { ...t.errors, invalid: t.errors.tooShort, ...messages }[error]
       );
     try {
+      const ready = await answerFor(task, body, controller.signal);
+      if (ready) return ready as T;
       const res = await fetch("/api/tailor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

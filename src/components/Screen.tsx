@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import { ChevronLeft } from "lucide-react";
 import { useT } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
+import { GameStrip } from "./play/GameBoard";
 import type { Nav } from "./useNav";
 import { useCv } from "./useWorkspace";
 
@@ -67,7 +68,10 @@ export function Screen({
           {title}
         </h1>
         {intro && <p className="mt-2 text-[17px] leading-snug text-ink-2 text-pretty">{intro}</p>}
-        <div className="mt-6 space-y-7">{children}</div>
+        <div className="mt-6 space-y-7">
+          {!parent && <GameStrip />}
+          {children}
+        </div>
       </div>
       {actions && (
         <div className="sticky bottom-0 z-20 flex gap-3 border-t border-line bg-canvas/95 px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl lg:px-6">

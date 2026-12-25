@@ -6,13 +6,15 @@ import { Screen } from "@/components/Screen";
 import { Button, Group, Problem, Row, Segmented } from "@/components/ui";
 import { screen } from "@/components/useNav";
 import { useCv } from "@/components/useWorkspace";
+import { GameBoard } from "@/components/play/GameBoard";
+import { usePlay } from "@/components/play/PlayContext";
 import { levelsFor } from "@/lib/change-level";
 import { openChecks } from "@/lib/claim-check";
-import { hasText } from "@/lib/edit-resume";
 import { useT } from "@/lib/i18n/context";
 import { resumeToText } from "@/lib/resume-text";
-import type { AiChange, HiddenPart } from "@/lib/schema";
+import type { HiddenPart } from "@/lib/schema";
 import { mentions } from "@/lib/utils";
+import { Change, changesIn } from "./Changes";
 import { ScoreCard, Tips } from "./ScoreCard";
 import { Working } from "./StartStep";
 
@@ -22,26 +24,34 @@ const FEW = 3;
 export function ResultScreen({ onAgain }: { onAgain: () => void }) {
   const t = useT();
   const cv = useCv();
+  const { game } = usePlay();
   const [showAll, setShowAll] = useState(false);
   const { improvement, doc } = cv;
   if (!improvement) return null;
   const busy = cv.busy === "improve";
-  // Added lines that still need a check are listed above already, so they are not repeated.
-  const open = openChecks(doc);
-  const changes = doc.aiChanges.filter(
-    (c) =>
-      hasText(c.revised) &&
-      c.original !== c.revised &&
-      (hasText(c.original) || !open.some((o) => o.revised === c.revised))
-  );
+  const changes = changesIn(doc);
   const shown = showAll || changes.length <= FEW + 1 ? changes : changes.slice(0, FEW);
   const cvText = resumeToText(doc);
   const { offer, hidden } = improvement;
 
+  const versions = (
+    <Segmented
+      label={t.job.version}
+      value={improvement.level}
+      options={levelsFor(cv.jobDescription).map((value) => ({
+        value,
+        label: t.job.levels[value].short,
+      }))}
+      onChange={(value) => value !== improvement.level && cv.improve(value)}
+      disabled={busy}
+    />
+  );
+  const playing = game && offer ? { ...improvement, offer } : null;
+
   return (
     <Screen
       title={t.job.resultTitle}
-      intro={changes.length || open.length ? t.job.resultIntro : t.job.noChanges}
+      intro={playing ? undefined : changes.length || openChecks(doc).length ? t.job.resultIntro : t.job.noChanges}
       actions={
         busy ? (
           <Button variant="gray" className="flex-1" onClick={cv.cancel}>
@@ -54,24 +64,16 @@ export function ResultScreen({ onAgain }: { onAgain: () => void }) {
         )
       }
     >
-      <Segmented
-        label={t.job.version}
-        value={improvement.level}
-        options={levelsFor(cv.jobDescription).map((value) => ({
-          value,
-          label: t.job.levels[value].short,
-        }))}
-        onChange={(value) => value !== improvement.level && cv.improve(value)}
-        disabled={busy}
-      />
+      {!playing && versions}
       {busy ? (
         <Working>{t.job.improving}</Working>
       ) : (
         <>
           <Problem>{cv.problem}</Problem>
-          {offer && <ScoreCard offer={offer} before={improvement.before} />}
+          {playing && <GameBoard played={playing} />}
+          {offer && !playing && <ScoreCard offer={offer} before={improvement.before} />}
           <ChecksToMake />
-          {offer && <Tips offer={offer} />}
+          {offer && !playing && <Tips offer={offer} />}
           {hidden.length > 0 && <Hidden parts={hidden} />}
           {changes.length > 0 && (
             <Group title={t.job.changes}>
@@ -107,6 +109,7 @@ export function ResultScreen({ onAgain }: { onAgain: () => void }) {
               })}
             </Group>
           )}
+          {playing && versions}
           <Group>
             <Row label={t.job.again} tone="tint" chevron={false} onClick={onAgain} />
             <Row label={t.job.undoAll} tone="danger" chevron={false} onClick={cv.undoImprovement} />
@@ -138,37 +141,5 @@ function Hidden({ parts }: { parts: HiddenPart[] }) {
         <Row label={t.job.hidden.show} tone="tint" chevron={false} onClick={() => setOpen(true)} />
       )}
     </Group>
-  );
-}
-
-function Change({ change: { section, target, original, revised } }: { change: AiChange }) {
-  const t = useT();
-  const names: Record<string, string> = {
-    basics: t.fields.headline,
-    summary: t.details.summary,
-    skills: t.details.skills,
-  };
-  const where = target || names[section];
-  return (
-    <div className="space-y-2.5 px-4 py-4">
-      {hasText(where) && (
-        <p dir="auto" className="text-[16px] font-semibold leading-snug">
-          {where}
-        </p>
-      )}
-      {hasText(original) && <Version label={t.job.before} text={original} muted />}
-      <Version label={hasText(original) ? t.job.after : t.details.added} text={revised} />
-    </div>
-  );
-}
-
-function Version({ label, text, muted }: { label: string; text: string; muted?: boolean }) {
-  return (
-    <div>
-      <p className="text-[14px] text-ink-2">{label}</p>
-      <p dir="auto" className={`text-[16px] leading-snug ${muted ? "text-ink-2" : ""}`}>
-        {text}
-      </p>
-    </div>
   );
 }

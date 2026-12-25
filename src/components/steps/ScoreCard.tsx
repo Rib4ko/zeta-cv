@@ -53,7 +53,19 @@ const PANEL: Record<Gap, Panel> = {
 const FEW = 6;
 
 /** What would raise the score, the most important first. */
-export function Tips({ offer }: { offer: JobOffer }) {
+export function Tips({
+  offer,
+  title,
+  rest = false,
+  withoutExperience = false,
+}: {
+  offer: JobOffer;
+  title?: string;
+  /** Leaves out what a game has asked about already. */
+  rest?: boolean;
+  /** The game has its own button for it. */
+  withoutExperience?: boolean;
+}) {
   const t = useT();
   const cv = useCv();
   const { doc } = cv;
@@ -63,24 +75,27 @@ export function Tips({ offer }: { offer: JobOffer }) {
 
   const asks = offer.asks
     .map((ask, index) => ({ ask, index, state: askState(doc, ask) }))
-    .filter(({ state }) => state !== "shown")
+    .filter(({ ask, state }) => state !== "shown" && !(rest && state === "missing" && ask.kind !== "diploma"))
     // Adding one keeps it in its place, so the list does not jump under the finger.
     .sort((a, b) => Number(b.ask.must) - Number(a.ask.must));
   const gaps = gapsIn(doc);
   const shown = showAll || asks.length <= FEW + 1 ? asks : asks.slice(0, FEW);
 
+  if (withoutExperience && !asks.length && !gaps.length) return null;
   return (
-    <Group title={score.raise} note={asks.length ? score.onlyTrue : gaps.length ? undefined : score.complete}>
-      <Row
-        leading={
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-tint text-white">
-            <Plus className="h-5 w-5" aria-hidden="true" />
-          </span>
-        }
-        label={<span className="font-semibold">{score.addExperience}</span>}
-        hint={offer.field === "different" ? score.addExperienceNewField : score.addExperienceHint}
-        onClick={() => newJob()}
-      />
+    <Group title={title ?? score.raise} note={asks.length ? score.onlyTrue : gaps.length ? undefined : score.complete}>
+      {!withoutExperience && (
+        <Row
+          leading={
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-tint text-white">
+              <Plus className="h-5 w-5" aria-hidden="true" />
+            </span>
+          }
+          label={<span className="font-semibold">{score.addExperience}</span>}
+          hint={offer.field === "different" ? score.addExperienceNewField : score.addExperienceHint}
+          onClick={() => newJob()}
+        />
+      )}
       {gaps.map((gap) => (
         <Row
           key={gap}

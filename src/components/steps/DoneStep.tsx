@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { ChecksToMake } from "@/components/ChecksToMake";
+import { GameEnd } from "@/components/play/GameBoard";
 import { Screen } from "@/components/Screen";
 import { Button, Group, Problem, Row } from "@/components/ui";
 import { screen } from "@/components/useNav";
@@ -58,6 +59,7 @@ export function DoneStep() {
       }
     >
       <Problem>{cv.problem}</Problem>
+      <GameEnd />
       <TooLong />
       {gaps.length > 0 && (
         <Group>

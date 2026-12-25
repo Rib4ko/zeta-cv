@@ -1,0 +1,294 @@
+{
+ "document": {
+  "language": "fr",
+  "direction": "ltr",
+  "basics": {
+   "name": "Yassine Testeur",
+   "headline": "Commercial",
+   "location": "Casablanca",
+   "phone": "+212 6 00 11 22 33",
+   "email": "test@example.com",
+   "links": []
+  },
+  "summary": "Présentation de solutions aux clients et collecte de leurs besoins, ainsi que création de tableaux de bord pour l'équipe commerciale. Titulaire d'un diplôme d'ingénieur en informatique, à la recherche d'un poste de commercial.",
+  "experience": [
+   {
+    "id": "exp-1",
+    "role": "Ingénieur IA",
+    "company": "DataNova",
+    "location": "Casablanca",
+    "period": "2023 - présent",
+    "bullets": [
+     "Présentation des solutions aux clients et collecte de leurs besoins",
+     "Déploiement de chatbots pour le service client de 3 banques"
+    ]
+   },
+   {
+    "id": "exp-2",
+    "role": "Stagiaire data scientist",
+    "company": "Atlas Telecom",
+    "location": "Rabat",
+    "period": "2022",
+    "bullets": [
+     "Création de tableaux de bord pour l'équipe commerciale"
+    ]
+   }
+  ],
+  "projects": [],
+  "education": [
+   {
+    "id": "edu-1",
+    "degree": "Diplôme d'ingénieur en informatique",
+    "school": "ENSIAS",
+    "location": "Rabat",
+    "period": "2019 - 2022",
+    "details": ""
+   }
+  ],
+  "skills": [
+   {
+    "group": "Relation client",
+    "items": [
+     "Présentation des solutions",
+     "Collecte des besoins",
+     "Python",
+     "Power BI"
+    ]
+   },
+   {
+    "group": "Outils et données",
+    "items": [
+     "Tableaux de bord"
+    ]
+   }
+  ],
+  "languages": [
+   "Arabe (langue maternelle)",
+   "Français (courant)",
+   "Anglais (courant)"
+  ],
+  "certifications": [],
+  "targetKeywordsMatched": [],
+  "aiChanges": [
+   {
+    "section": "basics",
+    "target": "",
+    "original": "Ingénieur IA",
+    "revised": "Commercial",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   },
+   {
+    "section": "summary",
+    "target": "",
+    "original": "Ingénieur en intelligence artificielle avec 3 ans d'expérience en machine learning.",
+    "revised": "Présentation de solutions aux clients et collecte de leurs besoins, ainsi que création de tableaux de bord pour l'équipe commerciale. Titulaire d'un diplôme d'ingénieur en informatique, à la recherche d'un poste de commercial.",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   },
+   {
+    "section": "experience",
+    "target": "Ingénieur IA",
+    "original": "Déploiement de chatbots LLM pour le service client de 3 banques",
+    "revised": "Déploiement de chatbots pour le service client de 3 banques",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   },
+   {
+    "section": "experience",
+    "target": "Stagiaire data scientist",
+    "original": "Création de tableaux de bord Power BI pour l'équipe commerciale",
+    "revised": "Création de tableaux de bord pour l'équipe commerciale",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   },
+   {
+    "section": "projects",
+    "target": "Classification d'images médicales",
+    "original": "Réseau de neurones pour classer des radios avec PyTorch",
+    "revised": "Réseau de neurones pour classer des radios",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   },
+   {
+    "section": "skills",
+    "target": "",
+    "original": "",
+    "revised": "Présentation des solutions, Collecte des besoins, Tableaux de bord, Pipelines de données",
+    "changeType": "added",
+    "reason": "",
+    "ungroundedClaim": false
+   }
+  ],
+  "openBlanks": [
+   "header",
+   "summary"
+  ]
+ },
+ "missing": [
+  "Opera PMS",
+  "Excel"
+ ],
+ "hidden": [
+  {
+   "section": "experience",
+   "id": "exp-1",
+   "text": "Développement de modèles de détection de fraude",
+   "original": [
+    "Développement de modèles de détection de fraude avec PyTorch"
+   ]
+  },
+  {
+   "section": "experience",
+   "id": "exp-1",
+   "text": "Mise en place de pipelines de données",
+   "original": [
+    "Mise en place de pipelines de données avec Airflow et Docker"
+   ]
+  },
+  {
+   "section": "experience",
+   "id": "exp-2",
+   "text": "Nettoyage de données clients",
+   "original": [
+    "Nettoyage de données clients en SQL"
+   ]
+  },
+  {
+   "section": "projects",
+   "id": "proj-1",
+   "text": "Classification d'images médicales",
+   "original": [
+    "Réseau de neurones pour classer des radios avec PyTorch"
+   ],
+   "project": {
+    "id": "proj-1",
+    "name": "Classification d'images médicales",
+    "meta": "",
+    "description": "Réseau de neurones pour classer des radios"
+   }
+  },
+  {
+   "section": "skills",
+   "id": "Relation client",
+   "text": "PyTorch",
+   "original": [
+    "PyTorch"
+   ]
+  },
+  {
+   "section": "skills",
+   "id": "Relation client",
+   "text": "SQL",
+   "original": [
+    "SQL"
+   ]
+  },
+  {
+   "section": "skills",
+   "id": "Relation client",
+   "text": "Airflow",
+   "original": [
+    "Airflow"
+   ]
+  },
+  {
+   "section": "skills",
+   "id": "Relation client",
+   "text": "Docker",
+   "original": [
+    "Docker"
+   ]
+  }
+ ],
+ "offer": {
+  "title": "Commercial",
+  "sector": "sales",
+  "field": "different",
+  "asks": [
+   {
+    "job": "prospection de nouveaux clients",
+    "cv": "Prospection de nouveaux clients",
+    "kind": "task",
+    "must": true,
+    "met": false
+   },
+   {
+    "job": "négociation des tarifs",
+    "cv": "Négociation des tarifs",
+    "kind": "task",
+    "must": true,
+    "met": false
+   },
+   {
+    "job": "fidélisation de la clientèle",
+    "cv": "Fidélisation de la clientèle",
+    "kind": "task",
+    "must": true,
+    "met": false
+   },
+   {
+    "job": "organisation de séminaires",
+    "cv": "Organisation de séminaires",
+    "kind": "task",
+    "must": true,
+    "met": false
+   },
+   {
+    "job": "reporting hebdomadaire",
+    "cv": "Reporting hebdomadaire",
+    "kind": "task",
+    "must": true,
+    "met": false
+   },
+   {
+    "job": "Bac+2",
+    "cv": "Bac+2",
+    "kind": "diploma",
+    "must": true,
+    "met": true
+   },
+   {
+    "job": "français",
+    "cv": "Français",
+    "kind": "language",
+    "must": true,
+    "met": true
+   },
+   {
+    "job": "anglais",
+    "cv": "Anglais",
+    "kind": "language",
+    "must": true,
+    "met": true
+   },
+   {
+    "job": "Excel",
+    "cv": "Excel",
+    "kind": "tool",
+    "must": true,
+    "met": false
+   },
+   {
+    "job": "Opera PMS",
+    "cv": "Opera PMS",
+    "kind": "tool",
+    "must": false,
+    "met": false
+   },
+   {
+    "job": "permis B",
+    "cv": "Permis B",
+    "kind": "licence",
+    "must": true,
+    "met": false
+   }
+  ],
+  "fits": []
+ }
+}
