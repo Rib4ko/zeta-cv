@@ -107,6 +107,15 @@ export function useNav(locked: boolean, guided: boolean, beforeMove: () => void)
     [show]
   );
 
+  // Every screen starts at its top, but on the way back browsers scroll to where the page was before.
+  useEffect(() => {
+    if (!guided) return;
+    window.history.scrollRestoration = "manual";
+    return () => {
+      window.history.scrollRestoration = "auto";
+    };
+  }, [guided]);
+
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {
       const next: Nav | undefined = e.state?.zeta;
