@@ -185,8 +185,6 @@ export const ar: Messages = {
       adapt: "تكييفها مع عرض عمل",
       adaptHint: "الصق العرض وشاهد نتيجة ATS",
       edit: "تصحيح معلوماتي",
-      photo: "إضافة صورة",
-      changePhoto: "تغيير الصورة",
       design: "تغيير التصميم",
       another: "إنشاء سيرة أخرى",
     },

@@ -182,8 +182,6 @@ export const en = {
       adapt: "Adapt it to a job post",
       adaptHint: "Paste the post and see your ATS score",
       edit: "Correct my details",
-      photo: "Add a photo",
-      changePhoto: "Change the photo",
       design: "Change the design",
       another: "Make another CV",
     },

@@ -18,9 +18,9 @@ function readPhotoHidden(): boolean {
 
 /**
  * The photo, or a place for one. Its X takes both away and leaves a small button, so the photo can
- * still be added later.
+ * still be added later. `quiet` is for a screen that shows problems itself.
  */
-export function PhotoHolder() {
+export function PhotoHolder({ quiet = false }: { quiet?: boolean }) {
   const t = useT();
   const cv = useCv();
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -108,7 +108,7 @@ export function PhotoHolder() {
           )}
         </>
       )}
-      <Problem>{cv.problem}</Problem>
+      {!quiet && <Problem>{cv.problem}</Problem>}
       <input
         ref={inputRef}
         type="file"

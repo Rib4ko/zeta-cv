@@ -85,11 +85,15 @@ export function KarimWait({ text }: { text?: string }) {
   );
 }
 
-/** He sits at his table and waits for the first customer. */
+/** He sits at his table and waits for the next customer. */
+export function KarimWaiting() {
+  return <Scene moment={(now) => ({ ...momentWaiting(now, 0), act: "wait" })} still={{ ...momentWaiting(1, 0), act: "wait" }} />;
+}
+
 export function KarimWelcome() {
   return (
     <div className="mx-auto w-full max-w-[460px] overflow-hidden rounded-[18px]">
-      <Scene moment={(now) => ({ ...momentWaiting(now, 0), act: "wait" })} still={{ ...momentWaiting(1, 0), act: "wait" }} />
+      <KarimWaiting />
     </div>
   );
 }

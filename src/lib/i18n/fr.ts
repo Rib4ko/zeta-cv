@@ -184,8 +184,6 @@ export const fr: Messages = {
       adapt: "Adapter à une offre",
       adaptHint: "Collez l’offre et voyez votre score ATS",
       edit: "Corriger mes infos",
-      photo: "Ajouter une photo",
-      changePhoto: "Changer la photo",
       design: "Changer de modèle",
       another: "Faire un autre CV",
     },
