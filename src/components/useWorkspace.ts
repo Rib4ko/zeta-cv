@@ -77,7 +77,7 @@ import { slugifyFilename } from "@/lib/utils";
 import { countStep as countVisit } from "@/lib/visits";
 import { ownText } from "@/lib/versions";
 import { EDIT_BAR_ID, pathAtDepth, pathDepth, type SheetSelection } from "./resume/SheetEditor";
-import { usePlay } from "./play/PlayContext";
+import { useTrial } from "./trial/TrialContext";
 import { screen, useNav, type Nav, type Panel } from "./useNav";
 
 /** The uncropped upload plus the crop chosen for it, so a photo can be re-cropped later. */
@@ -136,7 +136,7 @@ function previewMode(at: { isDesktop: boolean; nav: Nav; isBlank: boolean }): Pr
 export function useWorkspace() {
   const { t, lang } = useI18n();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
-  const { store, game, mark, answerFor } = usePlay();
+  const { on: trial, store, answerFor } = useTrial();
 
   const [cvId, setCvId] = useState("");
   const [doc, setDoc] = useState<ResumeDocument>(() => blankResume(lang));
@@ -178,10 +178,9 @@ export function useWorkspace() {
     label: string;
   } | null>(null);
 
-  /** Tests of the games are not visits. */
+  /** Trying something on the test page is not a visit. */
   const countStep: typeof countVisit = (step) => {
-    if (!game) countVisit(step);
-    else if (step === "cv-downloaded" || step === "cv-sent") mark(snapshotRef.current.cvId, "sent");
+    if (!trial) countVisit(step);
   };
 
   const abortRef = useRef<AbortController | null>(null);

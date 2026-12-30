@@ -3,7 +3,7 @@ import { ResumeDocumentSchema, type ResumeDocument } from "../schema";
 import type { TailorResponse } from "@/app/api/tailor/route";
 import answer from "./example-answer.json";
 
-/** A made-up person and job, so the games can be tried without a CV and without using the AI. */
+/** A made-up person and job, so a test page can be tried without a CV and without using the AI. */
 export const EXAMPLE_POST = `Commercial (H/F) - Hôtel 4 étoiles, Marrakech
 Missions : prospection de nouveaux clients (entreprises et agences de voyages), négociation des tarifs, fidélisation de la clientèle, organisation de séminaires, reporting hebdomadaire.
 Profil : Bac+2 minimum en commerce ou tourisme, français et anglais courants, maîtrise d'Excel, Opera PMS serait un plus, permis B exigé.`;
