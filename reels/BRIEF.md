@@ -32,12 +32,12 @@ line. Darija is easy to get wrong. If something will not fit, change the size or
 
 ## Sound
 
-- Voice: a Moroccan Darija voice, added after the render with the `darija-reel` skill (the owner asked for it on 2026-12-24). The
+- Voice: no generated voice. The owner adds their own (2026-12-30), so hand over the Darija lines with their start times. The
   picture must still work with the sound off. No whoosh, swoosh, riser, sparkle, glitch or cinematic impact. The owner asked
   for the swooshes to be removed.
 - Music from the kit plus a few real sounds, each caused by something visible, its peak one frame after
   the picture. Rotate or re-pitch (`data-playback-rate`) a repeated sound.
-- Music about 0.5-0.6 volume (the voice script lowers it under the lines), sounds 0.5-0.9. Fade the music out over the last 0.6 s.
+- Music about 0.5-0.6 volume, sounds 0.5-0.9. Fade the music out over the last 0.6 s.
 
 ## Banned
 
