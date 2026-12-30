@@ -4,8 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { STEPS, type Step } from "@/lib/autosave";
 import type { ListKey, ResumePath } from "@/lib/edit-resume";
 
-/** "new-job" is the only one outside Details: an experience added from the Job step. */
-export type PanelSection = "import" | "new-job" | "basics" | "summary" | "links" | ListKey;
+/**
+ * Outside Details: "import" and "ask" (one of Karim's questions) belong to Start, and "new-job" (an
+ * experience added for a job post) to Job.
+ */
+export type PanelSection = "import" | "ask" | "new-job" | "basics" | "summary" | "links" | ListKey;
 
 /** A screen opened inside a step, such as one job in Details. */
 export interface Panel {
@@ -36,14 +39,18 @@ export function panelFor(path: ResumePath): Panel {
 }
 
 const same = (a: Nav | undefined, b: Nav) => JSON.stringify(a) === JSON.stringify(b);
-const depth = ({ step, panel }: Nav) =>
-  STEPS.indexOf(step) * 10 + (panel ? (panel.index === undefined ? 1 : 2) : 0);
+const depth = ({ step, panel }: Nav, guided: boolean) => {
+  // With Karim the finished CV comes right after the questions, and everything else opens from it.
+  const place = guided && step === "done" ? 0.5 : STEPS.indexOf(step);
+  if (panel?.section === "ask") return place * 10 + 1 + (panel.index ?? 0) / 10;
+  return place * 10 + (panel ? (panel.index === undefined ? 1 : 2) : 0);
+};
 
 /**
  * Where the user is. Every move is a browser history entry, so the phone's back button goes back
  * one screen instead of leaving the app.
  */
-export function useNav(locked: boolean, beforeMove: () => void) {
+export function useNav(locked: boolean, guided: boolean, beforeMove: () => void) {
   const [nav, setNav] = useState<Nav>(screen("start"));
   const [backwards, setBackwards] = useState(false);
   const navRef = useRef(nav);
@@ -55,10 +62,10 @@ export function useNav(locked: boolean, beforeMove: () => void) {
   });
 
   const show = useCallback((next: Nav) => {
-    setBackwards(depth(next) < depth(navRef.current));
+    setBackwards(depth(next, guided) < depth(navRef.current, guided));
     navRef.current = next;
     setNav(next);
-  }, []);
+  }, [guided]);
 
   const push = useCallback(
     (next: Nav) => {

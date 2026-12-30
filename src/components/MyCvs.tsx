@@ -82,7 +82,7 @@ export function MyCvs() {
           <Group title={t.cvs.current}>
             {item(cv.cvId, cv.doc, t.header.saved, () => {
               cv.setCvsOpen(false);
-              cv.go(screen("details"));
+              cv.go(screen(cv.guided ? "done" : "details"));
             })}
             <Row label={t.cvs.copy} tone="tint" chevron={false} onClick={cv.copyForAnotherJob} />
           </Group>

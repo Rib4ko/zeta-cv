@@ -74,13 +74,22 @@ function Scene({ moment, still }: { moment: (now: number) => Moment; still: Mome
 }
 
 /** He types the CV while the AI works. */
-export function KarimWait() {
+export function KarimWait({ text }: { text?: string }) {
   const t = useT();
   const [since] = useState(seconds);
   return (
     <div role="status" className="overflow-hidden rounded-[18px] bg-surface">
       <Scene moment={(now) => momentWaiting(now, now - since)} still={momentWaiting(3.4, 12)} />
-      <p className="px-5 py-5 text-center text-[17px] leading-snug text-balance">{t.job.improving}</p>
+      <p className="px-5 py-5 text-center text-[17px] leading-snug text-balance">{text ?? t.job.improving}</p>
+    </div>
+  );
+}
+
+/** He sits at his table and waits for the first customer. */
+export function KarimWelcome() {
+  return (
+    <div className="mx-auto w-full max-w-[460px] overflow-hidden rounded-[18px]">
+      <Scene moment={(now) => ({ ...momentWaiting(now, 0), act: "wait" })} still={{ ...momentWaiting(1, 0), act: "wait" }} />
     </div>
   );
 }

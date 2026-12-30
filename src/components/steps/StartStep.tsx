@@ -11,10 +11,14 @@ import { useCv } from "@/components/useWorkspace";
 import { hasText } from "@/lib/edit-resume";
 import { useT } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
+import { AskScreen, GuidedHome } from "./AskSteps";
 
 export function StartStep() {
   const cv = useCv();
-  return cv.nav.panel?.section === "import" ? <ImportScreen /> : <Welcome />;
+  const { panel } = cv.nav;
+  if (panel?.section === "import") return <ImportScreen />;
+  if (!cv.guided) return <Welcome />;
+  return panel?.section === "ask" ? <AskScreen index={panel.index ?? 0} /> : <GuidedHome />;
 }
 
 function Welcome() {
@@ -59,10 +63,11 @@ function Welcome() {
   );
 }
 
-function PrivacyLink() {
+export function PrivacyLink() {
   const t = useT();
+  const { guided } = useCv();
   return (
-    <Link href="/privacy" className="inline-block py-2 text-tint underline underline-offset-2">
+    <Link href={guided ? "/privacy?from=nouveau" : "/privacy"} className="inline-block py-2 text-tint underline underline-offset-2">
       {t.privacy.link}
     </Link>
   );
@@ -80,7 +85,7 @@ function ImportScreen() {
     <Screen
       title={t.import.title}
       parent={screen("start")}
-      parentLabel={t.steps.start}
+      parentLabel={cv.guided ? undefined : t.steps.start}
       actions={
         busy ? (
           <Button variant="gray" className="flex-1" onClick={cv.cancel} disabled={cv.busy === "opening"}>

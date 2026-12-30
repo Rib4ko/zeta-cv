@@ -9,6 +9,7 @@ import {
   TemplateIdSchema,
   type ResumeDocument,
 } from "./schema";
+import { AnswersSchema, NO_ANSWERS } from "./answers";
 import { blankResume } from "./edit-resume";
 import { ACCENT_PATTERN } from "./templates";
 
@@ -64,6 +65,8 @@ const AutosaveSchema = z.object({
     .nullable()
     .catch(null),
   improvement: ImprovementSchema.nullable().catch(null),
+  /** What somebody has told Karim so far, for a CV that is not made yet. */
+  answers: AnswersSchema.catch(NO_ANSWERS),
 });
 
 export type AutosaveState = z.infer<typeof AutosaveSchema>;

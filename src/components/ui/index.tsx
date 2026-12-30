@@ -157,7 +157,7 @@ export function Field({
   optional,
   ...rest
 }: FieldProps &
-  Pick<React.InputHTMLAttributes<HTMLInputElement>, "type" | "autoComplete" | "inputMode">) {
+  Pick<React.InputHTMLAttributes<HTMLInputElement>, "type" | "autoComplete" | "inputMode" | "list" | "onBlur">) {
   const id = useId();
   return (
     <FieldShell id={id} label={label} optional={optional}>

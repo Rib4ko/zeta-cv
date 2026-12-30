@@ -8,11 +8,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: MESSAGES[await getUiLanguage()].privacy.title };
 }
 
-export default async function PrivacyPage() {
+export default async function PrivacyPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
+  const { from } = await searchParams;
   const t = MESSAGES[await getUiLanguage()].privacy;
   return (
     <main className="mx-auto max-w-[680px] px-4 pb-16 pt-5 lg:pt-10">
-      <Link href="/" className="-ms-2 inline-flex min-h-11 items-center rounded-[10px] px-2 text-[17px] text-tint">
+      <Link href={from === "nouveau" ? "/nouveau" : "/"} className="-ms-2 inline-flex min-h-11 items-center rounded-[10px] px-2 text-[17px] text-tint">
         {t.home}
       </Link>
       <h1 className="mt-2 text-[30px] font-bold leading-[1.2] text-balance lg:text-[34px]">{t.title}</h1>

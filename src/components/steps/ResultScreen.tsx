@@ -49,13 +49,13 @@ export function ResultScreen({ onAgain }: { onAgain: () => void }) {
             {t.common.cancel}
           </Button>
         ) : (
-          <Button className="flex-1" onClick={() => cv.go(screen("design"))}>
-            {t.common.continue}
+          <Button className="flex-1" onClick={() => (cv.guided ? cv.back(screen("done")) : cv.go(screen("design")))}>
+            {cv.guided ? t.guided.ready.see : t.common.continue}
           </Button>
         )
       }
     >
-      <Segmented
+      {!cv.guided && <Segmented
         label={t.job.version}
         value={improvement.level}
         options={levelsFor(cv.jobDescription).map((value) => ({
@@ -64,7 +64,7 @@ export function ResultScreen({ onAgain }: { onAgain: () => void }) {
         }))}
         onChange={(value) => value !== improvement.level && cv.improve(value)}
         disabled={busy}
-      />
+      />}
       {busy ? (
         <Working>{t.job.improving}</Working>
       ) : (

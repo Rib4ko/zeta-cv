@@ -76,9 +76,11 @@ export function Header() {
       <div className="relative flex min-h-14 flex-wrap items-center gap-x-2 px-4 lg:h-full xl:gap-x-3 xl:px-6">
         <Logo className="h-4 w-auto shrink-0 xl:h-5" />
         <SaveState />
-        <div className="hidden lg:block">
-          <StepBar />
-        </div>
+        {!cv.guided && (
+          <div className="hidden lg:block">
+            <StepBar />
+          </div>
+        )}
         <div className="ms-auto flex items-center gap-1">
           <button
             type="button"
@@ -112,9 +114,11 @@ export function Header() {
           </span>
         </div>
       </div>
-      <div className="lg:hidden">
-        <StepBar />
-      </div>
+      {!cv.guided && (
+        <div className="lg:hidden">
+          <StepBar />
+        </div>
+      )}
     </header>
   );
 }

@@ -27,6 +27,7 @@ function Ask({ onDone }: { onDone: () => void }) {
   const t = useT();
   const cv = useCv();
   const [choosing, setChoosing] = useState(false);
+  const [empty, setEmpty] = useState(false);
   const busy = cv.busy === "improve";
 
   if (cv.isBlank) {
@@ -47,8 +48,8 @@ function Ask({ onDone }: { onDone: () => void }) {
 
   return (
     <Screen
-      title={t.job.title}
-      intro={t.job.intro}
+      title={cv.guided ? t.guided.adapt.title : t.job.title}
+      intro={cv.guided ? t.guided.adapt.intro : t.job.intro}
       actions={
         busy ? (
           <Button variant="gray" className="flex-1" onClick={cv.cancel}>
@@ -56,17 +57,23 @@ function Ask({ onDone }: { onDone: () => void }) {
           </Button>
         ) : (
           <>
-            <Button variant="gray" onClick={() => cv.go(screen("design"))}>
-              {t.job.skip}
-            </Button>
+            {!cv.guided && (
+              <Button variant="gray" onClick={() => cv.go(screen("design"))}>
+                {t.job.skip}
+              </Button>
+            )}
             <Button
               className="flex-1"
               onClick={async () => {
+                if (cv.guided && !hasText(cv.jobDescription)) {
+                  setEmpty(true);
+                  return;
+                }
                 await cv.improve();
                 onDone();
               }}
             >
-              {t.job.improve}
+              {cv.guided ? t.guided.adapt.button : t.job.improve}
             </Button>
           </>
         )
@@ -76,7 +83,7 @@ function Ask({ onDone }: { onDone: () => void }) {
         <Working>{t.job.improving}</Working>
       ) : (
         <>
-          <Problem>{cv.problem}</Problem>
+          <Problem>{cv.problem ?? (empty && !hasText(cv.jobDescription) ? t.guided.adapt.missing : null)}</Problem>
           <div>
             <PasteBox
               label={t.job.post}
@@ -84,11 +91,11 @@ function Ask({ onDone }: { onDone: () => void }) {
               value={cv.jobDescription}
               onChange={cv.setJobDescription}
             />
-            {!hasText(cv.jobDescription) && (
+            {!cv.guided && !hasText(cv.jobDescription) && (
               <p className="mt-2 px-4 text-[14px] leading-snug text-ink-2">{t.job.noPost}</p>
             )}
           </div>
-          <ChoiceList
+          {!cv.guided && <ChoiceList
             title={t.job.howMuch}
             value={cv.level}
             options={levelsFor(cv.jobDescription).map((value) => ({
@@ -99,7 +106,7 @@ function Ask({ onDone }: { onDone: () => void }) {
             }))}
             onChange={cv.setLevel}
             note={t.job.tryOthers}
-          />
+          />}
           {choosing ? (
             <section>
               <h2 className="mb-2 px-4 text-[15px] font-semibold">

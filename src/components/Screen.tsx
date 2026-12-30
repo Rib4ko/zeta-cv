@@ -4,10 +4,28 @@ import React, { useEffect, useRef } from "react";
 import { ChevronLeft } from "lucide-react";
 import { useT } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
-import type { Nav } from "./useNav";
+import { screen, type Nav } from "./useNav";
 import { useCv } from "./useWorkspace";
 
 let firstScreen = true;
+
+/** Starts a screen at its top and lets screen readers announce it, except on the first load. */
+export function useScreenStart(): React.RefObject<HTMLHeadingElement | null> {
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+  useEffect(() => {
+    if (firstScreen) {
+      firstScreen = false;
+      return;
+    }
+    if (!headingRef.current) return;
+    window.scrollTo(0, 0);
+    headingRef.current.focus({ preventScroll: true });
+  }, []);
+  return headingRef;
+}
+
+export const TITLE =
+  "text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-balance rtl:leading-[1.35] rtl:tracking-normal lg:text-[34px]";
 
 /** One screen of the app: a title, its content, and the main button in the same place every time. */
 export function Screen({
@@ -15,37 +33,40 @@ export function Screen({
   intro,
   parent,
   parentLabel,
+  top,
   actions,
   children,
 }: {
-  title: string;
+  /** Left out where the title already stands above the CV. */
+  title?: string;
   intro?: React.ReactNode;
   /** Where the back link goes, on screens opened from another one. */
   parent?: Nav;
   parentLabel?: string;
+  /** Above the title, such as how far the questions are. */
+  top?: React.ReactNode;
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const t = useT();
   const cv = useCv();
-  const headingRef = useRef<HTMLHeadingElement | null>(null);
-
-  // Start each screen at its top and let screen readers announce it, except on the first load.
-  useEffect(() => {
-    if (firstScreen) {
-      firstScreen = false;
-      return;
-    }
-    window.scrollTo(0, 0);
-    headingRef.current?.focus({ preventScroll: true });
-  }, []);
+  const headingRef = useScreenStart();
+  // With Karim there is no row of steps, so every screen leads back to the CV.
+  const { step } = cv.nav;
+  /** The CV fills the phone and this comes after it, so the buttons can't wait until it is in sight. */
+  const underCv = cv.previewMode === "page";
+  if (!parent && cv.guided && step !== "start" && step !== "done") {
+    parent = screen(cv.isBlank ? "start" : "done");
+    parentLabel = cv.isBlank ? undefined : t.guided.ready.back;
+  }
 
   return (
     <div className="flex min-h-full flex-1 flex-col overflow-x-clip">
       <div
         className={cn(
           "zeta-enter flex-1 px-4 pb-8 pt-5 lg:px-6 lg:pt-8",
-          cv.backwards && "zeta-enter-back"
+          cv.backwards && "zeta-enter-back",
+          underCv && "pb-32"
         )}
       >
         {parent && (
@@ -59,18 +80,22 @@ export function Screen({
             {parentLabel ?? t.common.back}
           </button>
         )}
-        <h1
-          ref={headingRef}
-          tabIndex={-1}
-          className="text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-balance rtl:leading-[1.35] rtl:tracking-normal lg:text-[34px]"
-        >
-          {title}
-        </h1>
+        {top}
+        {title && (
+          <h1 ref={headingRef} tabIndex={-1} className={TITLE}>
+            {title}
+          </h1>
+        )}
         {intro && <p className="mt-2 text-[17px] leading-snug text-ink-2 text-pretty">{intro}</p>}
-        <div className="mt-6 space-y-7">{children}</div>
+        <div className={cn("space-y-7", (title || intro) && "mt-6")}>{children}</div>
       </div>
       {actions && (
-        <div className="sticky bottom-0 z-20 flex gap-3 border-t border-line bg-canvas/95 px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl lg:px-6">
+        <div
+          className={cn(
+            "bottom-0 z-20 flex gap-3 border-t border-line bg-canvas/95 px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl lg:px-6",
+            underCv ? "fixed inset-x-0 mx-auto w-full max-w-[600px]" : "sticky"
+          )}
+        >
           {actions}
         </div>
       )}

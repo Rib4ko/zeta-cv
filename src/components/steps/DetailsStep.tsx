@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Minus, Plus } from "lucide-react";
 import { PhotoHolder } from "@/components/PhotoHolder";
 import { Screen } from "@/components/Screen";
@@ -14,7 +14,7 @@ import {
   TextField,
   useListText,
 } from "@/components/ui";
-import { screen, type Panel, type PanelSection } from "@/components/useNav";
+import { screen, type Nav, type Panel, type PanelSection } from "@/components/useNav";
 import { useCv } from "@/components/useWorkspace";
 import { entryHasContent, hasText, type ListKey } from "@/lib/edit-resume";
 import { LANGUAGE_NAMES, UI_LANGUAGES } from "@/lib/i18n";
@@ -31,7 +31,7 @@ const DETAILS = screen("details");
 export function DetailsStep() {
   const cv = useCv();
   const { panel } = cv.nav;
-  if (!panel || panel.section === "import" || panel.section === "new-job") return <Overview />;
+  if (!panel || panel.section === "import" || panel.section === "ask" || panel.section === "new-job") return <Overview />;
   const { section, index } = panel;
   if (section === "basics") return <BasicsScreen />;
   if (section === "summary") return <SummaryScreen />;
@@ -51,7 +51,7 @@ function Overview() {
     if (key === "skills") return doc.skills.flatMap((s) => s.items.filter(hasText)).length;
     return doc[key].filter((_, i) => entryHasContent(doc, key, i)).length;
   };
-  const row = (section: Exclude<PanelSection, "import" | "new-job">) => {
+  const row = (section: Exclude<PanelSection, "import" | "ask" | "new-job">) => {
     let value: string;
     if (section === "basics") {
       value = [doc.basics.name, doc.basics.headline].find(hasText) ?? t.details.empty;
@@ -78,9 +78,15 @@ function Overview() {
       actions={
         <>
           <PreviewButton />
-          <Button className="flex-1" onClick={() => cv.go(screen("job"))}>
-            {t.common.continue}
-          </Button>
+          {cv.guided ? (
+            <Button className="flex-1" onClick={() => cv.back(screen("done"))}>
+              {t.guided.ready.see}
+            </Button>
+          ) : (
+            <Button className="flex-1" onClick={() => cv.go(screen("job"))}>
+              {t.common.continue}
+            </Button>
+          )}
         </>
       }
     >
@@ -135,12 +141,18 @@ function Form({
 }: {
   title: string;
   intro?: string;
-  parent?: typeof DETAILS;
+  parent?: Nav;
   parentLabel?: string;
   children: React.ReactNode;
 }) {
   const t = useT();
   const cv = useCv();
+  // Opened by a tap on the finished CV: go back there, where the correction can be seen.
+  const [from] = useState<Nav | undefined>(() => window.history.state?.zetaFrom);
+  if (cv.guided && from?.step === "done") {
+    parent = from;
+    parentLabel = t.guided.ready.back;
+  }
   return (
     <Screen
       title={title}

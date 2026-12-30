@@ -16,6 +16,7 @@ const A4_H = (297 * 96) / 25.4;
 const PANE: Record<PreviewMode, string> = {
   side: "sticky top-(--header) h-[calc(100dvh-var(--header))] overflow-auto bg-[#e6e6eb] px-8 py-6",
   inline: "relative flex h-[32dvh] items-center justify-center overflow-hidden bg-[#e6e6eb] py-3",
+  page: "relative mx-auto w-full max-w-[600px] px-4",
   full: "fixed inset-0 z-50 flex flex-col bg-[#e6e6eb]",
   hidden: "invisible fixed start-[-300vw] top-0 w-screen",
 };
@@ -52,7 +53,7 @@ export function PreviewPane() {
     return () => observer.disconnect();
   }, [mode, large, paneRef, sheetRef]);
 
-  const { back, nav } = cv;
+  const { back, nav, guided } = cv;
   const close = () => back({ ...nav, preview: false });
   const closeCurrent = useRef(close);
   useEffect(() => {
@@ -61,6 +62,8 @@ export function PreviewPane() {
   useEffect(() => {
     if (mode !== "full") return;
     const opener = document.activeElement as HTMLElement | null;
+    // It was as wide as the phone already, so a tap on it means "I can't read this".
+    if (guided) setLarge(true);
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeCurrent.current();
@@ -73,7 +76,7 @@ export function PreviewPane() {
       setLarge(false);
       opener?.focus?.({ preventScroll: true });
     };
-  }, [mode]);
+  }, [mode, guided]);
 
   const editable = mode === "side";
   const isFinal = !cv.isBlank && (nav.step === "design" || nav.step === "done");
@@ -187,7 +190,7 @@ export function PreviewPane() {
       >
         {page}
       </div>
-      {mode === "inline" && (
+      {(mode === "inline" || mode === "page") && (
         <button
           type="button"
           onClick={() => cv.go({ ...nav, preview: true })}

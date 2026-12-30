@@ -14,6 +14,7 @@ import { DesignStep } from "./steps/DesignStep";
 import { DetailsStep } from "./steps/DetailsStep";
 import { DoneStep } from "./steps/DoneStep";
 import { JobStep } from "./steps/JobStep";
+import { ReadyStep, ReadyTitle } from "./steps/ReadyStep";
 import { StartStep } from "./steps/StartStep";
 import { useWorkspace, useCv, WorkspaceContext } from "./useWorkspace";
 
@@ -25,26 +26,29 @@ const STEP_SCREENS = {
   done: DoneStep,
 };
 
-export function CvApp() {
-  const cv = useWorkspace();
+/** `guided`: Karim asks short questions and the AI makes the CV from the answers. */
+export function CvApp({ guided = false }: { guided?: boolean }) {
+  const cv = useWorkspace(guided);
   const mode = cv.previewMode;
   const { nav, cropTarget } = cv;
-  const StepScreen = STEP_SCREENS[nav.step];
+  const StepScreen = guided && nav.step === "done" ? ReadyStep : STEP_SCREENS[nav.step];
   const covered = mode === "full" || undefined;
   /** Hides the home page from returning visitors until their last visit has been read. */
   const waiting = !cv.hydrated || undefined;
 
   return (
     <WorkspaceContext.Provider value={cv}>
+      {/* Without the row of steps the header of phones is one line high. */}
+      <div className={cn("contents", guided && "[--header:57px] lg:[--header:60px]")}>
       <div inert={covered}>
         <Header />
       </div>
-      {nav.step === "start" && !nav.panel && (
+      {nav.step === "start" && !nav.panel && !guided && (
         <div inert={covered} data-waiting={waiting}>
           <Hero startId="start" />
         </div>
       )}
-            <main
+      <main
         id="start"
         data-waiting={waiting}
         className={cn(
@@ -62,9 +66,11 @@ export function CvApp() {
           <StepScreen key={`${nav.step}.${nav.panel?.section}.${nav.panel?.index}`} />
         </div>
         <div className={cn("order-1 min-w-0 lg:order-2", mode === "inline" && "sticky top-(--header) z-10")}>
+          {mode === "page" && <ReadyTitle />}
           <PreviewPane />
         </div>
       </main>
+      </div>
       <Toast />
       {cv.cvsOpen && <MyCvs />}
       {cropTarget && (

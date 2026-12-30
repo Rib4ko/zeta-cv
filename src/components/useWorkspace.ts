@@ -46,6 +46,7 @@ import {
   type ListKey,
   type ResumePath,
 } from "@/lib/edit-resume";
+import { cvFromAnswers, cvLanguage, degreeOf, needsAi, NO_ANSWERS, titleFor, type Answers, type Told } from "@/lib/answers";
 import { useI18n } from "@/lib/i18n/context";
 import { askState } from "@/lib/ats-score";
 import type { WordedExperience } from "@/lib/llm/experience";
@@ -85,11 +86,13 @@ interface PhotoSource {
   crop: PhotoCrop;
 }
 
-export type Busy = "opening" | "import" | "improve" | "experience" | "export";
+export type Busy = "opening" | "import" | "improve" | "experience" | "story" | "export";
 
 type CvAnswer = Extract<TailorResponse, { document: ResumeDocument }>;
 
 const DEFAULT_OVERRIDES: LayoutOverrides = { fontScale: 1, density: 0.5, marginMm: 12 };
+/** A first CV is short. Larger text fills its page and is easier to read. */
+const FOR_SHORT: Partial<LayoutOverrides> = { fontScale: 1.16, density: 0.2 };
 const AUTOSAVE_DELAY_MS = 600;
 const FIT_DELAY_MS = 250;
 /** Shorter texts than this don't say enough about their language. */
@@ -116,23 +119,25 @@ function useMediaQuery(query: string): boolean {
 }
 
 /**
- * Where the CV is shown: beside the form, as a small page above it, over the whole screen, or
- * nowhere. Even then it stays laid out, because the one-page fit measures the real sheet.
+ * Where the CV is shown: beside the form, as a small page above it, as wide as the phone, over the
+ * whole screen, or nowhere. Even then it stays laid out, because the one-page fit measures the real sheet.
  */
-export type PreviewMode = "side" | "inline" | "full" | "hidden";
+export type PreviewMode = "side" | "inline" | "page" | "full" | "hidden";
 
 /** The CV is shown where it helps: next to the form on computers, above the choices on phones. */
-function previewMode(at: { isDesktop: boolean; nav: Nav; isBlank: boolean }): PreviewMode {
+function previewMode(at: { isDesktop: boolean; nav: Nav; isBlank: boolean; guided: boolean }): PreviewMode {
   const { step, preview } = at.nav;
   if (step === "done" && at.isBlank) return "hidden";
   if (at.isDesktop) {
     return step === "details" || step === "design" || step === "done" ? "side" : "hidden";
   }
   if (preview) return "full";
+  if (step === "done" && at.guided) return "page";
   return step === "design" || step === "done" ? "inline" : "hidden";
 }
 
-export function useWorkspace() {
+/** `guided`: Karim asks for everything, and the finished CV is the centre of the app. */
+export function useWorkspace(guided = false) {
   const { t, lang } = useI18n();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
 
@@ -150,6 +155,7 @@ export function useWorkspace() {
   const [chosenLevel, setLevel] = useState<ChangeLevel | null>(null);
   const level = levelToUse(chosenLevel, jobDescription);
   const [improvement, setImprovement] = useState<AutosaveState["improvement"]>(null);
+  const [answers, setAnswers] = useState<Answers>(NO_ANSWERS);
 
   const [photoSource, setPhotoSource] = useState<PhotoSource | null>(null);
   /** Set while the crop window is open. Nothing changes on the résumé until it is applied. */
@@ -180,6 +186,8 @@ export function useWorkspace() {
   /** Versions made since the page was opened, so going back to one is instant. */
   const versionsRef = useRef(new Map<string, CvAnswer>());
   const savedJsonRef = useRef("");
+  /** The CV as it was made from the answers, to see whether the user has touched it since. */
+  const madeRef = useRef<ResumeDocument | null>(null);
   /** The last PDF, so downloading and sending the same CV makes it once. */
   const pdfRef = useRef<{ body: string; file: File } | null>(null);
   const sheetRef = useRef<HTMLElement | null>(null);
@@ -187,6 +195,7 @@ export function useWorkspace() {
 
   const { nav, backwards, go, back, restore } = useNav(
     busy !== null,
+    guided,
     useCallback(() => {
       commitActiveField();
       setSelection(null);
@@ -215,6 +224,7 @@ export function useWorkspace() {
       jobLanguage,
       chosenLevel,
       improvement,
+      answers,
       photoSource,
     }),
     [
@@ -231,6 +241,7 @@ export function useWorkspace() {
       jobLanguage,
       chosenLevel,
       improvement,
+      answers,
       photoSource,
     ]
   );
@@ -256,6 +267,7 @@ export function useWorkspace() {
       setJobLanguage(saved.jobLanguage);
       setLevel(saved.chosenLevel);
       setImprovement(saved.improvement);
+      setAnswers(saved.answers);
       setPhotoSource(saved.photoSource);
       savedJsonRef.current = serializeAutosave(saved);
       if (!isBlankResume(saved.doc)) setSaveState("saved");
@@ -264,10 +276,12 @@ export function useWorkspace() {
     }
     // A reload keeps the open form, and a new visit returns to the last step.
     const open = window.history.state?.zeta;
-    restore(open?.step === saved?.step && open ? open : screen(saved?.step ?? "start"));
+    const last = saved?.step ?? "start";
+    const home = guided && last !== "start" ? (isBlankResume(saved!.doc) ? "start" : "done") : last;
+    restore(open?.step === last ? open : screen(home));
     setCvs(loadCvs(window.localStorage));
     setHydrated(true);
-  }, [restore]);
+  }, [restore, guided]);
 
   const saveNow = useCallback(() => {
     const state = snapshotRef.current;
@@ -309,7 +323,7 @@ export function useWorkspace() {
   // ── One-page fit ──────────────────────────────────────────────────────────
 
   const isBlank = useMemo(() => isBlankResume(doc), [doc]);
-  const mode = previewMode({ isDesktop, nav, isBlank });
+  const mode = previewMode({ isDesktop, nav, isBlank, guided });
   /**
    * What the CV on screen shows. Typing in a form comes first and the CV follows when the browser
    * has time. While editing on the CV itself, it has to be exact.
@@ -322,14 +336,16 @@ export function useWorkspace() {
     const el = sheetRef.current;
     if (!el) return null;
     const manual = useManualLayout ? overrides : undefined;
-    const fit =
+    const fitWith = (layout?: Partial<LayoutOverrides>) =>
       pageMode === "multi"
-        ? { vars: applyOverrides(varsAtScale(0.75, template), manual), overflow: false }
-        : binarySearchOnePageFit(el, template, manual);
+        ? { vars: applyOverrides(varsAtScale(0.75, template), layout), overflow: false }
+        : binarySearchOnePageFit(el, template, layout);
+    const roomy = guided && !manual && pageMode === "single" ? fitWith(FOR_SHORT) : null;
+    const fit = roomy && !roomy.overflow ? roomy : fitWith(manual);
     setVars(fit.vars);
     setOverflow(fit.overflow);
     return fit.vars;
-  }, [template, pageMode, overrides, useManualLayout]);
+  }, [template, pageMode, overrides, useManualLayout, guided]);
 
   const fittedRef = useRef<{ runFit: unknown; mode: unknown }>({ runFit: null, mode: null });
   useLayoutEffect(() => {
@@ -597,6 +613,9 @@ export function useWorkspace() {
     return true;
   };
 
+  /** Where somebody lands with a whole CV. */
+  const whole = screen(guided ? "done" : "details");
+
   const startBlank = () => {
     const current = snapshotRef.current.doc;
     if (isBlankResume(current)) {
@@ -626,7 +645,7 @@ export function useWorkspace() {
     setLevel(cv.chosenLevel ?? null);
     setPhotoSource(null);
     setCvsOpen(false);
-    go(screen("details"));
+    go(whole);
   };
 
   /**
@@ -665,7 +684,7 @@ export function useWorkspace() {
 
   /** The AI's answer, or null when it failed (the reason is on screen) or was cancelled. */
   const ask = async <T extends TailorResponse = CvAnswer>(
-    task: "import" | "improve" | "experience",
+    task: "import" | "improve" | "experience" | "story",
     body: object,
     messages: Partial<Record<TailorError, string>> = {}
   ): Promise<T | null> => {
@@ -719,7 +738,7 @@ export function useWorkspace() {
     };
     if (!replaceCv(next)) return;
     setJobDescription("");
-    go(screen("details"));
+    go(whole);
     setNotice(t.import.success);
     countStep("cv-added");
   };
@@ -742,6 +761,50 @@ export function useWorkspace() {
     if (!cv || (!cv.text && !cv.files.length)) return;
     setSourceText(cv.text);
     await importCv(cv.text, cv.files);
+  };
+
+  const answer = (change: Partial<Answers>) => setAnswers((prev) => ({ ...prev, ...change, changed: true }));
+  const forgetAnswers = () => setAnswers(NO_ANSWERS);
+
+  /** Makes a CV from what somebody told Karim. Without the AI, their own words stand on it. */
+  const makeFromAnswers = async (withAi = true) => {
+    const { answers: a, doc: now, cvId: id } = snapshotRef.current;
+    const isTheirs = a.madeInto === id && !isBlankResume(now);
+    if (isTheirs && !a.changed) {
+      go(whole);
+      return;
+    }
+    const language = cvLanguage(a, lang);
+    let told: Told | null = null;
+    if (withAi && needsAi(a)) {
+      const typed = a.trade === "other";
+      const reply = await ask<Extract<TailorResponse, { told: Told }>>("story", {
+        wanted: typed ? a.otherJob : titleFor(a, language),
+        typed,
+        gender: typed || a.form === null ? "" : a.form ? "feminine" : "masculine",
+        worked: a.worked === "yes",
+        story: a.story,
+        level: degreeOf(a.level, language),
+        studies: a.studies,
+        language,
+      });
+      if (!reply) return;
+      told = reply.told;
+    }
+    const made = cvFromAnswers(a, language, told);
+    // Somebody who corrects an answer keeps their photo. A new CV may be for somebody else.
+    if (isTheirs) made.basics.photoDataUrl = now.basics.photoDataUrl;
+    const untouched = isTheirs && madeRef.current === now;
+    const nextId = untouched ? id : newCvId();
+    if (untouched) setDoc(made);
+    else if (!replaceCv(made, nextId)) return;
+    if (!isTheirs) setPhotoSource(null);
+    setSourceText("");
+    setJobDescription("");
+    madeRef.current = made;
+    setAnswers({ ...a, madeInto: nextId, changed: false });
+    go(whole);
+    countStep("cv-written");
   };
 
   /** Always starts from the user's own text, so trying several versions never piles up changes. */
@@ -925,6 +988,7 @@ export function useWorkspace() {
   };
 
   return {
+    guided,
     isDesktop,
     hydrated,
     nav,
@@ -985,6 +1049,11 @@ export function useWorkspace() {
     importCv,
     importFile,
     startBlank,
+
+    answers,
+    answer,
+    forgetAnswers,
+    makeFromAnswers,
 
     jobDescription,
     setJobDescription,

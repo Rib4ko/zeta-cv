@@ -1,6 +1,8 @@
+import { hasText } from "../edit-resume";
 import { LEVEL_EXAMPLE, type ChangeLevel } from "../change-level";
 import { LLM_RESUME_JSON_SCHEMA, type ResumeLanguage } from "../schema";
 import type { LlmFile, LlmRequest } from "./types";
+import type { StoryArgs } from "./story";
 
 export const LANGUAGE_NAME: Record<ResumeLanguage, string> = {
   en: "English",
@@ -391,6 +393,80 @@ ${DATA_ONLY}`,
       schema: object({
         role: text, company: text, location: text, period: text, fits: { type: "boolean" },
         bullets: list(text), suggestions: list(text), summary: text,
+      }),
+    },
+  };
+}
+
+// ── Making a first CV from what somebody tells ───────────────────────────────
+
+/** With and without a job to speak of. The AI copies the shape, so neither says more than it may. */
+const STORY_SUMMARY: Record<ResumeLanguage, string> = {
+  fr: "Expérience de la vente dans une boutique de vêtements, avec accueil des clients et tenue de la caisse. Titulaire du baccalauréat, à la recherche d'un poste de vendeuse.",
+  en: "Sales experience in a clothes shop, welcoming customers and running the till. Holds a baccalaureate and is looking for a position as a sales assistant.",
+  ar: "تجربة في البيع بمحل للملابس، مع استقبال الزبائن والعمل على الصندوق. حاصلة على البكالوريا وتبحث عن منصب بائعة.",
+};
+/** Honest names for work nobody was hired for. */
+const HELPING: Record<ResumeLanguage, string> = {
+  fr: '"Aide à la vente", "Garde d\'enfants", "Vente en ligne"',
+  en: '"Shop helper", "Childminding", "Online sales"',
+  ar: '"المساعدة في البيع", "رعاية الأطفال", "البيع عبر الإنترنت"',
+};
+
+export function storyRequest({ wanted, typed, gender, worked, story, level, studies, language }: StoryArgs): LlmRequest {
+  const name = LANGUAGE_NAME[language];
+  const speak = gender ? ` This person is spoken of in the ${gender} form, in job titles too.` : " Prefer words that fit a man and a woman.";
+  return {
+    system: `You write the first CV of somebody in Morocco from what they tell you. They write as they speak: Moroccan Darija in Arabic or Latin letters, French, or a mix, often with mistakes. You write everything in ${name}, except the quotes.${speak}
+${answerWith(`{ "headline": "", "summary": "", "jobs": [{ "said": "", "role": "", "company": "", "location": "", "period": "", "lines": [{ "text": "", "said": "" }] }], "skills": [{ "text": "", "said": "" }], "studies": { "subject": "", "school": "", "location": "", "period": "", "ongoing": "" } }`)}
+
+READING DARIJA IN LATIN LETTERS
+A digit inside a word is a letter, never a number: 2 = ء, 3 = ع, 5 = خ, 7 = ح, 9 = ق. "3amayn" is two years, "3am" one year, "chhrayn" two months, "7anout" a shop, "m3a" with, "kan7seb" I count. A number stands alone: "3 snin" is three years.
+
+"said" is always a quote: 2 to 10 words copied letter for letter from STORY, mistakes included, that say exactly this. If you can't quote it, they did not say it, so leave the whole item out.
+
+- "headline": ${typed ? `the usual title on a CV in ${name} for WANTED, no higher than what they wrote.` : `""`}
+- "jobs": every work they tell about in STORY, the latest first: real jobs, internships, summer jobs, and also regular work for their family, selling online or minding children. One entry for each place. A wish, a hobby or a school subject is no job. ${worked ? "" : "They say they never had a real job, so an entry is only for work they did for others."}
+  - "role": the usual name for what they did, neither higher nor better. For help without being hired, an honest name such as ${HELPING[language]}. Never the job they want, unless that is what they did.
+  - "company": the name if they give one. Otherwise what kind of place it is, in 1 to 4 words, without family members: "${PLACE[language][0]}" becomes "${PLACE[language][1]}". If they do not say it, "".
+  - "location", "period": only what they say, in the usual form on a CV. Two years without dates is a length of time ("2 ans", "2 years", "سنتان"). Never guess a year or a town.
+  - "lines": one to four lines, each one thing they told you they did there, with its quote. If they only name the job and no task, [].
+- "skills": two to six things STORY or STUDIES plainly shows they can do, 1 to 4 words each, as nouns, such as what they did at work or a software they name. The quote may come from STUDIES. No languages, diplomas or personal qualities.
+- "studies": only from STUDIES. "subject" is the field in 1 to 4 words ("commerce", "sciences économiques"), without the level or the diploma. "period" is a year they name. "ongoing" quotes the words that say they still study, such as "je suis en 2ème année". A year alone does not say so. Leave "" what they do not say.
+- "summary": two short sentences, at most 35 words, without "I", "he" or "she". ${
+      hasText(story)
+        ? `First what they did in those jobs, then their level of studies and that they are looking for the job in WANTED. Never mention family. Like this one: "${STORY_SUMMARY[language]}" If there is no job in STORY, like this one instead: "${FIRST_JOB[language]}"`
+        : `They told about no job, so never suggest one. Like this one: "${FIRST_JOB[language]}"`
+    } If LEVEL is empty, leave the studies out.
+
+STYLE
+${STYLE[language]}
+
+HONESTY (this matters more than sounding good)
+- Only what they told you. Never add a task, tool, result, number, place, date or quality, even if it is usual in that work. A short CV that is true is a good CV.
+- Write a figure only if they wrote it.
+- Helping stays helping: "kan3awen" and "j'aide" are "aide à…", "help with…", "المساعدة في…", never "responsable" or "gestion".
+- Keep the size of what they did. Counting money for their mother is "comptage de l'argent", not "gestion de caisse". People are "clients" only if they sold or served something.
+- No personal qualities ("motivé", "sérieux", "dynamique", "jeune") and no rating of what they know.
+
+${DATA_ONLY}`,
+    user: [
+      quoted("WANTED", wanted),
+      quoted("STORY", story || "nothing"),
+      quoted("LEVEL", level || "none"),
+      quoted("STUDIES", studies || "nothing"),
+      `Write everything in ${name}. Copy the quotes as they are.`,
+    ].join("\n\n"),
+    schema: {
+      name: "story",
+      schema: object({
+        headline: text,
+        summary: text,
+        jobs: list(
+          object({ said: text, role: text, company: text, location: text, period: text, lines: list(object({ text, said: text })) })
+        ),
+        skills: list(object({ text, said: text })),
+        studies: object({ subject: text, school: text, location: text, period: text, ongoing: text }),
       }),
     },
   };

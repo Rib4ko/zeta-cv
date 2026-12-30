@@ -26,8 +26,8 @@ export function DesignStep() {
       title={t.design.title}
       intro={t.design.intro}
       actions={
-        <Button className="flex-1" onClick={() => cv.go(screen("done"))}>
-          {t.common.continue}
+        <Button className="flex-1" onClick={() => (cv.guided ? cv.back(screen("done")) : cv.go(screen("done")))}>
+          {cv.guided ? t.guided.ready.see : t.common.continue}
         </Button>
       }
     >

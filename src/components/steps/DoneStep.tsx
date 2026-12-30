@@ -12,11 +12,29 @@ import { useT } from "@/lib/i18n/context";
 import { canSharePdf } from "@/lib/share";
 import { TooLong } from "./DesignStep";
 
+/** What an employer can't do without. */
+export function Gaps() {
+  const t = useT();
+  const cv = useCv();
+  const { name, phone, email } = cv.doc.basics;
+  const gaps = [
+    !hasText(name) && t.done.missingName,
+    !hasText(phone) && !hasText(email) && t.done.missingContact,
+  ].filter((x): x is string => Boolean(x));
+  if (!gaps.length) return null;
+  return (
+    <Group>
+      {gaps.map((gap) => (
+        <Row key={gap} label={gap} onClick={() => cv.openPanel({ section: "basics" })} />
+      ))}
+    </Group>
+  );
+}
+
 export function DoneStep() {
   const t = useT();
   const cv = useCv();
   const [canSend] = useState(canSharePdf);
-  const { name, phone, email } = cv.doc.basics;
 
   if (cv.isBlank) {
     return (
@@ -34,10 +52,6 @@ export function DoneStep() {
     );
   }
 
-  const gaps = [
-    !hasText(name) && t.done.missingName,
-    !hasText(phone) && !hasText(email) && t.done.missingContact,
-  ].filter((x): x is string => Boolean(x));
   const exporting = cv.busy === "export";
 
   return (
@@ -59,13 +73,7 @@ export function DoneStep() {
     >
       <Problem>{cv.problem}</Problem>
       <TooLong />
-      {gaps.length > 0 && (
-        <Group>
-          {gaps.map((gap) => (
-            <Row key={gap} label={gap} onClick={() => cv.openPanel({ section: "basics" })} />
-          ))}
-        </Group>
-      )}
+      <Gaps />
       <ChecksToMake />
       <Group title={t.done.next}>
         <Row label={t.done.another} hint={t.done.anotherHint} onClick={cv.copyForAnotherJob} />

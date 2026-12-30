@@ -1,0 +1,133 @@
+import { describe, expect, it } from "vitest";
+import { readStory, type StoryArgs } from "@/lib/llm/story";
+import type { LlmRequest } from "@/lib/llm/types";
+
+const HAMZA: StoryArgs = {
+  wanted: "Vendeur",
+  typed: false,
+  gender: "masculine",
+  worked: true,
+  story: "khdemt 3amayn f 7anout dyal tilifounat m3a 3ammi f Fes, kanbi3 o kan7seb la caisse",
+  level: "Baccalauréat",
+  studies: "lycée Moulay Idriss 2023",
+  language: "fr",
+};
+const JOB = {
+  said: "khdemt 3amayn f 7anout",
+  role: "Vendeur",
+  company: "Boutique de téléphonie",
+  location: "fes",
+  period: "2 ans",
+  lines: [{ text: "Vente de téléphones", said: "kanbi3" }],
+};
+const GOOD = {
+  headline: "",
+  summary: "Expérience de la vente dans une boutique de téléphonie. Titulaire du baccalauréat, à la recherche d'un poste de vendeur.",
+  jobs: [JOB],
+  skills: [{ text: "Vente", said: "kanbi3" }],
+  studies: { subject: "", school: "Lycée Moulay Idriss", location: "", period: "2023", ongoing: "" },
+};
+async function read(answer: object, args: Partial<StoryArgs> = {}) {
+  const asked: LlmRequest[] = [];
+  const result = await readStory({ ...HAMZA, ...args }, [
+    async (request) => {
+      asked.push(request);
+      return { model: "fake", text: JSON.stringify({ ...GOOD, ...answer }) };
+    },
+  ]);
+  if ("error" in result) throw new Error(result.error);
+  return { ...result, asked };
+}
+
+describe("reading somebody's own words", () => {
+  it("keeps what was said, in one request", async () => {
+    const told = await read({});
+    expect(told.jobs).toEqual([
+      { role: "Vendeur", company: "Boutique de téléphonie", location: "Fès", period: "2 ans", lines: ["Vente de téléphones"] },
+    ]);
+    expect(told.summary).toBe(GOOD.summary);
+    expect(told.studies).toMatchObject({ school: "Lycée Moulay Idriss", period: "2023", ongoing: false });
+    expect(told.asked).toHaveLength(1);
+  });
+
+  it("throws away what has no quote", async () => {
+    const told = await read({
+      jobs: [
+        { ...JOB, lines: [...JOB.lines, { text: "Conseil des clients", said: "kan3awen les clients" }, { text: "Gestion du stock", said: "" }] },
+        { ...JOB, role: "Responsable de magasin", said: "kent chef" },
+      ],
+      skills: [{ text: "Vente", said: "kanbi3" }, { text: "Excel", said: "Excel" }],
+    });
+    expect(told.jobs).toHaveLength(1);
+    expect(told.jobs[0].lines).toEqual(["Vente de téléphones"]);
+    expect(told.skills).toEqual(["Vente"]);
+  });
+
+  it("does not take the 3 and the 7 of Darija for numbers", async () => {
+    const told = await read({
+      jobs: [{ ...JOB, lines: [{ text: "Vente de 3 téléphones", said: "kanbi3" }, { text: "Réparation de 7 appareils", said: "7anout" }] }],
+    });
+    expect(told.jobs[0].lines).toEqual([]);
+  });
+
+  it.each([
+    ["3 snin", "khdemt 3 snin f garage", "3 ans"],
+    ["3amayn", "khdemt 3amayn f garage", "2 ans"],
+    ["3am", "khdemt 3am f garage", "1 an"],
+    ["2 amayn", "khdemt 3amayn f garage", "2 ans"],
+    ["6 mois", "khdemt 6 mois f garage", "6 mois"],
+    ["6 mois 2024", "khdemt 6 mois f garage 2024", "2024 (6 mois)"],
+    ["5 ans", "khdemt f garage", ""],
+    ["2019 - 2021", "khdemt f garage", ""],
+    ["2019 - 2021", "khdemt f garage 2019 7ta 2021", "2019 - 2021"],
+  ])("writes %s from “%s” as “%s”", async (period, story, expected) => {
+    const told = await read({ jobs: [{ ...JOB, said: "khdemt", period, lines: [] }], summary: "" }, { story });
+    expect(told.jobs[0].period).toBe(expected);
+  });
+
+  it("drops qualities nobody spoke of, and jobs somebody never had", async () => {
+    const summary = "Jeune vendeur motivé et dynamique. À la recherche d'un poste de vendeur.";
+    expect((await read({ summary })).summary).toBe("À la recherche d'un poste de vendeur.");
+    const claim = "Vendeur avec une expérience en magasin. À la recherche d'un poste de vendeur.";
+    const none = await read({ jobs: [], skills: [], summary: claim }, { worked: false, story: "" });
+    expect(none.summary).toBe("À la recherche d'un poste de vendeur.");
+  });
+
+  it("does not turn talking with people into serving customers", async () => {
+    const skills = [{ text: "Communication avec les clients", said: "kanhder mzyan" }, { text: "Canva", said: "canva" }];
+    const story = "kanhder mzyan m3a nass o kan3ref canva";
+    expect((await read({ jobs: [], skills }, { worked: false, story })).skills).toEqual(["Canva"]);
+  });
+
+  it("does not let anybody hold a level", async () => {
+    const summary = "Titulaire du niveau baccalauréat, à la recherche d'un poste de vendeur.";
+    expect((await read({ summary }, { level: "Niveau baccalauréat" })).summary).toBe("Niveau baccalauréat, à la recherche d'un poste de vendeur.");
+  });
+
+  it("does not move the school's town to the job", async () => {
+    const told = await read(
+      { jobs: [{ ...JOB, location: "Agadir" }], studies: { ...GOOD.studies, location: "Agadir" } },
+      { story: "khdemt 3amayn f 7anout, kanbi3", studies: "OFPPT Agadir 2023" }
+    );
+    expect(told.jobs[0].location).toBe("");
+    expect(told.studies.location).toBe("Agadir");
+  });
+
+  it("only says they still study when they said so", async () => {
+    const studies = { ...GOOD.studies, ongoing: "2023" };
+    expect((await read({ studies })).studies.ongoing).toBe(false);
+    const now = { ...GOOD.studies, ongoing: "je suis en 2ème année" };
+    expect((await read({ studies: now }, { studies: "je suis en 2ème année à l'OFPPT" })).studies.ongoing).toBe(true);
+  });
+
+  it("refuses an answer in the wrong language or without the job they told about", async () => {
+    await expect(read({ summary: "تجربة في البيع بمحل للهواتف في مدينة فاس" })).rejects.toThrow();
+    await expect(read({ jobs: [] })).rejects.toThrow();
+  });
+
+  it("asks for nothing that says who they are", async () => {
+    const { asked } = await read({});
+    expect(asked[0].user).toContain("STORY");
+    expect(asked[0].user).not.toMatch(/phone|email|name/i);
+  });
+});
