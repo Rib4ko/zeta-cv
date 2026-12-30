@@ -2,6 +2,30 @@ import type { Act, Moment } from "@/components/karim/draw";
 
 /** From here on Karim is proud, and every new point gets the big show. */
 export const HIGH = 75;
+const MIDDLE = 50;
+
+/** Red, orange or green. */
+export type Band = "low" | "middle" | "high";
+export const bandOf = (score: number): Band => (score >= HIGH ? "high" : score >= MIDDLE ? "middle" : "low");
+
+/** What the CV has of what the job asks for. */
+export interface Result {
+  score: number;
+  /** Things the job asks for that are somewhere on the CV. */
+  has: number;
+  total: number;
+  /** Some of them are only named, and no job shows them. */
+  onlyListed: boolean;
+}
+
+/** What Karim says about it: always the next thing to do. */
+export function sayingOf(result: Result | null): "comparing" | "showIt" | Band {
+  if (!result) return "comparing";
+  const { score, has, total, onlyListed } = result;
+  // "12 of 12" beside a low score puzzles people unless he says what is still missing.
+  if (score < HIGH && total > 0 && has === total && onlyListed) return "showIt";
+  return bandOf(score);
+}
 /** So many points at once are worth a show too. */
 const MANY = 6;
 

@@ -1,5 +1,7 @@
 /** Karim, the public writer who types and stamps the CV. Every pixel is drawn here, so there is nothing to download. */
 
+import { bandOf } from "@/lib/karim";
+
 export const WIDTH = 136;
 export const HEIGHT = 92;
 
@@ -12,6 +14,8 @@ const HAIR = "#2a1c1a";
 const SUIT = { base: "#2b3f78", shade: "#1e2c58", light: "#3f5aa3" };
 const TIE = { base: "#d02f3a", shade: "#97202c" };
 const STAMP_RED = "#d1202f";
+/** The ink of the score. */
+const INKS = { low: STAMP_RED, middle: "#d96a00", high: "#15803d" };
 const WOOD = { base: "#a8623a", shade: "#7d4427", light: "#c98350" };
 
 const TABLE = 76;
@@ -190,21 +194,21 @@ function inkPad(to: Picture) {
 /** Which bars of a digit are drawn: top, top left, top right, middle, bottom left, bottom right, bottom. */
 const BARS = ["1110111", "0010010", "1011101", "1011011", "0111010", "1101011", "1101111", "1010010", "1111111", "1111011"];
 
-function digits(b: Picture, score: number, middle: number, y: number) {
+function digits(b: Picture, score: number, middle: number, y: number, ink: string) {
   const text = String(score);
   const widths = [...text].map((d) => (d === "1" ? 2 : 6));
   let x = middle - Math.floor((widths.reduce((sum, w) => sum + w, 0) + (text.length - 1) * 2) / 2) + 1;
   [...text].forEach((d, i) => {
-    if (d === "1") box(b, x, y, 2, 11, STAMP_RED);
+    if (d === "1") box(b, x, y, 2, 11, ink);
     else {
       const on = [...BARS[Number(d)]].map(Number);
-      if (on[0]) box(b, x, y, 6, 2, STAMP_RED);
-      if (on[1]) box(b, x, y, 2, 6, STAMP_RED);
-      if (on[2]) box(b, x + 4, y, 2, 6, STAMP_RED);
-      if (on[3]) box(b, x, y + 5, 6, 2, STAMP_RED);
-      if (on[4]) box(b, x, y + 5, 2, 6, STAMP_RED);
-      if (on[5]) box(b, x + 4, y + 5, 2, 6, STAMP_RED);
-      if (on[6]) box(b, x, y + 9, 6, 2, STAMP_RED);
+      if (on[0]) box(b, x, y, 6, 2, ink);
+      if (on[1]) box(b, x, y, 2, 6, ink);
+      if (on[2]) box(b, x + 4, y, 2, 6, ink);
+      if (on[3]) box(b, x, y + 5, 6, 2, ink);
+      if (on[4]) box(b, x, y + 5, 2, 6, ink);
+      if (on[5]) box(b, x + 4, y + 5, 2, 6, ink);
+      if (on[6]) box(b, x, y + 9, 6, 2, ink);
     }
     x += widths[i] + 2;
   });
@@ -226,16 +230,17 @@ function paper(to: Picture, { lines, score, typing, beat }: { lines: number; sco
       text(11 + i * 3, 4, last ? 8 + (beat % 5) * 4 : [28, 24, 27, 19][i % 4], last ? "#5b6072" : "#ced2dc");
     }
     if (score === null) return;
+    const ink = INKS[bandOf(score)];
     // The stamp: a ring with the score in it. It has a few gaps, like real ink.
     const [cx, cy] = [PAPER.middle, top + 24];
     for (let y = -13; y <= 13; y++) {
       for (let x = -14; x <= 14; x++) {
         const r = Math.hypot(x * 0.94, y);
         if (r < 10.6) dot(b, cx + x, cy + y, "#ffffff");
-        if (r >= 10.6 && r < 12.8 && (x * 7 + y * 13) % 17 !== 0) dot(b, cx + x, cy + y, STAMP_RED);
+        if (r >= 10.6 && r < 12.8 && (x * 7 + y * 13) % 17 !== 0) dot(b, cx + x, cy + y, ink);
       }
     }
-    digits(b, score, cx, cy - 5);
+    digits(b, score, cx, cy - 5, ink);
   });
 }
 

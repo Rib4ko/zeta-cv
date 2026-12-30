@@ -237,6 +237,22 @@ export const en = {
     added: (what: string) => `Added: ${what}`,
     score: {
       title: "ATS score",
+      label: "ATS score:",
+      has: (n: number, total: number) => `Your CV has ${n} of the ${total} things this job asks for.`,
+      estimate: "This is our estimate.",
+      what: "What is ATS?",
+      whatAnswer: [
+        "Some companies get so many CVs that they sort them with software, called ATS. Recruiters can use it to search your CV for words from the job post.",
+        "We compare your CV with this job post and give it a score out of 100. Each company's software works differently, so a good score helps but doesn't guarantee an interview.",
+      ],
+      bands: { low: "0 to 49: a lot is still missing", middle: "50 to 74: a good start", high: "75 to 100: fits this job well" },
+      karim: {
+        comparing: "I'm comparing your CV with the job post…",
+        low: "Some things this job asks for are missing. Add the ones you've done, in the list below.",
+        middle: "Good start! Add anything else you've done from the list below.",
+        showIt: "Everything this job asks for is on your CV. Now show it in an experience: that counts more.",
+        high: "Bravo! Your CV fits this job well.",
+      },
       outOf: "out of 100",
       before: (n: number) => `Before: ${n}`,
       about: "An estimate of how well your CV matches this job post. Each employer's software works differently.",

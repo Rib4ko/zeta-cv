@@ -44,7 +44,7 @@ export function ResultScreen({ onAgain }: { onAgain: () => void }) {
   return (
     <Screen
       title={t.job.resultTitle}
-      intro={changes.length || open.length ? t.job.resultIntro : t.job.noChanges}
+      intro={!changes.length && !open.length ? t.job.noChanges : offer && karim ? undefined : t.job.resultIntro}
       actions={
         busy ? (
           <Button variant="gray" className="flex-1" onClick={cv.cancel}>

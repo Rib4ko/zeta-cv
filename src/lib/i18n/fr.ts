@@ -239,6 +239,22 @@ export const fr: Messages = {
     added: (what: string) => `Ajouté : ${what}`,
     score: {
       title: "Score ATS",
+      label: "Score ATS :",
+      has: (n: number, total: number) => `Votre CV contient ${n} des ${total} choses que cette offre demande.`,
+      estimate: "C’est notre estimation.",
+      what: "C’est quoi, l’ATS ?",
+      whatAnswer: [
+        "Certaines entreprises reçoivent tellement de CV qu’elles les trient avec un logiciel, appelé ATS. Les recruteurs peuvent y chercher les mots de l’offre dans votre CV.",
+        "Nous comparons votre CV à cette offre et lui donnons une note sur 100. Chaque entreprise a son logiciel : un bon score aide, mais ne garantit pas un entretien.",
+      ],
+      bands: { low: "0 à 49 : il manque encore beaucoup", middle: "50 à 74 : bon début", high: "75 à 100 : répond bien à l’offre" },
+      karim: {
+        comparing: "Je compare votre CV à l’offre…",
+        low: "Il manque des choses que l’offre demande. Ajoutez celles que vous avez faites, dans la liste plus bas.",
+        middle: "Bon début ! Ajoutez ce que vous avez fait d’autre, dans la liste plus bas.",
+        showIt: "Tout ce que l’offre demande est dans votre CV. Montrez-le maintenant dans une expérience : ça compte plus.",
+        high: "Bravo ! Votre CV répond bien à cette offre.",
+      },
       outOf: "sur 100",
       before: (n: number) => `Avant : ${n}`,
       about: "Une estimation de l’accord entre votre CV et cette offre. Chaque logiciel de recrutement fonctionne à sa façon.",
