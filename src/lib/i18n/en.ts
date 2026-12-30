@@ -390,6 +390,6 @@ export const en = {
     tooShort: "Add a bit more text first.",
     busy: "Too many people are using this right now. Wait a minute and try again.",
     failed: "That didn't work. Nothing was lost. Please try again.",
-    offline: "You seem to be offline. Check your connection and try again.",
+    offline: "We can't reach Zeta CV. Nothing was lost. Check your internet connection and try again.",
   },
 };

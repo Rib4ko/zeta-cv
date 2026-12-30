@@ -392,6 +392,6 @@ export const fr: Messages = {
     tooShort: "Ajoutez d’abord un peu plus de texte.",
     busy: "Trop de personnes utilisent ce service en ce moment. Attendez une minute, puis réessayez.",
     failed: "Cela n’a pas fonctionné. Rien n’est perdu. Réessayez.",
-    offline: "Vous semblez hors ligne. Vérifiez votre connexion, puis réessayez.",
+    offline: "Impossible de joindre Zeta CV. Rien n’est perdu. Vérifiez votre connexion internet, puis réessayez.",
   },
 };

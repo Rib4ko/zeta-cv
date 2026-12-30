@@ -700,7 +700,8 @@ export function useWorkspace() {
       if (data && "error" in data) say(data.error);
       else say(res.status === 429 ? "busy" : "failed");
     } catch {
-      if (!controller.signal.aborted) say(navigator.onLine ? "failed" : "offline");
+      // No answer at all. The browser can still say it is online, so that is not worth asking.
+      if (!controller.signal.aborted) say("offline");
     } finally {
       setBusy(null);
     }
