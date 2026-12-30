@@ -255,7 +255,6 @@ export const en = {
       },
       outOf: "out of 100",
       before: (n: number) => `Before: ${n}`,
-      about: "An estimate of how well your CV matches this job post. Each employer's software works differently.",
       raise: "Raise your score",
       onlyTrue: "Add only what's true for you. You may be asked about it in the interview.",
       addExperience: "Add an experience",

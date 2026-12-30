@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { drawMoment, HEIGHT, WIDTH, type Act } from "@/components/karim/draw";
-import { bandOf, HIGH, HIT, isShow, momentOf, momentWaiting, nextRise, riseLength, sayingOf } from "@/lib/karim";
-import { EXAMPLE_CV, EXAMPLE_POST, exampleAnswer } from "@/lib/trial/example";
+import { drawMoment } from "@/components/karim/draw";
+import { bandOf, HEIGHT, HIGH, HIT, isShow, momentOf, momentWaiting, nextRise, riseLength, sayingOf, WIDTH, type Act } from "@/lib/karim";
 
 const rise = { from: 40, to: 43, at: 100 };
 
@@ -71,15 +70,5 @@ describe("Karim's stamp", () => {
         expect(picture.every((c) => /^#[0-9a-f]{6}$/.test(c ?? "")), act).toBe(true);
       }
     }
-  });
-});
-
-describe("the example on the test page", () => {
-  const body = { doc: EXAMPLE_CV, jobDescription: EXAMPLE_POST, level: 5 };
-  it("has an answer only for its own CV, job and option", () => {
-    expect(exampleAnswer("improve", body)).toMatchObject({ document: { basics: { name: EXAMPLE_CV.basics.name } } });
-    expect(exampleAnswer("improve", { ...body, level: 2 })).toBeNull();
-    expect(exampleAnswer("improve", { ...body, jobDescription: "Autre" })).toBeNull();
-    expect(exampleAnswer("experience", body)).toBeNull();
   });
 });

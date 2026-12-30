@@ -257,7 +257,6 @@ export const fr: Messages = {
       },
       outOf: "sur 100",
       before: (n: number) => `Avant : ${n}`,
-      about: "Une estimation de l’accord entre votre CV et cette offre. Chaque logiciel de recrutement fonctionne à sa façon.",
       raise: "Augmentez votre score",
       onlyTrue: "Ajoutez seulement ce qui est vrai pour vous. On pourra vous en parler à l’entretien.",
       addExperience: "Ajouter une expérience",

@@ -2,9 +2,8 @@
 
 import React, { useState } from "react";
 import { ChecksToMake } from "@/components/ChecksToMake";
-import { KarimScore } from "@/components/karim";
+import { KarimScore } from "@/components/karim/Karim";
 import { Screen } from "@/components/Screen";
-import { useTrial } from "@/components/trial/TrialContext";
 import { Button, Group, Problem, Row, Segmented } from "@/components/ui";
 import { screen } from "@/components/useNav";
 import { useCv } from "@/components/useWorkspace";
@@ -15,7 +14,7 @@ import { useT } from "@/lib/i18n/context";
 import { resumeToText } from "@/lib/resume-text";
 import type { AiChange, HiddenPart } from "@/lib/schema";
 import { mentions } from "@/lib/utils";
-import { ScoreCard, Tips } from "./ScoreCard";
+import { Tips } from "./Tips";
 import { Working } from "./StartStep";
 
 /** More than this and the list hides what comes after it. */
@@ -24,7 +23,6 @@ const FEW = 3;
 export function ResultScreen({ onAgain }: { onAgain: () => void }) {
   const t = useT();
   const cv = useCv();
-  const { on: karim } = useTrial();
   const [showAll, setShowAll] = useState(false);
   const { improvement, doc } = cv;
   if (!improvement) return null;
@@ -44,7 +42,7 @@ export function ResultScreen({ onAgain }: { onAgain: () => void }) {
   return (
     <Screen
       title={t.job.resultTitle}
-      intro={!changes.length && !open.length ? t.job.noChanges : offer && karim ? undefined : t.job.resultIntro}
+      intro={!changes.length && !open.length ? t.job.noChanges : offer ? undefined : t.job.resultIntro}
       actions={
         busy ? (
           <Button variant="gray" className="flex-1" onClick={cv.cancel}>
@@ -72,7 +70,7 @@ export function ResultScreen({ onAgain }: { onAgain: () => void }) {
       ) : (
         <>
           <Problem>{cv.problem}</Problem>
-          {offer && karim ? (
+          {offer ? (
             // One block, so Karim stays in sight while the user adds what he stamps.
             <div className="space-y-7">
               <KarimScore offer={offer} before={improvement.before} />
@@ -80,11 +78,7 @@ export function ResultScreen({ onAgain }: { onAgain: () => void }) {
               <Tips offer={offer} />
             </div>
           ) : (
-            <>
-              {offer && <ScoreCard offer={offer} before={improvement.before} />}
-              <ChecksToMake />
-              {offer && <Tips offer={offer} />}
-            </>
+            <ChecksToMake />
           )}
           {hidden.length > 0 && <Hidden parts={hidden} />}
           {changes.length > 0 && (

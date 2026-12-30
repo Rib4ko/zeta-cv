@@ -1,9 +1,6 @@
 /** Karim, the public writer who types and stamps the CV. Every pixel is drawn here, so there is nothing to download. */
 
-import { bandOf } from "@/lib/karim";
-
-export const WIDTH = 136;
-export const HEIGHT = 92;
+import { bandOf, HEIGHT, WIDTH, type Moment } from "@/lib/karim";
 
 type Picture = (string | null)[];
 type Point = [number, number];
@@ -25,9 +22,19 @@ const PAPER = { x: 72, width: 32, middle: 88, height: 38 };
 
 const empty = (): Picture => new Array<string | null>(WIDTH * HEIGHT).fill(null);
 const get = (b: Picture, x: number, y: number) => (x < 0 || y < 0 || x >= WIDTH || y >= HEIGHT ? null : b[y * WIDTH + x]);
+/** One part at a time is drawn on its own sheet, and only the corner of it that was used is looked at. */
+const sheet = empty();
+const used = { left: WIDTH, right: -1, top: HEIGHT, bottom: -1 };
+
 function dot(b: Picture, x: number, y: number, c: string) {
   const [i, j] = [Math.round(x), Math.round(y)];
-  if (i >= 0 && j >= 0 && i < WIDTH && j < HEIGHT) b[j * WIDTH + i] = c;
+  if (i < 0 || j < 0 || i >= WIDTH || j >= HEIGHT) return;
+  b[j * WIDTH + i] = c;
+  if (b !== sheet) return;
+  if (i < used.left) used.left = i;
+  if (i > used.right) used.right = i;
+  if (j < used.top) used.top = j;
+  if (j > used.bottom) used.bottom = j;
 }
 function box(b: Picture, x: number, y: number, w: number, h: number, c: string) {
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) dot(b, x + i, y + j, c);
@@ -51,15 +58,18 @@ function limb(b: Picture, [x0, y0]: Point, [x1, y1]: Point, size: number, c: str
 
 /** Draws a part with a dark line around it, so it stays readable on top of the others. */
 function part(to: Picture, draw: (b: Picture) => void) {
-  const b = empty();
+  const b = sheet;
   draw(b);
-  for (let y = 0; y < HEIGHT; y++) {
-    for (let x = 0; x < WIDTH; x++) {
+  const { left, right, top, bottom } = used;
+  for (let y = Math.max(0, top - 1); y <= Math.min(HEIGHT - 1, bottom + 1); y++) {
+    for (let x = Math.max(0, left - 1); x <= Math.min(WIDTH - 1, right + 1); x++) {
       const c = get(b, x, y);
       if (c) to[y * WIDTH + x] = c;
       else if (get(b, x - 1, y) || get(b, x + 1, y) || get(b, x, y - 1) || get(b, x, y + 1)) to[y * WIDTH + x] = INK;
     }
   }
+  for (let y = top; y <= bottom; y++) b.fill(null, y * WIDTH + left, y * WIDTH + right + 1);
+  Object.assign(used, { left: WIDTH, right: -1, top: HEIGHT, bottom: -1 });
 }
 
 // ---- the street -------------------------------------------------------------------------------
@@ -408,20 +418,6 @@ function arm(to: Picture, [shoulder, elbow, wrist]: [Point, Point, Point], far: 
 }
 
 // ---- one moment ---------------------------------------------------------------------------------
-
-export type Act = "type" | "raise" | "slam" | "lift" | "cheer" | "show" | "wait" | "proud";
-
-export interface Moment {
-  act: Act;
-  /** Seconds, for what repeats. */
-  t: number;
-  /** How far this act is, from 0 to 1. */
-  p: number;
-  /** Lines on the paper, up to 9. */
-  lines: number;
-  /** The score stamped on the paper. */
-  score: number | null;
-}
 
 const between = (a: number, b: number, p: number) => a + (b - a) * p;
 

@@ -335,6 +335,8 @@ export interface ExperienceArgs {
   post: string;
   /** What the job post asks for and the CV does not show, in the language of the CV. */
   wanted: string[];
+  /** The trade of the job post, one of `SECTORS`. */
+  trade?: string;
   language: ResumeLanguage;
 }
 
@@ -344,15 +346,19 @@ const PLACE: Record<ResumeLanguage, [string, string]> = {
   ar: ["محل الهواتف ديال عمي", "محل لبيع الهواتف"],
 };
 
-export function experienceRequest({ text: typed, cv, post, wanted, language }: ExperienceArgs): LlmRequest {
+export function experienceRequest({ text: typed, cv, post, wanted, trade, language }: ExperienceArgs): LlmRequest {
+  // Asked as a question with one answer. Asked to name the trade, the AI called selling hotel rooms
+  // "sales" one time and "tourism" the next, and the score moved with it.
+  const known = SECTORS.find((s) => s === trade && s !== "other");
+  const work = known ? `"${known}" work` : "the same kind of work as the position in JOB POST";
   return {
     system: `You help somebody add an experience that is missing from their CV. They describe it in simple words, maybe with mistakes or in Moroccan Darija. You write it in ${LANGUAGE_NAME[language]}, whatever language they used.
-${answerWith(`{ "role": "", "company": "", "location": "", "period": "", "sector": "", "bullets": [""], "suggestions": [""], "summary": "" }`)}
+${answerWith(`{ "role": "", "company": "", "location": "", "period": "", "fits": false, "bullets": [""], "suggestions": [""], "summary": "" }`)}
 
 - "role": the usual name on a CV for what they did, neither higher nor better than it was. Someone who helps in a shop is a sales assistant and not a manager.
 - "company": the name if they give one. If they only say what kind of place it is, describe it in ${LANGUAGE_NAME[language]} in 1 to 4 words, without "my" or family members: "${PLACE[language][0]}" becomes "${PLACE[language][1]}". Otherwise "".
 - "location" and "period": only what they say, in the usual form on a CV. Never guess a place or a year. If they do not say it, "".
-- "sector": the trade of this work, one of: ${SECTORS.join("; ")}.
+- "fits": ${post ? `true if at least one thing they did themselves in NEW EXPERIENCE is ${work}. Judge what they did and not the place: someone who sold rooms in a hotel did sales work, and hotel work too. False if they only worked in the same kind of place or company and did something else there: someone who cleaned the rooms of that hotel did no sales work.` : "false."}
 - "bullets": one to four lines, each saying one thing they really told you in NEW EXPERIENCE. The CV is only there for context, so never repeat anything from it. One small task gives one line. If what they did is what WANTED calls by another name, use the words of WANTED: for "I agreed the prices with customers" and WANTED "price negotiation", write about price negotiation. Join small things that belong together. Never add a task, tool, result or number they did not mention, even if it is usual in that work.
 - "suggestions": up to five other tasks that people in exactly this kind of work often do and that they did not mention. They tick only what is true, so write each as a CV line that needs no change: one task, no number, no result, no tool name, nothing about leading people unless they did. Take a task from WANTED, in its words, only if most people in exactly this kind of work do it: nobody organises seminars in a phone shop. Most of WANTED usually does not fit, and then you leave it out. Leave out what the CV or the bullets already say.
 - "summary": ${post ? "the summary of the CV with this experience added where it helps to get the job in the job post. Two sentences, 25 to 45 words. Keep how it is built and what they are looking for, and name in it one or two tasks of the new experience. Never mention that something was added, and never name a duty of the job post they have not done. Like this one: \"" + NEW_FIELD[language].summary + "\"" : '""'}
@@ -371,8 +377,7 @@ ${DATA_ONLY}`,
     schema: {
       name: "experience",
       schema: object({
-        role: text, company: text, location: text, period: text,
-        sector: { type: "string", enum: SECTORS },
+        role: text, company: text, location: text, period: text, fits: { type: "boolean" },
         bullets: list(text), suggestions: list(text), summary: text,
       }),
     },

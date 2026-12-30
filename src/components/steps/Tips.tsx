@@ -1,47 +1,14 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { Plus } from "lucide-react";
 import { Group, Row } from "@/components/ui";
 import { screen, type Panel } from "@/components/useNav";
 import { useCv } from "@/components/useWorkspace";
-import { askState, atsScore, gain, gainInJob, GAP_POINTS, gapsIn, type Gap } from "@/lib/ats-score";
+import { askState, gain, gainInJob, GAP_POINTS, gapsIn, type Gap } from "@/lib/ats-score";
 import { useT } from "@/lib/i18n/context";
 import { addAsk } from "@/lib/offer-edits";
-import type { JobOffer, ResumeDocument } from "@/lib/schema";
-
-/** The score, which moves as soon as the CV does. */
-export function ScoreCard({ offer, before }: { offer: JobOffer; before: ResumeDocument }) {
-  const t = useT();
-  const { doc } = useCv();
-  const score = useMemo(() => atsScore(doc, offer), [doc, offer]);
-  // The words of the job post can't be found in a CV that was still in another language.
-  const first = useMemo(
-    () => (before.language === doc.language ? atsScore(before, offer) : null),
-    [before, doc.language, offer]
-  );
-  return (
-    <section aria-label={t.job.score.title} className="rounded-[14px] bg-surface px-4 py-4">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[17px] font-semibold">{t.job.score.title}</h2>
-        {first !== null && first !== score && (
-          <p className="text-[15px] tabular-nums text-ink-2">{t.job.score.before(first)}</p>
-        )}
-      </div>
-      <p role="status" className="mt-1 flex items-baseline gap-2">
-        <span className="text-[44px] font-bold leading-none tabular-nums tracking-[-0.02em]">{score}</span>
-        <span className="text-[16px] text-ink-2">{t.job.score.outOf}</span>
-      </p>
-      <div aria-hidden="true" className="mt-3 h-2.5 overflow-hidden rounded-full bg-fill">
-        <div
-          className="h-full rounded-full bg-tint transition-[width] duration-500 motion-reduce:transition-none"
-          style={{ width: `${score}%` }}
-        />
-      </div>
-      <p className="mt-3 text-[14px] leading-snug text-ink-2">{t.job.score.about}</p>
-    </section>
-  );
-}
+import type { JobOffer } from "@/lib/schema";
 
 const PANEL: Record<Gap, Panel> = {
   contact: { section: "basics" },

@@ -3,9 +3,8 @@
 import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { FileUp } from "lucide-react";
-import { KarimWait } from "@/components/karim";
+import { KarimWait } from "@/components/karim/Karim";
 import { Screen } from "@/components/Screen";
-import { useTrial } from "@/components/trial/TrialContext";
 import { Button, Group, PasteBox, Problem, Row } from "@/components/ui";
 import { screen } from "@/components/useNav";
 import { useCv } from "@/components/useWorkspace";
@@ -162,9 +161,8 @@ function ImportScreen() {
 
 /** Shown while the AI works, in place of the form it would replace. */
 export function Working({ children }: { children: React.ReactNode }) {
-  const { on } = useTrial();
   const { busy } = useCv();
-  if (on && busy === "improve") return <KarimWait />;
+  if (busy === "improve") return <KarimWait />;
   return (
     <div role="status" className="flex flex-col items-center gap-5 rounded-[14px] bg-surface px-6 py-14">
       <span

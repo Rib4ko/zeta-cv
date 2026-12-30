@@ -1,4 +1,20 @@
-import type { Act, Moment } from "@/components/karim/draw";
+/** Pixels of the picture. */
+export const WIDTH = 136;
+export const HEIGHT = 92;
+
+export type Act = "type" | "raise" | "slam" | "lift" | "cheer" | "show" | "wait" | "proud";
+
+export interface Moment {
+  act: Act;
+  /** Seconds, for what repeats. */
+  t: number;
+  /** How far this act is, from 0 to 1. */
+  p: number;
+  /** Lines on the paper, up to 9. */
+  lines: number;
+  /** The score stamped on the paper. */
+  score: number | null;
+}
 
 /** From here on Karim is proud, and every new point gets the big show. */
 export const HIGH = 75;

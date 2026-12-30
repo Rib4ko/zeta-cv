@@ -129,7 +129,7 @@ function CheckExperience({
       {
         to: place === NEW ? undefined : place,
         summary: newSummary ? draft.summary : undefined,
-        sector: draft.sector,
+        fits: draft.fits,
       }
     );
     cv.back(screen("job"));

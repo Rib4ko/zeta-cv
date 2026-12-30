@@ -4,47 +4,70 @@ import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useCv } from "@/components/useWorkspace";
 import { askState, atsScore } from "@/lib/ats-score";
 import { useT } from "@/lib/i18n/context";
-import { bandOf, HIT, momentOf, momentWaiting, nextRise, sayingOf, type Result, type Rise } from "@/lib/karim";
+import { bandOf, HEIGHT, HIT, momentOf, momentWaiting, nextRise, sayingOf, WIDTH, type Moment, type Result, type Rise } from "@/lib/karim";
 import type { JobOffer, ResumeDocument } from "@/lib/schema";
-import { drawMoment, HEIGHT, show, WIDTH, type Moment } from "./draw";
 
+/** About twelve pictures a second, like an old video game, and fewer while he only waits. */
 const FRAME_MS = 80;
+const QUIET_MS = 200;
 const seconds = () => performance.now() / 1000;
 const isStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Draws what `moment` says, about twelve times a second like an old video game. */
+/** Draws what `moment` says. The drawing code is loaded only here, and without it the text still does its job. */
 function Scene({ moment, still }: { moment: (now: number) => Moment; still: Moment }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
+  const [failed, setFailed] = useState(false);
   const latest = useRef(moment);
   useEffect(() => {
     latest.current = moment;
   });
   const stillKey = JSON.stringify(still);
   useEffect(() => {
-    const c = ref.current?.getContext("2d");
-    if (!c) return;
-    if (isStill()) {
-      show(c, drawMoment(JSON.parse(stillKey)));
-      return;
-    }
-    show(c, drawMoment(latest.current(seconds())));
-    let last = 0;
-    let frame = requestAnimationFrame(function step(time) {
-      if (time - last >= FRAME_MS) {
-        last = time;
+    const canvas = ref.current;
+    const c = canvas?.getContext("2d");
+    if (!canvas || !c) return;
+    let frame = 0;
+    let gone = false;
+    let watcher: IntersectionObserver | undefined;
+    import("./draw")
+      .then(({ drawMoment, show }) => {
+        if (gone) return;
+        if (isStill()) {
+          show(c, drawMoment(JSON.parse(stillKey)));
+          return;
+        }
+        let next = 0;
+        const step = (time: number) => {
+          if (time >= next) {
+            const now = latest.current(seconds());
+            next = time + (now.act === "wait" || now.act === "proud" ? QUIET_MS : FRAME_MS);
+            show(c, drawMoment(now));
+          }
+          frame = requestAnimationFrame(step);
+        };
         show(c, drawMoment(latest.current(seconds())));
-      }
-      frame = requestAnimationFrame(step);
-    });
-    return () => cancelAnimationFrame(frame);
+        // Nobody needs him to move, or their battery to pay for it, while he is off the screen.
+        watcher = new IntersectionObserver((seen) => {
+          cancelAnimationFrame(frame);
+          if (seen.at(-1)?.isIntersecting) frame = requestAnimationFrame(step);
+        });
+        watcher.observe(canvas);
+      })
+      .catch(() => !gone && setFailed(true));
+    return () => {
+      gone = true;
+      cancelAnimationFrame(frame);
+      watcher?.disconnect();
+    };
   }, [stillKey]);
+  if (failed) return null;
   return (
     <canvas
       ref={ref}
       width={WIDTH}
       height={HEIGHT}
       aria-hidden="true"
-      className="block w-full bg-[#e6a680] [image-rendering:pixelated]"
+      className="block w-full bg-[#f9c795] [image-rendering:pixelated]"
       style={{ aspectRatio: `${WIDTH} / ${HEIGHT}` }}
     />
   );
@@ -104,7 +127,7 @@ export function KarimScore({ offer, before }: { offer: JobOffer; before: ResumeD
     const wait = rise.current ? rise.current.at + HIT - now : 0;
     const timer = window.setTimeout(() => {
       setShown(result);
-      if (wait > 0) navigator.vibrate?.(25);
+      if (wait > 0 && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(25);
     }, Math.max(0, wait) * 1000);
     return () => window.clearTimeout(timer);
   }, [result, score, cvId]);

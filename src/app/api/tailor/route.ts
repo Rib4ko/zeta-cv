@@ -49,6 +49,8 @@ const RequestSchema = z.discriminatedUnion("task", [
     doc: ResumeDocumentSchema,
     jobDescription: z.string().max(30_000).default(""),
     wanted: z.array(z.string().max(100)).max(20).default([]),
+    /** The trade of the job post, one of `SECTORS`. */
+    trade: z.string().max(60).default(""),
     language: LanguageSchema,
   }),
 ]);

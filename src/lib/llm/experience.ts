@@ -14,7 +14,8 @@ const ExperienceSchema = z.object({
   company: z.string(),
   location: z.string(),
   period: z.string(),
-  sector: z.string().catch(""),
+  /** They did the kind of work the job post is about. */
+  fits: z.boolean().catch(false),
   bullets: z.array(z.string()),
   suggestions: z.array(z.string()).catch([]),
   summary: z.string().catch(""),
@@ -30,14 +31,14 @@ const digits = (text: string): string[] => (text.replace(/[٠-٩]/g, (d) => Stri
 
 /** Words an experience in one request. What the user did not say is thrown away, not corrected. */
 export async function wordExperience(
-  args: { text: string; doc: ResumeDocument; jobDescription: string; wanted: string[]; language: ResumeLanguage },
+  args: { text: string; doc: ResumeDocument; jobDescription: string; wanted: string[]; trade?: string; language: ResumeLanguage },
   askers?: Asker[]
 ): Promise<WordedExperience | { error: AiError }> {
   const { text, doc, language, wanted } = args;
   const post = args.jobDescription.trim();
   const cv = resumeToText({ ...doc, basics: { ...doc.basics, phone: "", email: "", links: [] } });
   const answer = await askLlm(
-    experienceRequest({ text, cv, post, wanted, language }),
+    experienceRequest({ text, cv, post, wanted, trade: args.trade, language }),
     (json) => {
       const value = ExperienceSchema.parse(json);
       if (!hasText(value.role) || ![value.role, ...value.bullets].every((x) => inLanguage(x, language))) {
@@ -94,7 +95,7 @@ export async function wordExperience(
     company: line(said(value.company)),
     location: said(value.location),
     period: said(value.period),
-    sector: value.sector,
+    fits: hasText(post) && value.fits,
     // Better their own words than nothing, and they can still change them.
     bullets: bullets.length ? bullets : [line(text)],
     suggestions: value.suggestions
