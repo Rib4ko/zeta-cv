@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Five typists for Zeta CV</title>
+<meta name="claude:search" content="Five pixel-art men in formal suits, each wearing a different Moroccan hat: a red tarbouche, a white taqiya, a yellow rezza, a blue Sahara turban and an embroidered Fassi cap. Each one stands in a line-up and types a CV on a red typewriter in a moving scene, so one character can be chosen.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#e8ad86;color:#1d1420;font:17px/1.45 Inter,system-ui,sans-serif;color-scheme:light;overflow-x:clip}
+header,main{max-width:1160px;margin:auto;padding:0 16px}
+header{padding-top:28px}
+h1{font:600 clamp(32px,6vw,50px)/1.05 "Pixelify Sans",Inter,sans-serif;margin:0}
+header p{margin:8px 0 0;max-width:56ch}
+canvas{display:block;width:100%;image-rendering:pixelated}
+#line{max-width:1160px;margin:18px auto 0;padding:0 8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+#floor{height:16px;background:#7d4427;border-top:4px solid #1d1420;margin-top:-4px}
+#stage{background:#d98f66}
+.wall{background:#fff6e6;padding:36px 0 56px}
+h2{font:600 clamp(26px,4vw,34px)/1.1 "Pixelify Sans",Inter,sans-serif;margin:0 0 18px}
+#desks{display:flex;flex-wrap:wrap;justify-content:center;gap:28px 24px}
+figure{margin:0;width:min(100%,340px)}
+.scene{background:#e8ad86;border:4px solid #1d1420;padding:8px 6px 0;overflow:hidden}
+figcaption{padding-top:10px}
+figcaption b{display:block;font-size:20px;line-height:1.3}
+</style>
+</head>
+<body>
+<div id="stage">
+<header>
+<h1>Who types your CV?</h1>
+<p>Five men in suits, five Moroccan hats. Pick the one you want in Zeta CV.</p>
+</header>
+<div id="line" aria-hidden="true"></div>
+<div id="floor"></div>
+</div>
+<div class="wall"><main>
+<h2>At work</h2>
+<div id="desks"></div>
+</main></div>
+<script src="men.js"></script>
+<script>
+{
+  const about = {
+    karim: 'Red tarbouche with a swinging tassel, navy suit, red tie.',
+    ahmed: 'White crochet taqiya, grey three-piece suit, beard and glasses.',
+    brahim: 'Yellow rezza around a white cap, green suit, gold tie.',
+    hamza: 'Blue Sahara turban, sand suit, blue tie.',
+    driss: 'Embroidered Fassi cap, black suit, bow tie, moustache.',
+  };
+  const canvas = (w, h, s) => { const c = document.createElement('canvas'); c.width = w * s; c.height = h * s; return c; };
+  const show = (c, b, s) => { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); paint(g, b, 0, 0, s); };
+  const line = document.getElementById('line'), desks = document.getElementById('desks');
+  const sets = MEN.map((m, i) => {
+    const up = canvas(48, 80, 4), at = canvas(116, 92, 4);
+    line.append(up);
+    at.setAttribute('role', 'img'); at.setAttribute('aria-label', m.name + ' typing a CV');
+    const f = document.createElement('figure');
+    f.innerHTML = `<div class="scene"></div><figcaption><b>${i + 1}. ${m.name}</b>${about[m.id]}</figcaption>`;
+    f.firstChild.append(at); desks.append(f);
+    return { m, up, at };
+  });
+  const draw = (t) => sets.forEach(({ m, up, at }, i) => {
+    const a = buf(48, 80), b = buf(116, 92);
+    stand(a, m, 23, 78, t + i * 0.4, { blink: Math.floor(t * 5 + i * 7) % 19 === 0 });
+    typing(b, m, t + i * 2.3);
+    show(up, a, 4); show(at, b, 4);
+  });
+  draw(3.4);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let last = 0;
+    const loop = (now) => { if (now - last > 85) { last = now; draw(now / 1000); } requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+}
+</script>
+</body>
+</html>
