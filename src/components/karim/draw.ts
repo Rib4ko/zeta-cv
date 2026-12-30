@@ -60,13 +60,55 @@ function part(to: Picture, draw: (b: Picture) => void) {
 
 // ---- the street -------------------------------------------------------------------------------
 
-/** What never moves: a medina wall with a blue door, a band of zellige and the pole of the parasol. */
+/** What never moves: the medina at sunset, a house with a blue door, a band of zellige and the pole of the parasol. */
 function street(): Picture {
   const b = empty();
-  box(b, 0, 0, WIDTH, HEIGHT, "#e6a680");
-  box(b, 0, 0, WIDTH, 26, "#ecb591");
-  // Patches of old plaster.
-  for (const [x, y, w] of [[8, 34, 9], [12, 35, 7], [60, 22, 8], [57, 23, 6], [24, 52, 5], [68, 46, 7], [2, 21, 6], [100, 18, 6]]) row(b, y, x, x + w, "#d7906a");
+  // The sky. Every other pixel mixes two colours where they meet.
+  const sky = ["#f6b98a", "#f9c795", "#fbd5a5", "#fde2b9", "#feecd0"];
+  for (let y = 0; y < 60; y++) {
+    const band = Math.min(4, Math.floor(y / 11));
+    for (let x = 0; x < WIDTH; x++) dot(b, x, y, sky[y % 11 > 8 && (x + y) % 2 ? Math.min(4, band + 1) : band]);
+  }
+  // Houses far away, then closer ones, with flat roofs and small windows.
+  for (const [x, y, w] of [[0, 46, 9], [20, 43, 13], [33, 47, 12], [45, 42, 11], [56, 46, 14], [70, 41, 13], [83, 45, 20]]) {
+    box(b, x, y, w, 60 - y, "#f3c096");
+    row(b, y, x, x + w - 1, "#f9d3ae");
+    box(b, x + w - 2, y, 2, 60 - y, "#e8ae82");
+  }
+  for (const [x, y, w] of [[0, 52, 7], [18, 50, 12], [30, 53, 17], [47, 49, 12], [59, 53, 12], [71, 50, 16], [87, 52, 16]]) {
+    box(b, x, y, w, 60 - y, "#e09a6b");
+    row(b, y, x, x + w - 1, "#efb286");
+    box(b, x + w - 2, y + 1, 2, 60 - y, "#cc8357");
+    for (let k = x + 2; k < x + w - 4; k += 5) box(b, k, y + 3, 2, 3, "#8c4f35");
+  }
+  // The minaret, with its lantern, three golden balls and a band of green tiles.
+  box(b, 7, 26, 12, 34, "#c9774a");
+  box(b, 7, 26, 2, 34, "#dd9061");
+  box(b, 16, 26, 3, 34, "#a95e39");
+  for (let x = 7; x < 19; x += 3) box(b, x, 24, 2, 2, "#c9774a");
+  row(b, 28, 7, 18, "#1f7f6d");
+  row(b, 29, 7, 18, "#35a08a");
+  box(b, 11, 18, 5, 6, "#c9774a");
+  box(b, 14, 18, 2, 6, "#a95e39");
+  row(b, 17, 11, 15, "#1f7f6d");
+  row(b, 16, 12, 14, "#35a08a");
+  for (const y of [15, 13]) dot(b, 13, y, "#f2c14b");
+  row(b, 14, 12, 14, "#f2c14b");
+  for (const y of [33, 43]) {
+    row(b, y, 12, 13, "#6d3a26");
+    box(b, 11, y + 1, 4, 5, "#6d3a26");
+    row(b, y + 7, 9, 16, "#e6a677");
+  }
+  // A palm tree between the houses.
+  for (let y = 27; y < 60; y++) row(b, y, 68, 70, y % 3 ? "#8a5433" : "#6d3a26");
+  for (const [x, y] of [[-5, 3], [-5, -2], [-3, -5], [3, -5], [7, -2], [8, 3]]) {
+    limb(b, [69, 25], [69 + x * 0.6, 25 + y - 1], 2, "#3f8f4f");
+    limb(b, [69 + x * 0.6, 24 + y], [69 + x, 27 + y], 2, "#2a6e45");
+  }
+  // The house in front, on the right.
+  box(b, 101, 0, 35, HEIGHT, "#e08f63");
+  box(b, 101, 0, 2, 60, "#f0ab80");
+  for (const [x, y, w] of [[104, 15, 7], [106, 16, 6], [128, 14, 5]]) row(b, y, x, x + w, "#c87749");
   // The door, under a horseshoe arch.
   const arch = [5, 8, 10, 11, 12, 13, 13, 14, 14, 14, 14, 13, 13, 12];
   const door = 119;
@@ -91,6 +133,15 @@ function street(): Picture {
   return b;
 }
 let wall: Picture | null = null;
+
+/** Two birds cross the sky, over and over. */
+function birds(to: Picture, t: number) {
+  for (const [late, y] of [[0, 19], [9, 23]]) {
+    const x = Math.round(((t * 7 + late) % 190) - 20);
+    const wing = Math.floor(t * 5 + late) % 2 ? -1 : 1;
+    for (const [i, up] of [[-2, wing], [-1, 0], [0, 0], [1, 0], [2, wing]]) if (x + i < 101) dot(to, x + i, y - up, "#6d3a26");
+  }
+}
 
 function parasol(to: Picture, up: number) {
   part(to, (b) => {
@@ -386,6 +437,7 @@ export function drawMoment({ act, t, p, lines, score }: Moment): Picture {
   // Up to the parasol and back, twice.
   const toss = act === "show" ? Math.round(Math.abs(Math.sin(p * Math.PI * 2)) * 11) : 0;
 
+  birds(to, t);
   parasol(to, toss > 9 ? 2 : 0);
   inkPad(to);
   if (!stamping) stamp(to, 116, TABLE - 3);
