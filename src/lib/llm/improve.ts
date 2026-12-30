@@ -86,6 +86,7 @@ export async function improveCv(args: ImproveArgs, askers?: Asker[]): Promise<Im
   const source = resumeToText({ ...doc, basics: { ...doc.basics, phone: "", email: "", links: [] } });
   const lines = linesOf(doc);
   const cv = cvForAi(doc, lines, language);
+  const noJob = !doc.experience.length;
 
   const translating =
     language === doc.language
@@ -141,7 +142,7 @@ export async function improveCv(args: ImproveArgs, askers?: Asker[]): Promise<Im
   const helpful = newField && uses.filter((u) => u.use === "high" || matches.some((m) => m.line === u.line)).map((u) => u.line);
 
   const written = await askLlm(
-    writeRequest({ cv, level, language, job: level === 5 && post ? { post, gaps, matches, helpful } : undefined }),
+    writeRequest({ cv, level, language, noJob, job: level === 5 && post ? { post, gaps, matches, helpful } : undefined }),
     (j) => RewriteSchema.parse(j),
     askers
   );
@@ -162,6 +163,7 @@ export async function improveCv(args: ImproveArgs, askers?: Asker[]): Promise<Im
     gaps: newField ? [...missing, ...newDuties(newField, source)] : missing,
     named,
     title: match && tidy(match.title),
+    noJob,
     // An employer in another trade does not need the names of its tools.
     skills: newField ? [] : doc.skills.flatMap((s) => s.items),
     // In another language than the CV, no word of the job post would be on it.
@@ -414,8 +416,9 @@ function cvForAi(doc: ResumeDocument, lines: Line[], language: ResumeLanguage, n
   const heading = (...parts: string[]) => `# ${parts.filter(hasText).join(" | ")}`;
   const block = (title: string, rows: string[]) => (rows.length ? [`\n${title}`, ...rows] : []);
   return [
-    `HEADLINE: ${doc.basics.headline || "none"}`,
+    `HEADLINE${doc.experience.length ? "" : " (the job they want, not one they have)"}: ${doc.basics.headline || "none"}`,
     `SUMMARY: ${doc.summary || "none"}`,
+    ...(doc.experience.length ? [] : ["\nJOBS: none"]),
     ...block("JOBS", doc.experience.flatMap((e, i) => [heading(numbered ? `J${i + 1}` : "", e.role, e.company, e.period, tense(e.period)), ...under("experience", i)])),
     ...block("PROJECTS", doc.projects.flatMap((p, i) => [heading(p.name, p.meta), ...under("projects", i)])),
     ...block("EDUCATION", doc.education.flatMap((e, i) => [heading(e.degree, e.school, e.period), ...under("education", i)])),
@@ -558,7 +561,7 @@ async function repair(
   if (!items.length) return;
 
   const repairs = items.map(({ id, original, written, problems }): Repair => ({ id, original, written, problems }));
-  const answer = await askLlm(repairRequest(repairs, language, newField), (j) => RepairSchema.parse(j), askers);
+  const answer = await askLlm(repairRequest(repairs, language, { newField, noJob: context.noJob }), (j) => RepairSchema.parse(j), askers);
   for (const { id, text } of answer.value?.lines ?? []) {
     const item = items.find((r) => r.id === id);
     if (item && hasText(text) && isBetter(item.check(tidy(text)), item.found)) item.save(text);

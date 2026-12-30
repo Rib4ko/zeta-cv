@@ -71,6 +71,10 @@ const YEARS_OF_EXPERIENCE =
 const PRAISE =
   /ma[iî]tris(e|ant)|\bexpert|confirmée?\b|solides?\b|approfondi|excellent|aguerri|exp[ée]riment[ée]|proficien|experienced|seasoned|\bstrong\b|\bsolid\b|extensive|proven|skilled|إتقان|متقن|خبير|sp[ée]cialisée? dans|speciali[sz]ing in|luxury|prestigi|de luxe|haut de gamme|فاخر|خبرة (واسعة|قوية|كبيرة|طويلة)/iu;
 
+/** Says that somebody works or worked in a trade. Looking for a first experience is not that. */
+const HAS_WORKED =
+  /\ben poste\b|(?<!premi[èe]re )expérience(?! (requise|exigée))|\b(une?|la|bonne) pratique d|actuellement (?!à la recherche|en (recherche|formation|études)|étudiant)|exer[çc]ant|assurant|charg[ée]e? de|\b(currently|now) (work|employ|a |an )|\bwork(s|ed|ing) (as|in|at|for)\b|(?<!first (work |job |professional )?)\bexperience\b|hands-on|practice in|يعمل|تعمل|يشتغل|تشتغل|(?<!أول )خبرة|ممارسة/iu;
+
 const FIRST_PERSON = /(^|[\s,(])(je\s|j['’]|mon\s|mes\s|I\s|my\s)|^(أقوم|أستقبل|أرتب|أحضر|أسجل|أساعد|أعمل|أتأكد|قمت)/iu;
 
 /** "Répondre aux messages" among lines like "Accueil des clients". */
@@ -97,6 +101,8 @@ export interface ClaimContext {
   skills: string[];
   /** See foreignWords. Empty when the AI has not seen the job post. */
   foreign?: Set<string>;
+  /** The CV lists no job, so nothing may suggest there was one. */
+  noJob?: boolean;
   /** The job they apply for. Looking for a post as a manager does not say they are one. */
   title?: string;
 }
@@ -135,7 +141,7 @@ export function styleProblems(written: string, original: string): string[] {
 export function problemsWith(
   text: string,
   original: string,
-  { source, gaps, named, skills, foreign = new Set(), title = "" }: ClaimContext,
+  { source, gaps, named, skills, foreign = new Set(), title = "", noJob }: ClaimContext,
   kind: "line" | "summary" | "skill" = "line"
 ): string[] {
   const at = kind === "summary" && title ? text.toLowerCase().lastIndexOf(title.toLowerCase()) : -1;
@@ -180,6 +186,9 @@ export function problemsWith(
   }
   if (YEARS_OF_EXPERIENCE.test(written) && !YEARS_OF_EXPERIENCE.test(source)) {
     problems.push("It states a number of years that the CV does not state.");
+  }
+  if (kind === "summary" && noJob && HAS_WORKED.test(written) && !HAS_WORKED.test(own)) {
+    problems.push(`It suggests that the candidate has worked in this trade ("${written.match(HAS_WORKED)![0]}"), and the CV lists no job.`);
   }
   if (PRAISE.test(written) && !PRAISE.test(own)) {
     problems.push(`It rates the candidate ("${written.match(PRAISE)![0]}"), and the original does not.`);
