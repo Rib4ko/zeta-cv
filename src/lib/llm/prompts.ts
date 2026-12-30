@@ -340,6 +340,36 @@ ${DATA_ONLY}`,
   };
 }
 
+// ── Finding what came from the job post and not from the person ──────────────
+
+export interface Suspect {
+  id: string;
+  original: string;
+  written: string;
+  /** Words that are nowhere on the CV, and probably came from the job post. */
+  words: string[];
+}
+
+export function suspectsRequest(suspects: Suspect[], cv: string, language: ResumeLanguage): LlmRequest {
+  return {
+    system: `You check a CV that was rewritten for a job post, before the candidate sends it. The writer sometimes slips in something from the job post that the candidate never said. An employer will ask about it, so it has to go.
+${answerWith(`{ "items": [{ "id": "", "new": [""], "text": "" }] }`)}
+
+Each item has "original" (what the candidate said), "written" (the new text) and "words" (words of "written" that are nowhere on the CV). Judge each of these words by what it means in "written":
+- THE SAME: a better, a more usual or a more general name for what "original" says, or something that cannot be missing from it. "Saisie sur Excel" → "données". "Préparation des tajines" → "plats marocains". "Counting the money" → "cash". "Answering customers who call" → "inbound". "Surveillance de l'entrée" → "accès". The kind of goods is the same thing if the shop on the CV sells just that: "articles" in a phone shop → "téléphones".
+- NEW: something else, or something more, that the candidate may never have done: another product, task, tool, place, group of people or way of working. "Vente d'articles" → "accessoires". "Réponse au téléphone" → "réservations". "Answering calls" → "outbound". "Accueil des clients" → "conseil". "ترتيب المحل" → "المخزن". That it is usual in this work does not make it the same.
+When you are not sure, it is new.
+
+"new": the words that are new, copied from "words". [] if all are the same.
+"text": if there are new words, "written" without them and without what they stood for, changed as little as possible, still a complete and natural phrase in ${LANGUAGE_NAME[language]} that says all that "original" says and no more. Go back to the words of "original" where that is simplest. In the summary, leave the part about the job they are looking for as it is. If there are no new words, "".
+Answer for every item.
+
+${DATA_ONLY}`,
+    user: [quoted("CV", cv), quoted("ITEMS", JSON.stringify(suspects, null, 1))].join("\n\n"),
+    schema: { name: "suspects", schema: object({ items: list(object({ id: text, new: list(text), text })) }) },
+  };
+}
+
 // ── Wording an experience that was not on the CV ─────────────────────────────
 
 export interface ExperienceArgs {

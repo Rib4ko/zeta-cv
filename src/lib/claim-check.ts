@@ -126,6 +126,22 @@ const borrowedWords = (written: string, foreign: Set<string>) =>
     .split(" ")
     .filter((w) => stems(w).some((s) => foreign.has(s)));
 
+/** Too small or too general to be something the person did. */
+const NO_CLAIM = /^(avec|dans|pour|chez|votre|notre|leurs?|cette|gestion|with|from|your|will|that|this|have|handl(e|ed|ing)|manag(e|ed|ing|ement)|إدارة|تدبير)$/;
+
+/**
+ * Words of the job post that are nowhere on the CV. Some only name the same thing better, and some are
+ * things this person never did. That takes an understanding of the words, so the AI has to say which.
+ * Without `post`, every word that is not on the CV: a job post in another language has none of them.
+ */
+export function wordsFromPost(written: string, post: string | null, source: string): string[] {
+  const theirs = post === null ? null : new Set(stems(post));
+  const own = new Set(stems(source));
+  return [...new Set(plain(written).split(" "))].filter(
+    (w) => !NO_CLAIM.test(w) && stems(w).some((s) => s.length > 3 && (!theirs || theirs.has(s)) && !own.has(s))
+  );
+}
+
 /** How a line is written, apart from what it claims. */
 export function styleProblems(written: string, original: string): string[] {
   const problems: string[] = [];

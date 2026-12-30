@@ -207,7 +207,12 @@ describe("improveCv", () => {
     const good = await run({ match, rewrite, repair: { lines: [{ id: "L2", text: "Rapprochements bancaires ponctuels" }] } });
     expect(good.document.experience[0].bullets).toContain("Rapprochements bancaires ponctuels");
     expect(openChecks(good.document)).toEqual([]);
-    const bad = await run({ match, rewrite, repair: { lines: [{ id: "L2", text: "Maîtrise de 40 rapprochements mensuels" }] } });
+    const bad = await run({
+      match,
+      rewrite,
+      repair: { lines: [{ id: "L2", text: "Maîtrise de 40 rapprochements mensuels" }] },
+      suspects: { items: [{ id: "L2", new: [], text: "" }] },
+    });
     expect(openChecks(bad.document).map((c) => c.revised)).toEqual(["Rapprochements bancaires mensuels"]);
   });
 
@@ -263,6 +268,118 @@ describe("improveCv", () => {
   it("says so when the AI does not answer", async () => {
     expect((await run({})).result).toEqual({ error: "failed" });
     expect((await run({ rewrite: written([]) })).result).toEqual({ error: "failed" });
+  });
+});
+
+describe("what only the job post says", () => {
+  const blank = blankResume("fr");
+  const doc: ResumeDocument = {
+    ...blank,
+    basics: { ...blank.basics, headline: "Vendeur" },
+    experience: [
+      { id: "e1", role: "Vendeur", company: "Boutique de téléphonie", location: "", period: "", bullets: ["Vente d'articles", "Tenue de la caisse"] },
+    ],
+  };
+  const post = "Vendeur en téléphonie : vendre des téléphones et accessoires, tenir le stock, encaisser.";
+  const goal = "Titulaire du bac, à la recherche d'un poste de vendeur en téléphonie.";
+  const match = { matches: [], gaps: [], title: "Vendeur en téléphonie", sector: "sales", jobs: [{ id: "J1", sector: "sales" }] };
+  const rewrite = (line: string, summary = "", skills: string[] = []) => ({
+    headline: "Vendeur en téléphonie", summary, skills: [{ group: "", items: skills }],
+    lines: [{ from: ["L1"], text: line }, { from: ["L2"], text: "Tenue de la caisse" }],
+  });
+  async function adapt(answers: Record<string, unknown>, args: Partial<ImproveArgs> = {}) {
+    const asked: string[] = [];
+    const asker: Asker = async ({ schema }) => {
+      asked.push(schema.name);
+      const answer = answers[schema.name];
+      return answer ? { model: "fake", text: JSON.stringify(answer) } : { model: "fake", error: "no answer" };
+    };
+    const result = await improveCv({ doc, jobDescription: post, language: "fr", level: 5, ...args }, [asker]);
+    if ("error" in result) throw new Error(result.error);
+    return { asked, line: result.document.experience[0].bullets[0], document: result.document };
+  }
+  const verdict = (id: string, added: string[], text = "") => ({ id, new: added, text });
+
+  it("takes out a thing the person never said, and keeps the better word", async () => {
+    const { line } = await adapt({
+      match,
+      rewrite: rewrite("Vente de téléphones et accessoires"),
+      suspects: { items: [verdict("L1", ["accessoires"], "Vente de téléphones")] },
+    });
+    expect(line).toBe("Vente de téléphones");
+  });
+
+  it("keeps a new word that only names the same thing", async () => {
+    const { line } = await adapt({
+      match,
+      rewrite: rewrite("Vente d'articles et encaissement"),
+      suspects: { items: [verdict("L1", [])] },
+    });
+    expect(line).toBe("Vente d'articles et encaissement");
+  });
+
+  it.each([
+    ["does not answer", undefined],
+    ["forgets the line", { items: [] }],
+    ["gives no correction", { items: [verdict("L1", ["accessoires"])] }],
+    ["leaves the word in", { items: [verdict("L1", ["accessoires"], "Vente d'accessoires de téléphones")] }],
+    ["brings in another one", { items: [verdict("L1", ["accessoires"], "Vente de téléphones et stock")] }],
+    ["cuts too much", { items: [verdict("L1", ["accessoires"], "Vente")] }],
+  ])("uses the person's own words when the AI %s", async (_, suspects) => {
+    const { line } = await adapt({ match, rewrite: rewrite("Vente de téléphones et accessoires"), suspects });
+    expect(line).toBe("Vente d'articles");
+  });
+
+  it("asks nothing more when every word is on the CV", async () => {
+    const { asked } = await adapt({ match, rewrite: rewrite("Vente d'articles en boutique de téléphonie", goal) });
+    expect(asked).not.toContain("suspects");
+  });
+
+  it("asks nothing more when the CV is not adapted to the job", async () => {
+    const { asked } = await adapt({ match, rewrite: rewrite("Vente d'accessoires") }, { level: 2 });
+    expect(asked).not.toContain("suspects");
+  });
+
+  it("notices it when the job post is in another language", async () => {
+    const { line } = await adapt(
+      { match, rewrite: rewrite("Vente de téléphones et accessoires"), suspects: { items: [verdict("L1", ["accessoires"], "Vente de téléphones")] } },
+      { jobDescription: "مطلوب بائع هواتف: بيع الهواتف والإكسسوارات، العمل على الصندوق." }
+    );
+    expect(line).toBe("Vente de téléphones");
+  });
+
+  it("corrects the summary and leaves the job they look for alone", async () => {
+    const summary = `Vendeur en boutique, vente de téléphones et accessoires. ${goal}`;
+    const { document } = await adapt({
+      match,
+      rewrite: rewrite("Vente d'articles", summary),
+      suspects: { items: [verdict("summary", ["accessoires"], "Vendeur en boutique, vente de téléphones. Titulaire du bac, à la recherche d'un poste de vendeur.")] },
+    });
+    expect(document.summary).toBe(`Vendeur en boutique, vente de téléphones. ${goal}`);
+  });
+
+  it("drops only the sentence that says too much when there is no correction", async () => {
+    const { document } = await adapt({ match, rewrite: rewrite("Vente d'articles", `Vendeur en boutique, vente d'accessoires. ${goal}`) });
+    expect(document.summary).toBe(goal);
+  });
+
+  it("keeps a line that is fine when the same word is too much for a skill", async () => {
+    const { line, document } = await adapt({
+      match,
+      rewrite: rewrite("Vente d'articles et encaissement", "", ["Vente", "Encaissement"]),
+      suspects: { items: [verdict("L1", []), verdict("S0.1", ["encaissement"])] },
+    });
+    expect(line).toBe("Vente d'articles et encaissement");
+    expect(document.skills.flatMap((s) => s.items)).toEqual(["Vente"]);
+  });
+
+  it("drops a skill nobody claimed, also when the AI was only asked about the line", async () => {
+    const { document } = await adapt({
+      match,
+      rewrite: rewrite("Vente d'articles et accessoires", "", ["Vente", "Vente d'accessoires"]),
+      suspects: { items: [verdict("L1", ["accessoires"], "Vente d'articles"), verdict("S0.1", [])] },
+    });
+    expect(document.skills.flatMap((s) => s.items)).toEqual(["Vente"]);
   });
 });
 

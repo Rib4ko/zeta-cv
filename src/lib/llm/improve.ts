@@ -12,10 +12,11 @@ import {
   problemsWith,
   stems,
   styleProblems,
+  wordsFromPost,
   type ClaimContext,
 } from "../claim-check";
 import { hasText, withoutBlanks } from "../edit-resume";
-import { detectLanguage, getDirection, inLanguage } from "../language";
+import { detectLanguage, getDirection, inLanguage, isForeign } from "../language";
 import { resumeToText } from "../resume-text";
 import {
   JobAskSchema,
@@ -28,7 +29,17 @@ import {
   type SkillGroup,
 } from "../schema";
 import { cleanPlainText, mentions, plain } from "../utils";
-import { LANGUAGE_NAME, labelsRequest, matchRequest, repairRequest, writeRequest, type Label, type Repair } from "./prompts";
+import {
+  LANGUAGE_NAME,
+  labelsRequest,
+  matchRequest,
+  repairRequest,
+  suspectsRequest,
+  writeRequest,
+  type Label,
+  type Repair,
+  type Suspect,
+} from "./prompts";
 import { askLlm, type AiError } from "./provider";
 import type { Asker } from "./types";
 
@@ -71,6 +82,7 @@ const RewriteSchema = z.object({
 });
 type Rewrite = z.infer<typeof RewriteSchema>;
 const LabelsSchema = z.object({ labels: z.array(z.object({ id: z.string(), text: z.string() })) });
+const SuspectsSchema = z.object({ items: z.array(z.object({ id: z.string(), new: z.array(z.string()), text: z.string() })) });
 const RepairSchema = z.object({ lines: z.array(z.object({ id: z.string(), text: z.string() })) });
 
 /**
@@ -177,11 +189,17 @@ export async function improveCv(args: ImproveArgs, askers?: Asker[]): Promise<Im
   const asked = (l: DraftLine) => Number(l.from.some((f) => matches.some((m) => m.line === f.id)));
   draft.lines.sort((a, b) => asked(b) - asked(a));
   await repair(doc, draft, matches, context, language, Boolean(newField), askers);
+  let theirSkills = written.value.skills;
+  if (level === 5 && post) {
+    // Somebody who changes trade has a summary about the old one, so that is no way back.
+    const ownSummary = newField || translating ? "" : doc.summary;
+    theirSkills = await takeOutTheirs({ doc, draft, skills: theirSkills, post, source, cv, language, context, ownSummary }, askers);
+  }
   if (match && hasText(match.title)) draft.summary = lookingFor(draft.summary, tidy(match.title), language);
   // An empty summary is better than one the employer cannot read, or one for the old trade.
   const readable = inLanguage(draft.summary, language);
   if (!readable || (newField && problemsWith(draft.summary, source, context, "summary").length)) draft.summary = "";
-  const document = assemble(doc, draft, written.value.skills, labels?.value?.labels ?? [], args, context);
+  const document = assemble(doc, draft, theirSkills, labels?.value?.labels ?? [], args, context);
   return {
     ...(newField
       ? hideTheRest(document, draft, useOf, newField.skills, doc, post)
@@ -454,6 +472,10 @@ interface DraftLine {
   id: string;
   from: Line[];
   text: string;
+  /** Says something only the job post says, so the user's own words go on the CV. */
+  ownWords?: boolean;
+  /** The same in a translation, where the user has to check it. */
+  unsure?: boolean;
 }
 
 interface Draft {
@@ -568,6 +590,91 @@ async function repair(
   }
 }
 
+/**
+ * Takes out what only the job post speaks of, such as "accessoires" for somebody who sold "articles".
+ * Costs a request only when there are such words. Without an answer the person's own words stand.
+ */
+async function takeOutTheirs(
+  args: {
+    doc: ResumeDocument;
+    draft: Draft;
+    skills: SkillGroup[];
+    post: string;
+    source: string;
+    cv: string;
+    language: ResumeLanguage;
+    context: ClaimContext;
+    /** For when nothing honest is left of the new one. */
+    ownSummary: string;
+  },
+  askers?: Asker[]
+): Promise<SkillGroup[]> {
+  const { doc, draft, skills, source, cv, language, context, ownSummary } = args;
+  const post = isForeign(args.post, language) ? null : args.post;
+  const { said } = GOAL[language];
+  /** What a text claims. The job somebody is looking for may be named with every word of the job post. */
+  const claims = (text: string) => text.replace(said, "");
+  const mine = doc.skills.flatMap((s) => s.items);
+  const suspect = (id: string, original: string, written: string): Suspect[] => {
+    const words = wordsFromPost(id === "summary" ? claims(written) : written, post, source);
+    return words.length ? [{ id, original, written, words }] : [];
+  };
+  const suspects = [
+    ...draft.lines.flatMap((l) => suspect(l.id, original(l), l.text)),
+    ...suspect("summary", "the whole CV", draft.summary),
+    ...skills.flatMap((g, i) =>
+      g.items.flatMap((item, j) => (mine.some((s) => similar(s, item)) ? [] : suspect(`S${i}.${j}`, "the whole CV", item)))
+    ),
+  ];
+  if (!suspects.length) return skills;
+
+  const answer = await askLlm(suspectsRequest(suspects, cv, language), (j) => SuspectsSchema.parse(j), askers);
+  const verdict = (id: string) => answer.value?.items.find((x) => x.id === id);
+  const isLine = (id: string) => draft.lines.some((l) => l.id === id);
+  // A line is judged by what it was made of. The summary and the skills say it again without that, so
+  // what a line may not say, they may not say either.
+  const notInLines = answer.value?.items.filter((x) => isLine(x.id)).flatMap((x) => x.new) ?? [];
+  const added = ({ id, words }: Suspect) => {
+    const found = verdict(id);
+    if (!found) return words;
+    const never = new Set((isLine(id) ? found.new : [...found.new, ...notInLines]).flatMap(stems));
+    return words.filter((w) => stems(w).some((s) => never.has(s)));
+  };
+  /** The AI's own correction, if it holds. */
+  const corrected = (s: Suspect): string | null => {
+    const text = cleanPlainText(verdict(s.id)?.text ?? "");
+    const left = wordsFromPost(s.id === "summary" ? claims(text) : text, post, source);
+    const isClean = !left.some((w) => added(s).includes(w) || !s.words.includes(w));
+    return hasText(text) && inLanguage(text, language) && isClean ? text : null;
+  };
+
+  const translated = language !== doc.language;
+  for (const s of suspects.filter((x) => added(x).length)) {
+    const text = corrected(s);
+    const line = draft.lines.find((l) => l.id === s.id);
+    if (line) {
+      const own = original(line);
+      // "Rangement" says less than "Rangement du magasin", which was fine as it was.
+      const isPoorer = !translated && stems(text ?? "").length < stems(own).length && !styleProblems(own, "").length;
+      if (text !== null && !isPoorer && !problemsWith(text, own, context).length) line.text = capital(tidy(text));
+      // In a translation their own words are in another language, so the user has to look at it.
+      else if (translated) line.unsure = true;
+      else line.ownWords = true;
+    } else if (s.id === "summary") {
+      const goal = s.written.match(said)?.[0];
+      const whole = text === null ? "" : sentences(goal ? text.replace(said, () => goal) : text);
+      const isFine = hasText(whole) && !problemsWith(whole, source, context, "summary").length;
+      // One honest sentence is better than two of which one is not.
+      const honest = s.written.split(/(?<=[.!?؟])\s+/).filter((x) => !wordsFromPost(claims(x), post, source).some((w) => added(s).includes(w)));
+      draft.summary = isFine ? whole : honest.join(" ") || ownSummary;
+    }
+  }
+  return skills.map((g, i) => ({
+    ...g,
+    items: g.items.filter((_, j) => !suspects.some((s) => s.id === `S${i}.${j}` && added(s).length)),
+  }));
+}
+
 /** Compares problems by kind, the worst kind first: honesty, then style, then the job post's words. */
 function isBetter(now: string[][], before: string[][]): boolean {
   const kind = now.findIndex((problems, i) => problems.length !== before[i].length);
@@ -620,7 +727,8 @@ function assemble(
       .filter((l) => l.from[0].section === section && l.from[0].index === index)
       .flatMap((l) => {
         const problems = problemsWith(l.text, original(l), context);
-        const invented = problems.some((p) => /mentions|adds a number/.test(p));
+        if (l.unsure) problems.push("Something in it may come from the job post.");
+        const invented = l.ownWords || problems.some((p) => /mentions|adds a number/.test(p));
         // Better the user's own words than something they never said.
         const texts = invented && !translated ? l.from.map((f) => capital(f.text)) : [l.text];
         texts.forEach((text) => note(section, target, original(l), text, texts[0] === l.text ? problems : []));
@@ -658,7 +766,7 @@ function assemble(
   const certifications = doc.certifications.map((x, i) => label(`certificate${i}`, x));
   const { skills, added } = mergeSkills(mine, theirSkills, level, context, {
     // After a translation, words of the old language prove nothing.
-    proof: [translated ? "" : context.source, ...draft.lines.map((l) => l.text)].join("\n"),
+    proof: [translated ? "" : context.source, ...draft.lines.filter((l) => !l.ownWords && !l.unsure).map((l) => l.text)].join("\n"),
     elsewhere: [...languages, ...certifications].join("\n"),
   });
   note("skills", "", "", added.join(", "), []);

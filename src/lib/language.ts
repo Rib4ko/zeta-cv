@@ -264,3 +264,19 @@ export function inLanguage(text: string, language: ResumeLanguage): boolean {
   const arabic = text.match(/[\u0600-\u06FF]/g)?.length ?? 0;
   return !letters || (language === "ar" ? arabic > letters * 0.2 : arabic < letters * 0.3);
 }
+
+const SMALL_WORDS = {
+  en: /(?<!\p{L})(the|and|for|with|you|your|our|we|will|are|is|of|to|in|or|must)(?!\p{L})/giu,
+  fr: /(?<!\p{L})(de|des|du|la|les?|et|une?|en|pour|avec|vous|votre|nous|notre|sur|aux?|dans|ou|est)(?!\p{L})|[dl]['’]|[éèêàçôù]/giu,
+};
+
+/**
+ * True when a text is clearly not in this language. `detectLanguage` has to choose, and calls a French
+ * job post of two lines English.
+ */
+export function isForeign(text: string, language: ResumeLanguage): boolean {
+  if (!inLanguage(text, language)) return true;
+  if (language === "ar") return false;
+  const count = (of: "en" | "fr") => text.match(SMALL_WORDS[of])?.length ?? 0;
+  return count(language === "fr" ? "en" : "fr") > count(language);
+}

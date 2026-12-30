@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { detectLanguage, renderBidiHtml, segmentBidiText } from "@/lib/language";
+import { detectLanguage, isForeign, renderBidiHtml, segmentBidiText } from "@/lib/language";
 
 describe("detectLanguage", () => {
   it("detects English job descriptions", () => {
@@ -49,4 +49,21 @@ describe("segmentBidiText & renderBidiHtml", () => {
     const sample = "Cut latency by 42% using Redis.";
     expect(segmentBidiText(sample, false)).toEqual([{ text: sample, ltr: false }]);
   });
+});
+
+describe("isForeign", () => {
+  it.each([
+    ["Vendeur, Casablanca. Vente, caisse, stock.", "fr"],
+    ["Commercial, hôtel. Prospection de clients, service client. Excel.", "fr"],
+    ["Vendeur (H/F), CRM, reporting, customer care", "fr"],
+    ["Waiter, beach club. Taking orders.", "en"],
+    ["مطلوب بائعة، العمل على الصندوق", "ar"],
+  ] as const)("accepts %s", (text, language) => expect(isForeign(text, language)).toBe(false));
+
+  it.each([
+    ["Waiter for a beach club: welcoming and seating guests", "fr"],
+    ["مطلوب بائع هواتف في الدار البيضاء", "fr"],
+    ["Vendeur en téléphonie, accueil des clients", "en"],
+    ["Vendeur en téléphonie, accueil des clients", "ar"],
+  ] as const)("notices %s", (text, language) => expect(isForeign(text, language)).toBe(true));
 });
