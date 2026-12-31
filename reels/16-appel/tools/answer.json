@@ -1,0 +1,190 @@
+{
+ "document": {
+  "language": "fr",
+  "direction": "ltr",
+  "basics": {
+   "name": "Omar Berrada",
+   "headline": "Réceptionniste",
+   "location": "Casablanca",
+   "phone": "+212 6 00 00 00 00",
+   "email": "omar@example.com",
+   "links": []
+  },
+  "summary": "Agent polyvalent avec une pratique de l'accueil des clients, de la gestion des réservations et du traitement des réclamations. 3 ans d'expérience dans ce domaine. Titulaire d'une licence en économie et gestion, à la recherche d'un poste de réceptionniste.",
+  "experience": [
+   {
+    "id": "e0",
+    "role": "Agent polyvalent",
+    "company": "Atlas Services",
+    "location": "Casablanca",
+    "period": "2023 – 2026",
+    "bullets": [
+     "Accueil des clients et réponse au téléphone",
+     "Gestion des réservations et des rendez-vous sur Excel",
+     "Traitement des réclamations",
+     "Encaissement et établissement des factures"
+    ]
+   },
+   {
+    "id": "e1",
+    "role": "Employé d’accueil",
+    "company": "Résidence Al Manar",
+    "location": "Mohammedia",
+    "period": "2021 – 2023",
+    "bullets": [
+     "Arrivées et remise des clés",
+     "Explication de la résidence aux visiteurs étrangers en anglais"
+    ]
+   }
+  ],
+  "projects": [],
+  "education": [
+   {
+    "id": "d0",
+    "degree": "Licence en économie et gestion",
+    "school": "Université Hassan II",
+    "location": "Casablanca",
+    "period": "2018 – 2021",
+    "details": ""
+   }
+  ],
+  "skills": [
+   {
+    "group": "Outils",
+    "items": [
+     "Excel",
+     "Word"
+    ]
+   },
+   {
+    "group": "Qualités personnelles",
+    "items": [
+     "Motivé",
+     "Ponctuel"
+    ]
+   }
+  ],
+  "languages": [
+   "Arabe (langue maternelle)",
+   "Français (courant)",
+   "Anglais (courant)"
+  ],
+  "certifications": [],
+  "targetKeywordsMatched": [],
+  "aiChanges": [
+   {
+    "section": "basics",
+    "target": "",
+    "original": "Recherche emploi",
+    "revised": "Réceptionniste",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   },
+   {
+    "section": "summary",
+    "target": "",
+    "original": "Personne motivée et dynamique, je cherche un poste dans votre entreprise.",
+    "revised": "Agent polyvalent avec une pratique de l'accueil des clients, de la gestion des réservations et du traitement des réclamations. 3 ans d'expérience dans ce domaine. Titulaire d'une licence en économie et gestion, à la recherche d'un poste de réceptionniste.",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   },
+   {
+    "section": "experience",
+    "target": "Agent polyvalent",
+    "original": "J’accueille les clients et je réponds au téléphone",
+    "revised": "Accueil des clients et réponse au téléphone",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   },
+   {
+    "section": "experience",
+    "target": "Agent polyvalent",
+    "original": "Je note les réservations et les rendez-vous sur Excel",
+    "revised": "Gestion des réservations et des rendez-vous sur Excel",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   },
+   {
+    "section": "experience",
+    "target": "Agent polyvalent",
+    "original": "Je règle les réclamations",
+    "revised": "Traitement des réclamations",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   },
+   {
+    "section": "experience",
+    "target": "Agent polyvalent",
+    "original": "J’encaisse et je fais les factures",
+    "revised": "Encaissement et établissement des factures",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   },
+   {
+    "section": "experience",
+    "target": "Employé d’accueil",
+    "original": "Accueil des arrivées et remise des clés",
+    "revised": "Arrivées et remise des clés",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   },
+   {
+    "section": "experience",
+    "target": "Employé d’accueil",
+    "original": "J’explique la résidence aux visiteurs étrangers en anglais",
+    "revised": "Explication de la résidence aux visiteurs étrangers en anglais",
+    "changeType": "rewritten",
+    "reason": "",
+    "ungroundedClaim": false
+   }
+  ]
+ },
+ "hidden": [],
+ "missing": [],
+ "offer": {
+  "title": "Réceptionniste",
+  "sector": "hotels and restaurants",
+  "field": "same",
+  "asks": [
+   {
+    "job": "Maîtrise d’Excel",
+    "cv": "Maîtrise d’Excel",
+    "kind": "tool",
+    "must": true,
+    "met": false
+   },
+   {
+    "job": "Bac+2 minimum",
+    "cv": "Bac+2 minimum",
+    "kind": "diploma",
+    "must": true,
+    "met": true
+   },
+   {
+    "job": "anglais",
+    "cv": "Anglais",
+    "kind": "language",
+    "must": true,
+    "met": true
+   },
+   {
+    "job": "français",
+    "cv": "Français",
+    "kind": "language",
+    "must": true,
+    "met": true
+   }
+  ],
+  "fits": [
+   "e0",
+   "e1"
+  ]
+ }
+}

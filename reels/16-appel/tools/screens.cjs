@@ -1,0 +1,25 @@
+// The app's real screens, with the AI's saved answer. The app must run on 127.0.0.1:3000.
+const {chromium}=require("playwright");const fs=require("fs"),path=require("path");const {doc,offer,photo}=require("./ask.cjs");
+const out=path.join(__dirname,"../assets/app"),base="http://127.0.0.1:3000",ans=fs.readFileSync(path.join(__dirname,"answer.json"),"utf8");
+(async()=>{const b=await chromium.launch({channel:"chrome"});const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true,locale:"fr-FR"});
+await c.addCookies([{name:"zeta_cv_lang",value:"fr",url:base}]);const p=await c.newPage();const box={};
+const hide=()=>p.addStyleTag({content:"nextjs-portal{display:none!important}*{caret-color:transparent!important}"});
+const shot=(n)=>p.screenshot({path:`${out}/${n}.png`});
+const rect=async(n,l)=>{const r=await l.boundingBox();box[n]=r&&Object.values(r).map(v=>Math.round(v*10)/10)};
+await p.route("**/api/tailor",async r=>{await new Promise(f=>setTimeout(f,1500));r.fulfill({contentType:"application/json",body:ans})});
+const d={...doc,basics:{...doc.basics,photoDataUrl:photo}};
+const save={doc:d,cvId:"cv-reel",step:"job",template:"agadir",accent:"#A8401F",pageMode:"single",sourceText:"",jobDescription:"",jobLanguage:"fr",chosenLevel:null,overrides:{fontScale:1,density:.5,marginMm:12},useManualLayout:false,photoSource:null,photoCrop:null};
+await p.goto(base,{waitUntil:"domcontentloaded",timeout:60000});await p.evaluate(s=>localStorage.setItem("zeta_cv_autosave_v1",s),JSON.stringify(save));
+await p.goto(base,{waitUntil:"load"});await hide();await p.waitForTimeout(1500);await shot("job-empty");
+const ta=p.locator("textarea").first();await rect("offerBox",ta);await ta.fill(offer);await p.evaluate(()=>{document.activeElement.blur();scrollTo(0,0);document.querySelector("textarea").scrollTop=0});await p.waitForTimeout(500);await shot("job-full");
+const go=p.getByRole("button",{name:"Améliorer mon CV"});await rect("improve",go);await go.click();
+await p.waitForTimeout(700);await rect("waitCanvas",p.locator("canvas").first());await shot("wait");
+await p.waitForFunction(()=>/amélioré/.test(document.querySelector("h1")?.innerText||""),null,{timeout:20000});await p.waitForTimeout(250);await rect("scoreCanvas",p.locator("canvas").first());await shot("score-0");
+await p.waitForTimeout(6500);await rect("scoreCanvas2",p.locator("canvas").first());await shot("score-1");
+box.text=await p.evaluate(()=>document.querySelector("main").innerText.slice(0,900));
+await p.evaluate(()=>{const k="zeta_cv_autosave_v1",s=JSON.parse(localStorage[k]);s.step="done";localStorage[k]=JSON.stringify(s)});
+await p.waitForTimeout(300);await p.evaluate(()=>{window.__s=localStorage.zeta_cv_autosave_v1});
+await p.getByRole("button",{name:"Continuer"}).click();await p.waitForTimeout(900);await shot("design");
+await p.getByRole("button",{name:/Continuer|Terminer|Suivant/}).last().click().catch(()=>{});await p.waitForTimeout(1200);await shot("done");
+await rect("download",p.getByRole("button",{name:/Télécharger/}).last()).catch(()=>{});
+fs.writeFileSync(path.join(__dirname,"boxes.json"),JSON.stringify(box,null,1));console.log(JSON.stringify(box,null,1));await b.close()})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,7 +1,7 @@
-# Fifteen Zeta CV reels
+# Sixteen Zeta CV reels
 
 Vertical, 1080 x 1920, ready for Instagram Reels, TikTok and YouTube Shorts. Music, real sounds and
-on-screen text. None has a voice; lines to record for three of them are below. Put the site link in your bio before posting, because every reel ends on "Lien en bio".
+on-screen text. None has a voice; lines to record for four of them are below. Put the site link in your bio before posting, because every reel ends on "Lien en bio".
 
 | File | Length | The idea | Who it speaks to | Text on screen |
 | --- | --- | --- | --- | --- |
@@ -20,6 +20,7 @@ on-screen text. None has a voice; lines to record for three of them are below. P
 | `13-musee-du-cv.mp4` | 26 s | A 2009 CV hangs in a museum, until its owner comes back for it. | People with an old CV | French |
 | `14-une-ligne.mp4` | 26 s | One line draws Morocco, then a first CV. | People starting from zero | French |
 | `15-niveau-1.mp4` | 27 s | A video game: "Débutant accepté (avec 5 ans d'expérience)". | New graduates | French |
+| `16-l-appel.mp4` | 41 s | How the app works today: 47 CVs without an answer, then Karim writes one CV per offer until hundreds fill the screen, and the phone rings. | Everyone looking for a job | French and Darija, Latin letters |
 
 ## Captions to paste
 
@@ -38,6 +39,7 @@ on-screen text. None has a voice; lines to record for three of them are below. P
 13. **Musée:** `Ton CV date de quelle année ? Sois honnête 😄 Lien en bio.`
 14. **Une ligne:** `Par où commencer ? Par une ligne. Lien en bio.`
 15. **Niveau 1:** `« Débutant accepté », avec 5 ans d'expérience. Tagi li 3ach had l film 🎮 Lien en bio.`
+16. **L'appel:** `47 CV, 0 réponse ? Le problème, ce n'est pas toi : c'est le même CV partout. Une offre, un CV. Lien en bio.`
 
 The people, names, companies and phone calls in the reels are invented for the stories.
 
@@ -77,3 +79,15 @@ Optional. Suggested Darija lines, with the second each one starts at.
 - 19.1 s, woman: النيڤو الأول سالا!
 - 21.0 s, woman: ودابا، نوبتك.
 - 23.7 s, woman: زيتا سيفي. الليان فالبيو.
+
+**L'appel** (`16-l-appel.mp4`)
+
+- 0.3 s: سيفطت سبعة وأربعين سيفي... وحتى واحد ما جاوب.
+- 4.3 s, his mother: إيوا أ ولدي، جاوبوك؟
+- 6.8 s: نفس السيفي، لكلشي.
+- 9.3 s: حط لُوفْر.
+- 12.2 s: وكريم كيقاد ليك السيفي على حسابها.
+- 21.8 s: أوفر أخرى؟ سيفي آخر.
+- 27.9 s: كل أوفر، بالسيفي ديالها.
+- 34.2 s: جاوبوني أ مّي!
+- 37.0 s: زيتا سيفي. الليان فالبيو.
