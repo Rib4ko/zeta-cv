@@ -31,8 +31,13 @@ export const en = {
     video: "Video: how Zeta CV tailors a CV to a job offer (in French)",
   },
   site: {
-    title: "Zeta CV: your CV, adapted to each job",
-    description: "Make your CV in French, Arabic or English, adapt it to a job post and download it as a PDF.",
+    title: "Free AI CV maker, no sign-up | Zeta CV",
+    description: "Make your CV with AI, free and without signing up. In French, Arabic or English, tailored to each job post in Morocco, then as a PDF.",
+    madeBy: "Made by",
+    guides: "CV examples and tips",
+    make: "Make my CV",
+    lost: "This page doesn’t exist",
+    lostText: "The link may be incomplete. Your CV is still where you left it.",
   },
   privacy: {
     title: "How your data is used",
@@ -60,7 +65,7 @@ export const en = {
       },
       {
         title: "What we count",
-        text: "We count visits and steps, such as “a PDF was downloaded”, without cookies and without anything from your CV. One cookie remembers the language you chose.",
+        text: "We count visits and steps, such as “a PDF was downloaded”, without cookies and without anything from your CV. One cookie remembers the language you chose, another how many CVs the AI finished for you today (25 at most). To stop abuse we also count the AI requests of each internet connection, under a code that is deleted after a day.",
       },
       {
         title: "For adults",
@@ -69,8 +74,8 @@ export const en = {
     ],
   },
   start: {
-    title: "Let's make your CV",
-    intro: "Fill in your details, choose a design and download a PDF.",
+    title: "Make your free CV with AI",
+    intro: "No sign-up. Choose a design and download a PDF.",
     continueTitle: "Continue your CV",
     unnamed: "CV without a name yet",
     newTitle: "Start a new CV",
@@ -531,6 +536,7 @@ export const en = {
     fileRead: "We couldn't open this file. Try another one, or paste the text.",
     fileEmpty: "There's no text in this file. Try another one, or paste the text.",
     usedUp: "The AI has reached its limit for today. You can still fill in and download your CV yourself.",
+    limit: "The AI has finished 25 CVs for you today, which is the most it can do. Come back tomorrow. You can still edit and download your CVs.",
     fileBusy: "We can't read this file right now. Paste the text of your CV instead, or try again later.",
     tooShort: "Add a bit more text first.",
     busy: "Too many people are using this right now. Wait a minute and try again.",

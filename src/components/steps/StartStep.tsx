@@ -4,12 +4,14 @@ import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { FileUp } from "lucide-react";
 import { KarimWait } from "@/components/karim/Karim";
+import { MadeBy } from "@/components/MadeBy";
 import { Screen } from "@/components/Screen";
 import { Button, Group, PasteBox, Problem, Row } from "@/components/ui";
 import { screen } from "@/components/useNav";
 import { useCv } from "@/components/useWorkspace";
 import { hasText } from "@/lib/edit-resume";
-import { useT } from "@/lib/i18n/context";
+import { FIRST_GUIDE } from "@/lib/guides/first";
+import { useI18n, useT } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
 import { AskScreen, GuidedHome } from "./AskSteps";
 
@@ -22,7 +24,7 @@ export function StartStep() {
 }
 
 function Welcome() {
-  const t = useT();
+  const { t, lang } = useI18n();
   const cv = useCv();
   const { name, headline } = cv.doc.basics;
   return (
@@ -56,9 +58,19 @@ function Welcome() {
         />
       </Group>
       <Problem>{cv.problem}</Problem>
-      <p className="px-4 text-[14px] leading-snug text-ink-2">
-        {t.privacy.beta} <PrivacyLink />
-      </p>
+      <div className="space-y-2 px-4 text-[14px] leading-snug text-ink-2">
+        <p>
+          {t.privacy.beta} <PrivacyLink />
+        </p>
+        {lang !== "en" && (
+          <p>
+            <a href={FIRST_GUIDE[lang]} className="inline-block py-2 text-tint underline underline-offset-2">
+              {t.site.guides}
+            </a>
+          </p>
+        )}
+        <MadeBy label={t.site.madeBy} />
+      </div>
     </Screen>
   );
 }

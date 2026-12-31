@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MadeBy } from "@/components/MadeBy";
 import { CONTACT_URL } from "@/lib/contact";
 import { MESSAGES } from "@/lib/i18n";
 import { getUiLanguage } from "@/lib/i18n/server";
@@ -10,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PrivacyPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
   const { from } = await searchParams;
-  const t = MESSAGES[await getUiLanguage()].privacy;
+  const { privacy: t, site } = MESSAGES[await getUiLanguage()];
   return (
     <main className="mx-auto max-w-[680px] px-4 pb-16 pt-5 lg:pt-10">
       <Link href={from === "nouveau" ? "/nouveau" : "/"} className="-ms-2 inline-flex min-h-11 items-center rounded-[10px] px-2 text-[17px] text-tint">
@@ -29,6 +30,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
           {t.contact}
         </a>
       )}
+      <MadeBy label={site.madeBy} className="mt-9 text-[15px] leading-snug text-ink-2" />
     </main>
   );
 }

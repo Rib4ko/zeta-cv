@@ -33,8 +33,13 @@ export const fr: Messages = {
     video: "Vidéo : comment Zeta CV adapte un CV à une offre d’emploi",
   },
   site: {
-    title: "Zeta CV : votre CV, adapté à chaque offre",
-    description: "Créez votre CV en français, en arabe ou en anglais, adaptez-le à une offre et téléchargez-le en PDF.",
+    title: "Créer un CV gratuit avec l’IA, sans inscription | Zeta CV",
+    description: "Créez votre CV avec l’IA, gratuitement et sans inscription. En français, arabe ou anglais, adapté à chaque offre d’emploi au Maroc, puis en PDF.",
+    madeBy: "Créé par",
+    guides: "Exemples et conseils CV",
+    make: "Créer mon CV",
+    lost: "Cette page n’existe pas",
+    lostText: "Le lien est peut-être incomplet. Votre CV, lui, n’a pas bougé.",
   },
   privacy: {
     title: "Utilisation de vos données",
@@ -62,7 +67,7 @@ export const fr: Messages = {
       },
       {
         title: "Ce que nous comptons",
-        text: "Nous comptons les visites et les étapes, par exemple « un PDF a été téléchargé », sans cookie et sans rien de votre CV. Un seul cookie retient la langue choisie.",
+        text: "Nous comptons les visites et les étapes, par exemple « un PDF a été téléchargé », sans cookie et sans rien de votre CV. Un cookie retient la langue choisie, un autre combien de CV l’IA a terminés pour vous aujourd’hui (25 au maximum). Contre les abus, nous comptons aussi les demandes à l’IA par connexion internet, sous un code qui s’efface après un jour.",
       },
       {
         title: "Pour les adultes",
@@ -71,8 +76,8 @@ export const fr: Messages = {
     ],
   },
   start: {
-    title: "Créons votre CV",
-    intro: "Remplissez vos informations, choisissez un modèle et téléchargez un PDF.",
+    title: "Créez votre CV gratuit avec l’IA",
+    intro: "Sans inscription. Choisissez un modèle et téléchargez un PDF.",
     continueTitle: "Continuer votre CV",
     unnamed: "CV encore sans nom",
     newTitle: "Commencer un nouveau CV",
@@ -533,6 +538,7 @@ export const fr: Messages = {
     fileRead: "Impossible d’ouvrir ce fichier. Essayez-en un autre ou collez le texte.",
     fileEmpty: "Ce fichier ne contient pas de texte. Essayez-en un autre ou collez le texte.",
     usedUp: "L’IA a atteint sa limite pour aujourd’hui. Vous pouvez quand même remplir et télécharger votre CV vous-même.",
+    limit: "L’IA a terminé 25 CV pour vous aujourd’hui, c’est le maximum. Revenez demain. Vous pouvez toujours modifier et télécharger vos CV.",
     fileBusy: "Nous ne pouvons pas lire ce fichier pour le moment. Collez plutôt le texte de votre CV, ou réessayez plus tard.",
     tooShort: "Ajoutez d’abord un peu plus de texte.",
     busy: "Trop de personnes utilisent ce service en ce moment. Attendez une minute, puis réessayez.",

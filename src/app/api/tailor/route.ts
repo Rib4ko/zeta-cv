@@ -1,6 +1,8 @@
+import { getCache } from "@vercel/functions";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { MAX_STORY, type Told } from "@/lib/answers";
+import { cookieFor, COUNT_COOKIE, CVS_A_DAY, DAY_IN_SECONDS, finishedToday, mayAsk } from "@/lib/daily-limit";
 import { isBlankResume } from "@/lib/edit-resume";
 import { IMPORT_FILE_TYPES, MAX_IMPORT_PICTURES, MAX_IMPORT_TEXT, MIN_IMPORT_TEXT } from "@/lib/import-limits";
 import { askGemini } from "@/lib/llm/gemini";
@@ -70,7 +72,7 @@ const RequestSchema = z.discriminatedUnion("task", [
 ]);
 
 /** The app turns these into a message in the user's language. */
-export type TailorError = "invalid" | AiError;
+export type TailorError = "invalid" | "limit" | AiError;
 
 export type TailorResponse =
   | { document: ResumeDocument; missing: string[]; hidden?: HiddenPart[]; offer?: JobOffer }
@@ -84,7 +86,7 @@ const MAX_BODY_WITH_FILES = 4_400_000;
 
 const answer = (body: TailorResponse, status = 200) => NextResponse.json(body, { status });
 const fail = (error: TailorError) =>
-  answer({ error }, { invalid: 400, busy: 429, usedUp: 429, failed: 502 }[error]);
+  answer({ error }, { invalid: 400, busy: 429, usedUp: 429, limit: 429, failed: 502 }[error]);
 
 export async function POST(req: NextRequest) {
   const body = await req.text().catch(() => "");
@@ -100,9 +102,27 @@ export async function POST(req: NextRequest) {
   const args = parsed.data;
   if (body.length > MAX_BODY && !(args.task === "import" && args.files.length)) return fail("invalid");
 
+  const now = new Date();
+  const finished = finishedToday(req.cookies.get(COUNT_COOKIE)?.value, now);
+  if ((args.task === "improve" || args.task === "story") && finished >= CVS_A_DAY) return fail("limit");
+  const address = req.headers.get("x-real-ip") ?? "";
+  if (!(await mayAsk(getCache(), address, process.env.GEMINI_API_KEY ?? "", now))) return fail("usedUp");
+  /** The AI finished a CV, so that is one more for today. */
+  const finish = (body: TailorResponse) => {
+    const res = answer(body);
+    res.cookies.set(COUNT_COOKIE, cookieFor(finished + 1, now), {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: Boolean(process.env.VERCEL),
+      maxAge: DAY_IN_SECONDS,
+      path: "/api/tailor",
+    });
+    return res;
+  };
+
   if (args.task === "improve") {
     const result = await improveCv(args);
-    return "error" in result ? fail(result.error) : answer(result);
+    return "error" in result ? fail(result.error) : finish(result);
   }
   if (args.task === "experience") {
     const result = await wordExperience(args);
@@ -110,7 +130,7 @@ export async function POST(req: NextRequest) {
   }
   if (args.task === "story") {
     const result = await readStory(args);
-    return "error" in result ? fail(result.error) : answer({ told: result });
+    return "error" in result ? fail(result.error) : finish({ told: result });
   }
   const { sourceText, files, language } = args;
   const hasText = sourceText.length >= MIN_IMPORT_TEXT;

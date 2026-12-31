@@ -31,6 +31,8 @@ export function I18nProvider({
       t: MESSAGES[lang],
       setLang: (next) => {
         document.cookie = `${UI_LANGUAGE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+        // /ar and /en are always in their own language. "/" follows the choice, also after a reload.
+        if (/^\/(ar|en)$/.test(window.location.pathname)) window.history.replaceState(window.history.state, "", "/");
         setLang(next);
       },
     }),

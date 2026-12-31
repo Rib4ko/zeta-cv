@@ -3,11 +3,13 @@ import Script from "next/script";
 import { AUTOSAVE_KEY } from "@/lib/autosave";
 import { getDirection, MESSAGES } from "@/lib/i18n";
 import { getUiLanguage } from "@/lib/i18n/server";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { title, description } = MESSAGES[await getUiLanguage()].site;
   return {
+    metadataBase: new URL(SITE_URL),
     title: { default: title, template: "%s | Zeta CV" },
     description,
     openGraph: { title, description, siteName: "Zeta CV", type: "website" },
