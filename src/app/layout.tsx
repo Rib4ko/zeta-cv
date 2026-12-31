@@ -14,6 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     openGraph: { title, description, siteName: "Zeta CV", type: "website" },
     twitter: { card: "summary_large_image" },
+    // Proves to Google Search Console whose site this is. Without it the access is lost.
+    verification: { google: "fAFrvYbVnlxlUySfRGdBePC5_PzIan4f-qQ7EiiOszk" },
   };
 }
 
