@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { Advice } from "@/components/Advice";
 import { ChecksToMake } from "@/components/ChecksToMake";
 import { Screen } from "@/components/Screen";
 import { Button, Group, Problem, Row } from "@/components/ui";
@@ -75,6 +76,7 @@ export function DoneStep() {
       <TooLong />
       <Gaps />
       <ChecksToMake />
+      <Advice />
       <Group title={t.done.next}>
         <Row label={t.done.another} hint={t.done.anotherHint} onClick={cv.copyForAnotherJob} />
         <Row label={t.done.newCv} onClick={() => cv.go(screen("start"))} />

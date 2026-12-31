@@ -3,20 +3,26 @@ import type { ChangeLevel } from "../change-level";
 import {
   confirmMissingWords,
   foreignWords,
+  hasHole,
+  isCutShort,
   FRENCH_INFINITIVE,
   honestPart,
   modestyOf,
   namedTerms,
   numbersIn,
   overstatedTasks,
+  plainWords,
   problemsWith,
   stems,
   styleProblems,
   wordsFromPost,
+  YEARS_OF_EXPERIENCE,
   type ClaimContext,
 } from "../claim-check";
+import { corrected, fixTypos, withoutFiller, withoutHarm } from "../clean-cv";
 import { hasText, withoutBlanks } from "../edit-resume";
 import { detectLanguage, getDirection, inLanguage, isForeign } from "../language";
+import { formatPeriod, yearsOfWork } from "../periods";
 import { resumeToText } from "../resume-text";
 import {
   JobAskSchema,
@@ -28,6 +34,7 @@ import {
   type ResumeLanguage,
   type SkillGroup,
 } from "../schema";
+import { apart, assumed, isAboutQualities, once, skillKey, spelled } from "../skill-names";
 import { cleanPlainText, mentions, plain } from "../utils";
 import {
   LANGUAGE_NAME,
@@ -48,13 +55,15 @@ export interface ImproveArgs {
   jobDescription: string;
   language: ResumeLanguage;
   level: ChangeLevel;
+  /** For counting years up to a job somebody still has. */
+  today?: Date;
 }
 
 export interface Improved {
   document: ResumeDocument;
   /** Asked for by the job post and not on the CV. The user adds what is true. */
   missing: string[];
-  /** Left out because the job is in another trade. The user can put each one back. */
+  /** Left out because it works against them, or the job is in another trade. They can put each one back. */
   hidden: HiddenPart[];
   /** What the job post asks for. Missing without a job post, or when the comparison failed. */
   offer?: JobOffer;
@@ -91,8 +100,11 @@ const RepairSchema = z.object({ lines: z.array(z.object({ id: z.string(), text: 
  * compared with the original line, and anything extra is corrected or thrown away.
  */
 export async function improveCv(args: ImproveArgs, askers?: Asker[]): Promise<ImproveResult> {
-  const doc = withoutBlanks(args.doc);
+  const raw = withoutBlanks(args.doc);
   const { level, language } = args;
+  const own = corrected(raw);
+  // Who only wants their mistakes corrected keeps every line.
+  const { doc, hidden: harmful } = level === 0 ? { doc: own, hidden: [] } : withoutHarm(own);
   const post = args.jobDescription.trim();
   // Without the phone number and email, whose digits would "prove" things like "Windows 11".
   const source = resumeToText({ ...doc, basics: { ...doc.basics, phone: "", email: "", links: [] } });
@@ -188,25 +200,105 @@ export async function improveCv(args: ImproveArgs, askers?: Asker[]): Promise<Im
   // Within each job, what the job post asks for comes first. The rest keeps the AI's order.
   const asked = (l: DraftLine) => Number(l.from.some((f) => matches.some((m) => m.line === f.id)));
   draft.lines.sort((a, b) => asked(b) - asked(a));
-  await repair(doc, draft, matches, context, language, Boolean(newField), askers);
+  await repair(doc, draft, matches, context, language, { newField: Boolean(newField), cv, level }, askers);
   let theirSkills = written.value.skills;
   if (level === 5 && post) {
     // Somebody who changes trade has a summary about the old one, so that is no way back.
     const ownSummary = newField || translating ? "" : doc.summary;
     theirSkills = await takeOutTheirs({ doc, draft, skills: theirSkills, post, source, cv, language, context, ownSummary }, askers);
   }
+  // The AI does not know what is wrong with a project, and would say that an unfinished one was built.
+  const unfinished = harmful.filter((h) => h.section === "projects" && !WAS_READY.test(h.text)).map((h) => h.id);
+  for (const l of draft.lines) {
+    const { section, index } = l.from[0];
+    if (section !== "projects" || !unfinished.includes(doc.projects[index].id)) continue;
+    if (!MADE.test(l.text) || MADE.test(original(l))) continue;
+    if (translating) l.unsure = true;
+    else l.ownWords = true;
+  }
   if (match && hasText(match.title)) draft.summary = lookingFor(draft.summary, tidy(match.title), language);
   // An empty summary is better than one the employer cannot read, or one for the old trade.
   const readable = inLanguage(draft.summary, language);
   if (!readable || (newField && problemsWith(draft.summary, source, context, "summary").length)) draft.summary = "";
-  const document = assemble(doc, draft, theirSkills, labels?.value?.labels ?? [], args, context);
+  const full = assemble(doc, raw, draft, theirSkills, labels?.value?.labels ?? [], args, context);
+  // The AI counts badly, and says "6 years with React" when the dates only show six years of work.
+  const years = match ? yearsInTrade(doc, match, args.today ?? new Date()) : 0;
+  if (years > 1 && hasText(full.summary)) {
+    const isSaid = YEARS_OF_EXPERIENCE.test(`${source}\n${full.summary}`);
+    const [first, ...others] = withoutSchool(full.summary, language, post).split(/(?<=[.!?؟])\s+/);
+    const summary = [first, ...(isSaid ? [] : [YEARS_SAID[language](years)]), ...others].join(" ");
+    full.aiChanges = full.aiChanges.map((c) => (c.section === "summary" ? { ...c, revised: summary } : c));
+    full.summary = summary;
+  }
+  const { document, hidden } = newField
+    ? hideTheRest(full, draft, useOf, newField.skills, doc, post)
+    : { document: full, hidden: [] };
   return {
-    ...(newField
-      ? hideTheRest(document, draft, useOf, newField.skills, doc, post)
-      : { document, hidden: [] }),
+    ...leaveOutToo(document, [...harmful, ...hidden], raw, level === 0 ? [] : assumed(document.skills, post)),
     missing: missing.slice(0, 8),
-    offer: found ? offerFrom(found, post, doc, language) : undefined,
+    offer: found ? offerFrom(found, missing, post, doc, language) : undefined,
   };
+}
+
+/** Learning a trade is not yet working in it. */
+const TRAINEE = /stagi|\bintern(ship)?\b|trainee|apprenti|متدرب/i;
+
+function yearsInTrade(doc: ResumeDocument, match: Match, today: Date): number {
+  if (match.sector === "other" || leavesTrade(match)) return 0;
+  const ids = fitting(match);
+  const jobs = doc.experience.filter((e, i) => ids.includes(`J${i + 1}`) && !TRAINEE.test(e.role));
+  return yearsOfWork(jobs.map((e) => e.period), today);
+}
+
+const YEARS_SAID: Record<ResumeLanguage, (years: number) => string> = {
+  en: (n) => `${n} years of experience in this field.`,
+  fr: (n) => `${n} ans d'expérience dans ce domaine.`,
+  ar: (n) => (n === 2 ? "سنتان" : `${n} ${n > 10 ? "سنة" : "سنوات"}`) + " من الخبرة في هذا المجال.",
+};
+
+const ASKS_FOR_SCHOOL = /high[- ]school|secondary|\bbac\b|baccalaur|بكالوريا|باكالوريا/i;
+const SCHOOL: Record<ResumeLanguage, RegExp> = {
+  en: /\bHolds? (?:a|an) (?:high|secondary)[- ]school (?:diploma|certificate|degree)(?:,| and)?(?: is)? (?=looking|seeking|searching)/i,
+  fr: /\bTitulaire (?:du|d'un) (?:dipl[oô]me d[eu] )?(?:bac|baccalaur[ée]at)(?!\s*\+)(?:(?! et )[^,.])*(?:,| et)(?: est)? (?=à la recherche|en quête)/i,
+  ar: /حاصلة? على (?:شهادة )?(?:ال)?(?:بكالوريا|باكالوريا)(?:(?! و)[^.،])*(?:،)? و(?=يبحث|تبحث)/u,
+};
+
+/** After some years in the trade, the school diploma says the least. It stays among the diplomas. */
+function withoutSchool(summary: string, language: ResumeLanguage, post: string): string {
+  const said = summary.match(SCHOOL[language]);
+  if (!said || ASKS_FOR_SCHOOL.test(post)) return summary;
+  return summary.slice(0, said.index) + capital(summary.slice(said.index! + said[0].length));
+}
+
+/** A site that is down was finished once. */
+const WAS_READY = /down|offline|hors[- ]ligne|en panne|متوقف/i;
+const MADE =
+  /^(built|build|develop(ed)?|creat(ed?)|design(ed)?|made|make|launch(ed)?|complet(ed?)|deliver(ed)?|r[ée]alisation|cr[ée]ation|d[ée]veloppement|conception|mise (en ligne|en place)|إنشاء|تطوير|تصميم|إنجاز|بناء)(?!\p{L})/iu;
+
+/** Joins everything that was left out into one list, and takes out the skills that go without saying. */
+function leaveOutToo(
+  document: ResumeDocument,
+  hidden: HiddenPart[],
+  raw: ResumeDocument,
+  weak: string[]
+): { document: ResumeDocument; hidden: HiddenPart[] } {
+  const gone = hidden.filter((h) => h.project).map((h) => h.id);
+  const parts = hidden
+    // A remark about a project that is hidden as a whole comes back with it.
+    .filter((h) => h.section !== "projects" || h.project || !gone.includes(h.id))
+    .map((h) => (h.project ? { ...h, original: [raw.projects.find((p) => p.id === h.id)?.description ?? ""] } : h));
+  const mine = raw.skills.flatMap((s) => s.items);
+  const skills = document.skills
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((item) => {
+        if (!weak.includes(item)) return true;
+        parts.push({ section: "skills", id: g.group, text: item, original: [mine.find((s) => similar(s, item)) ?? item] });
+        return false;
+      }),
+    }))
+    .filter((g) => g.items.length);
+  return { document: { ...document, skills }, hidden: parts };
 }
 
 /** Says little by itself: "gestion" is in every trade, "prospection" is not. */
@@ -237,7 +329,8 @@ function lookingFor(summary: string, title: string, language: ResumeLanguage): s
   const { said, say } = GOAL[language];
   const goal = summary.match(said);
   if (!goal || stems(title).some((w) => stems(goal[0]).includes(w))) return summary;
-  const name = /^\p{Lu}\p{Ll}/u.test(title) ? title.charAt(0).toLowerCase() + title.slice(1) : title;
+  // "Full Stack Engineer" is written with capitals throughout.
+  const name = /^\p{Lu}[^\p{Lu}]*$/u.test(title) ? title.charAt(0).toLowerCase() + title.slice(1) : title;
   return `${summary.slice(0, goal.index)}${say(name, goal[0])}.`;
 }
 
@@ -262,10 +355,30 @@ const isIn = (post: string, job: string) => {
   return mentions(post, job) || (stems(job).length > 0 && stems(job).every((w) => has.includes(w)));
 };
 
+const NOT_A_TASK =
+  /dipl[oô]m|\bbac\b|baccalaur|licence|licen[cs]e|master|degree|bachelor|certifi|permis|anglais|fran[cç]ais|arabe|espagnol|allemand|amazigh|english|french|arabic|spanish|german|دبلوم|شهادة|إجازة|رخصة|الإنجليزية|الفرنسية|العربية|الإسبانية|الأمازيغية/i;
+/** More of them would pull the score down a lot from one try to the next. */
+const MOST_FORGOTTEN = 2;
+
 /** Keeps only what really is in the job post, once. */
-function offerFrom({ title, asks, ...match }: Match, post: string, doc: ResumeDocument, language: ResumeLanguage): JobOffer {
+function offerFrom(
+  { title, asks: listed, ...match }: Match,
+  missing: string[],
+  post: string,
+  doc: ResumeDocument,
+  language: ResumeLanguage
+): JobOffer {
   const seen: string[] = [];
   const sameLanguage = detectLanguage(post) === language;
+  // The AI finds that tests are missing, and then forgets them among what the job post asks for.
+  const says = (a: string, b: string) => stems(b).length > 0 && stems(b).every((w) => stems(a).includes(w));
+  const forgotten = missing.filter(
+    (gap) => sameLanguage && !NOT_A_TASK.test(gap) && !listed.some(({ job }) => mentions(gap, job) || mentions(job, gap) || says(job, gap) || says(gap, job))
+  );
+  const asks: Match["asks"] = [
+    ...listed,
+    ...forgotten.slice(0, MOST_FORGOTTEN).map((gap) => ({ job: gap, cv: gap, kind: "task" as const, must: false, met: false })),
+  ];
   return {
     title: tidy(title),
     sector: match.sector,
@@ -430,7 +543,11 @@ function cvForAi(doc: ResumeDocument, lines: Line[], language: ResumeLanguage, n
   const under = (section: Line["section"], index: number) =>
     lines
       .filter((l) => l.section === section && l.index === index)
-      .map((l) => `${[l.id, ...modestyOf(l.text).map((word) => `(${word})`)].join(" ")}: ${l.text}`);
+      .map((l) => {
+        // Said only above the job, the AI forgets it.
+        const past = l.ended && language === "en" && !numbered ? ["(past tense)"] : [];
+        return `${[l.id, ...modestyOf(l.text).map((word) => `(${word})`), ...past].join(" ")}: ${l.text}`;
+      });
   const heading = (...parts: string[]) => `# ${parts.filter(hasText).join(" | ")}`;
   const block = (title: string, rows: string[]) => (rows.length ? [`\n${title}`, ...rows] : []);
   return [
@@ -493,6 +610,9 @@ const capital = (text: string) =>
     ? text[0].toLocaleUpperCase() + text.slice(1)
     : text;
 
+/** What the AI wrote, as a line of a CV. */
+const asLine = (text: string) => capital(fixTypos(tidy(text)));
+
 function readDraft(doc: ResumeDocument, lines: Line[], answer: Rewrite, { level }: ImproveArgs): Draft {
   const used = new Set<string>();
   const drafted: DraftLine[] = [];
@@ -501,10 +621,10 @@ function readDraft(doc: ResumeDocument, lines: Line[], answer: Rewrite, { level 
     const sameEntry = own.filter((l) => l.section === own[0].section && l.index === own[0].index);
     if (!sameEntry.length || !hasText(text)) continue;
     sameEntry.forEach((l) => used.add(l.id));
-    drafted.push({ id: sameEntry[0].id, from: sameEntry, text: capital(tidy(text)) });
+    drafted.push({ id: sameEntry[0].id, from: sameEntry, text: asLine(text) });
   }
   // A line the AI forgot stays as the user wrote it.
-  for (const l of lines) if (!used.has(l.id)) drafted.push({ id: l.id, from: [l], text: l.text });
+  for (const l of lines) if (!used.has(l.id)) drafted.push({ id: l.id, from: [l], text: capital(l.text) });
   if (level !== 5) drafted.sort((a, b) => lines.indexOf(a.from[0]) - lines.indexOf(b.from[0]));
 
   return {
@@ -516,7 +636,7 @@ function readDraft(doc: ResumeDocument, lines: Line[], answer: Rewrite, { level 
 
 /** "Installed", "Occasionally trained" and common irregular verbs. */
 const PAST_TENSE =
-  /^(\w+ly )?(\w+ed|built|led|made|wrote|sold|ran|taught|kept|held|gave|set|took|drove|met|sent|brought|bought|found|paid|put|cut|did|was|were|had|dealt|spoke|oversaw|understood|sometimes \w+ed)\b/i;
+  /^(\w+ly )?(\w+ed|built|led|made|wrote|sold|ran|taught|kept|held|gave|set|took|drove|met|sent|brought|bought|found|paid|put|cut|did|was|were|had|dealt|spoke|oversaw|understood|left|won|grew|began|chose|drew|went|got|lent|spent|swept|fed|fought|caught|shot|read|shut|split|laid|rode|flew|sang|sometimes \w+ed)\b/i;
 
 /** The summary is the one text with full sentences. */
 const sentences = (text: string) => {
@@ -536,7 +656,7 @@ async function repair(
   matches: { line: string; job: string }[],
   context: ClaimContext,
   language: ResumeLanguage,
-  newField: boolean,
+  { newField, cv, level }: { newField: boolean; cv: string; level: ChangeLevel },
   askers?: Asker[]
 ) {
   const unused = (l: DraftLine, text: string) =>
@@ -557,14 +677,14 @@ async function repair(
       written: l.text,
       check: (text: string) => [
         [...problemsWith(text, original(l), context), ...wrongLanguage(text)],
-        [...styleProblems(text, original(l)), ...wrongTense(l, text)],
+        [...styleProblems(text, original(l)), ...wrongTense(l, text), ...(level === 0 ? [] : plainWords(text))],
         unused(l, text),
       ],
-      save: (text: string) => void (l.text = capital(tidy(text))),
+      save: (text: string) => void (l.text = asLine(text)),
     })),
     {
       id: "summary",
-      original: context.source,
+      original: cv,
       written: draft.summary,
       check: (text: string) => [
         [
@@ -640,12 +760,13 @@ async function takeOutTheirs(
     const never = new Set((isLine(id) ? found.new : [...found.new, ...notInLines]).flatMap(stems));
     return words.filter((w) => stems(w).some((s) => never.has(s)));
   };
+  const isBroken = (s: Suspect, text: string) => hasHole(text) || (language === "en" && isCutShort(s.written, text, s.words));
   /** The AI's own correction, if it holds. */
   const corrected = (s: Suspect): string | null => {
     const text = cleanPlainText(verdict(s.id)?.text ?? "");
     const left = wordsFromPost(s.id === "summary" ? claims(text) : text, post, source);
     const isClean = !left.some((w) => added(s).includes(w) || !s.words.includes(w));
-    return hasText(text) && inLanguage(text, language) && isClean ? text : null;
+    return hasText(text) && inLanguage(text, language) && isClean && !isBroken(s, text) ? text : null;
   };
 
   const translated = language !== doc.language;
@@ -656,7 +777,7 @@ async function takeOutTheirs(
       const own = original(line);
       // "Rangement" says less than "Rangement du magasin", which was fine as it was.
       const isPoorer = !translated && stems(text ?? "").length < stems(own).length && !styleProblems(own, "").length;
-      if (text !== null && !isPoorer && !problemsWith(text, own, context).length) line.text = capital(tidy(text));
+      if (text !== null && !isPoorer && !problemsWith(text, own, context).length) line.text = asLine(text);
       // In a translation their own words are in another language, so the user has to look at it.
       else if (translated) line.unsure = true;
       else line.ownWords = true;
@@ -664,9 +785,15 @@ async function takeOutTheirs(
       const goal = s.written.match(said)?.[0];
       const whole = text === null ? "" : sentences(goal ? text.replace(said, () => goal) : text);
       const isFine = hasText(whole) && !problemsWith(whole, source, context, "summary").length;
-      // One honest sentence is better than two of which one is not.
-      const honest = s.written.split(/(?<=[.!?؟])\s+/).filter((x) => !wordsFromPost(claims(x), post, source).some((w) => added(s).includes(w)));
-      draft.summary = isFine ? whole : honest.join(" ") || ownSummary;
+      // A sentence that was fine stays as it was, and one honest sentence is better than two of which
+      // one is not.
+      const isHonest = (x: string) => !wordsFromPost(claims(x), post, source).some((w) => added(s).includes(w));
+      const split = (x: string) => x.split(/(?<=[.!?؟])\s+/);
+      const [written, theirs] = [split(s.written), split(cleanPlainText(verdict(s.id)?.text ?? ""))];
+      const pairs = written.length === theirs.length;
+      const holds = (x: string) => hasText(x) && !isBroken(s, x) && isHonest(x) && inLanguage(x, language) && !problemsWith(x, source, context, "summary").length;
+      const kept = written.flatMap((x, i) => (isHonest(x) ? [x] : pairs && holds(theirs[i]) ? [theirs[i]] : []));
+      draft.summary = pairs && kept.length === written.length ? kept.join(" ") : isFine ? whole : kept.join(" ") || ownSummary;
     }
   }
   return skills.map((g, i) => ({
@@ -685,6 +812,8 @@ function isBetter(now: string[][], before: string[][]): boolean {
 
 function assemble(
   doc: ResumeDocument,
+  /** As the user typed it, to say what changed. */
+  raw: ResumeDocument,
   draft: Draft,
   theirSkills: SkillGroup[],
   labels: Label[],
@@ -722,6 +851,9 @@ function assemble(
   note("summary", "", doc.summary, summary, translated ? summaryProblems : overstatedTasks(summary, doc));
 
   /** The final lines of one job, project or school. */
+  // What changed is told in the words the person typed, before any correction.
+  const typed = new Map(raw.experience.flatMap((e) => e.bullets).flatMap((b) => [[withoutFiller(fixTypos(b)), b], [fixTypos(b), b]] as const));
+  const typedFor = (line: DraftLine) => line.from.map((l) => typed.get(l.text) ?? l.text).join(" / ");
   const linesFor = (section: Line["section"], index: number, target: string): string[] =>
     draft.lines
       .filter((l) => l.from[0].section === section && l.from[0].index === index)
@@ -731,7 +863,7 @@ function assemble(
         const invented = l.ownWords || problems.some((p) => /mentions|adds a number/.test(p));
         // Better the user's own words than something they never said.
         const texts = invented && !translated ? l.from.map((f) => capital(f.text)) : [l.text];
-        texts.forEach((text) => note(section, target, original(l), text, texts[0] === l.text ? problems : []));
+        texts.forEach((text) => note(section, target, typedFor(l), text, texts[0] === l.text ? problems : []));
         return texts;
       });
 
@@ -740,7 +872,7 @@ function assemble(
     role: label(`job${i}.role`, e.role),
     company: label(`job${i}.company`, e.company),
     location: label(`job${i}.location`, e.location),
-    period: label(`job${i}.period`, e.period),
+    period: formatPeriod(label(`job${i}.period`, e.period), language),
     bullets: linesFor("experience", i, e.role || e.company),
   }));
   const projects = doc.projects.map((p, i) => ({
@@ -754,7 +886,7 @@ function assemble(
     degree: label(`school${i}.degree`, e.degree),
     school: label(`school${i}.school`, e.school),
     location: label(`school${i}.location`, e.location),
-    period: label(`school${i}.period`, e.period),
+    period: formatPeriod(label(`school${i}.period`, e.period), language),
     details: linesFor("education", i, e.degree).join(" "),
   }));
 
@@ -764,12 +896,19 @@ function assemble(
   }));
   const languages = doc.languages.map((x, i) => label(`language${i}`, x));
   const certifications = doc.certifications.map((x, i) => label(`certificate${i}`, x));
-  const { skills, added } = mergeSkills(mine, theirSkills, level, context, {
+  const { skills, added } = mergeSkills(mine, theirSkills, { level, language }, context, {
     // After a translation, words of the old language prove nothing.
     proof: [translated ? "" : context.source, ...draft.lines.filter((l) => !l.ownWords && !l.unsure).map((l) => l.text)].join("\n"),
     elsewhere: [...languages, ...certifications].join("\n"),
   });
   note("skills", "", "", added.join(", "), []);
+  if (!translated) {
+    // A new dash is nothing to report.
+    const noteFact = (section: string, target: string, before: string, after: string) =>
+      plain(before) === plain(after) || note(section, target, before, after, []);
+    education.forEach((e, i) => noteFact("education", e.school, raw.education[i].degree, e.degree));
+    experience.forEach((e, i) => noteFact("experience", e.role || e.company, raw.experience[i].period, e.period));
+  }
 
   return {
     ...doc,
@@ -803,7 +942,7 @@ function headlineFor(doc: ResumeDocument, theirs: string, level: ChangeLevel): s
 /** The same words apart from spelling mistakes. */
 function similar(a: string, b: string): boolean {
   const [x, y] = [plain(a), plain(b)];
-  if (x === y) return true;
+  if (x === y || (x && skillKey(a) === skillKey(b))) return true;
   if (numbersIn(x).join() !== numbersIn(y).join()) return false;
   let row = Array.from({ length: y.length + 1 }, (_, i) => i);
   for (let i = 1; i <= x.length; i++) {
@@ -823,7 +962,7 @@ function similar(a: string, b: string): boolean {
 function mergeSkills(
   mine: SkillGroup[],
   theirs: SkillGroup[],
-  level: ChangeLevel,
+  { level, language }: Pick<ImproveArgs, "level" | "language">,
   context: ClaimContext,
   { proof, elsewhere }: { proof: string; elsewhere: string }
 ): { skills: SkillGroup[]; added: string[] } {
@@ -834,15 +973,15 @@ function mergeSkills(
   }));
   if (level === 0) {
     const all = proposed.flatMap((g) => g.items);
-    const items = (g: SkillGroup) => g.items.map((s) => capital(all.find((x) => similar(x, s)) ?? s));
-    return { skills: mine.map((g) => ({ ...g, items: items(g) })), added: [] };
+    const items = (g: SkillGroup) => g.items.map((s) => capital(spelled(all.find((x) => similar(x, s)) ?? s)));
+    return { skills: once(mine.map((g) => ({ ...g, items: items(g) }))), added: [] };
   }
 
   const known = new Set(stems(proof));
   const added: string[] = [];
   const seen = new Set<string>();
   const accept = (item: string) => {
-    if (seen.has(plain(item))) return false;
+    if ([...seen].some((x) => skillKey(x) === skillKey(item))) return false;
     if (!own.some((s) => similar(s, item))) {
       const words = stems(item);
       const shown = words.length > 0 && words.every((w) => known.has(w)) && !mentions(elsewhere, item);
@@ -855,12 +994,13 @@ function mergeSkills(
     return true;
   };
   const skills = proposed
-    .map((g) => ({ group: g.group, items: g.items.filter(accept).map(capital) }))
+    .map((g) => ({ group: g.group, items: g.items.filter(accept).map(spelled).map(capital) }))
     .filter((g) => g.items.length);
 
   const covered = (s: string) =>
     [...seen].some((x) => similar(x, s) || (stems(s).length > 0 && stems(s).every((w) => stems(x).includes(w))));
-  const lost = own.filter((s) => !covered(s)).map(capital);
-  if (lost.length && skills.length) skills[0].items.push(...lost);
-  return { skills: skills.length ? skills : mine, added };
+  const lost = own.filter((s) => !covered(s)).map(spelled).map(capital);
+  // The AI puts the most relevant group first, and it left these out. A tool is no personal quality.
+  if (lost.length && skills.length) (skills.findLast((g) => !isAboutQualities(g)) ?? skills[0]).items.push(...lost);
+  return { skills: apart(once(skills.length ? skills : mine), language), added };
 }

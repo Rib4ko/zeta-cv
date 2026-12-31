@@ -76,7 +76,10 @@ describe("adapting to a job in another field", () => {
   it("leaves out what does not help, and keeps every job with its facts", async () => {
     const { document, hidden, offer: found } = await adapt();
     expect(found).toMatchObject({ field: "different", title: "Commercial", fits: [] });
-    expect(document.experience.map(({ bullets, ...facts }) => facts)).toEqual(engineer.experience.map(({ bullets, ...facts }) => facts));
+    // Only the way a date is written may change.
+    expect(document.experience.map(({ bullets, ...facts }) => facts)).toEqual(
+      engineer.experience.map(({ bullets, ...facts }) => ({ ...facts, period: facts.period.replace("- présent", "– Présent") }))
+    );
     expect(document.experience.map((e) => e.bullets)).toEqual([
       ["Présentation des solutions aux clients", "Outils de service client pour 3 banques"],
       ["Migration de serveurs"],

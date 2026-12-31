@@ -180,6 +180,7 @@ describe("improveCv", () => {
     });
     expect(document.experience[0]).toEqual({
       ...doc.experience[0],
+      period: "2024 – Présent",
       bullets: ["Saisie comptable dans Sage", "Rapprochement bancaire ponctuel"],
     });
     expect(document.basics).toEqual({ ...doc.basics, headline: "Comptable" });
@@ -354,6 +355,24 @@ describe("what only the job post says", () => {
       match,
       rewrite: rewrite("Vente d'articles", summary),
       suspects: { items: [verdict("summary", ["accessoires"], "Vendeur en boutique, vente de téléphones. Titulaire du bac, à la recherche d'un poste de vendeur.")] },
+    });
+    expect(document.summary).toBe(`Vendeur en boutique, vente de téléphones. ${goal}`);
+  });
+
+  it("never takes a correction with a hole in it, and keeps the sentence that was fine", async () => {
+    const { document } = await adapt({
+      match,
+      rewrite: rewrite("Vente d'articles", `Vendeur en boutique, vente d'articles et d'accessoires. ${goal}`),
+      suspects: { items: [verdict("summary", ["accessoires"], `Vendeur en boutique, vente d'articles et. ${goal}`)] },
+    });
+    expect(document.summary).toBe(goal);
+  });
+
+  it("corrects one sentence and leaves the other as it was written", async () => {
+    const { document } = await adapt({
+      match,
+      rewrite: rewrite("Vente d'articles", `Vendeur en boutique, vente de téléphones et accessoires. ${goal}`),
+      suspects: { items: [verdict("summary", ["accessoires"], "Vendeur en boutique, vente de téléphones. Titulaire d'un en, à la recherche d'un poste.")] },
     });
     expect(document.summary).toBe(`Vendeur en boutique, vente de téléphones. ${goal}`);
   });

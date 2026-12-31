@@ -32,7 +32,18 @@ export function putBack(doc: ResumeDocument, part: HiddenPart, words: "adapted" 
   }
   if (part.section === "projects") {
     const { project } = part;
-    if (!project || doc.projects.some((p) => p.id === project.id)) return doc;
+    // Only a remark such as "Not finished" was left out, and the project is still there.
+    if (!project) {
+      const add = (description: string) =>
+        [description, ...texts].map((x) => x.trim().replace(/\.$/, "")).filter(hasText).join(". ");
+      return {
+        ...doc,
+        projects: doc.projects.map((p) =>
+          p.id === part.id && !texts.every((x) => mentions(p.description, x)) ? { ...p, description: add(p.description) } : p
+        ),
+      };
+    }
+    if (doc.projects.some((p) => p.id === project.id)) return doc;
     return { ...doc, projects: [...doc.projects, words === "own" ? { ...project, description: texts[0] ?? "" } : project] };
   }
   if (part.section === "education") {

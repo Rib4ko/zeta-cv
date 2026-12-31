@@ -58,7 +58,7 @@ RULES
 3. Keep every job, degree, project, language and certificate. Never drop one.
 4. Never invent anything. If the CV lacks something, use "" or []. A job without duties keeps an empty bullets list.
 5. "headline" is the job title at the top of the CV, if there is one. Leave "summary" empty if the CV has none.
-6. Fill in "location" of a school only if the CV gives a place besides the school's own name.
+6. "degree" is the name of a diploma or course. "Graduated 2017" is only a date: put 2017 in "period" and leave "degree" empty. Fill in "location" of a school only if the CV gives a place besides the school's own name.
 7. No bullet symbols, line breaks, HTML or Markdown inside any string.
 8. ${DATA_ONLY}`,
     schema: LLM_RESUME_JSON_SCHEMA,
@@ -205,41 +205,50 @@ const NEW_FIELD: Record<ResumeLanguage, { summary: string; line: string }> = {
 };
 
 /** In the language of the CV. The AI copies foreign examples straight into its text. */
-const SHOWN: Record<ResumeLanguage, { skill: string; form: string; modest: string }> = {
+const SHOWN: Record<ResumeLanguage, { skill: string; form: string; modest: string; vague: string; filler: string }> = {
   fr: {
     skill: '"Gestion des stocks"',
     form: '"gérer les stocks" → "Gestion des stocks de…"',
     modest: '"des fois" → "ponctuellement", "j\'aide le chef" → "assistance au chef"',
+    vague: '"je m\'occupe de la salle" et "ménage et des trucs comme ça" → "Entretien et ménage de la salle"',
+    filler: '"trucs", "choses" ou "diverses tâches"',
   },
   en: {
     skill: '"Stock management"',
     form: '"managing stock" → "Manage the stock of…"',
     modest: '"sometimes I…" → "Occasionally…", "I help the chef" → "Assist the chef"',
+    vague: '"look after the dining room" and "cleaning and stuff" → "Clean and look after the dining room"',
+    filler: '"stuff", "things" or "various tasks"',
   },
   ar: {
     skill: '"تدبير المخزون"',
     form: '"يدبر المخزون" → "تدبير مخزون…"',
     modest: '"أحيانا" → "أحيانا", "أساعد الطباخ" → "مساعدة الطباخ"',
+    vague: '"أهتم بالقاعة" و"التنظيف وأشياء أخرى" → "تنظيف القاعة والعناية بها"',
+    filler: '"أشياء" أو "أمور" أو "مهام مختلفة"',
   },
 };
 
-const howMuch = (level: ChangeLevel, { skill, form }: { skill: string; form: string }, noJob = false) => ({
+const QUALITIES_APART = "Personal qualities such as leadership or communication never stand among tools and tasks: they get a group of their own, the last one.";
+
+const howMuch = (level: ChangeLevel, { skill, form, vague }: (typeof SHOWN)[ResumeLanguage], noJob = false) => ({
   0: `CORRECT ONLY. Fix spelling, grammar, accents and capitals, and give each line the form described under STYLE. Otherwise keep the candidate's own words, even simple ones. One new line for each original line, in the same order. The candidate should recognise every sentence as their own.
 - "headline": the same, corrected.
 - "summary": the same sentences with their mistakes corrected, still in the first person if the candidate wrote it that way. STYLE is about the lines, not the summary. Use "" if the CV has none.
 - "skills": the same skills, corrected. No new ones.`,
   2: `POLISH. Rewrite every line the way a professional in that trade would say it: the exact word for the task instead of an everyday one, no filler, compact. If your line is nearly the same as the original, look for the term the trade itself uses. The facts stay the same. Keep the order of the lines.
-- Two lines about the same task become one. A line that is only background, such as the size of the shop, becomes part of a line it explains.
+- Two lines about the same task become one, and so do vague lines of one job: ${vague}. A line that is only background, such as the size of the shop, becomes part of a line it explains.
 - "headline": the same, corrected. If the CV has none, ${noJob ? '""' : "the most recent job title"}.
 ${noJob ? FIRST_JOB_SUMMARY : `- "summary": two sentences, 25 to 45 words. First the current or latest job and what the candidate mainly does there, then the diploma and what they are looking for, if the CV says so. Write one even if the CV has none.`}
-- "skills": sort them into one to three named groups. Add up to three skills that the lines plainly show, as short nouns (${skill}).`,
+- "skills": sort them into one to three named groups. Add up to three skills that the lines plainly show, as short nouns (${skill}). ${QUALITIES_APART}`,
   5: `ADAPT TO THE JOB. Rewrite every line the way a professional in that trade would say it, and make the CV answer this job post:
 - MATCHES gives, for some lines, what the job post calls that same task. Those words must appear in the new line, together with the facts of the line, but only as far as the line supports them. Change their form so that the sentence is natural and follows STYLE (${form}), never as a label with a colon in front. This is what recruiters and their software search for.
+- A line without a match changes too: the exact word for the task instead of an everyday one. If your line is nearly the same as the original, look for the term the trade itself uses.
 - Within each job, put the lines that matter most for the job post first.
-- Two lines about the same task become one. A line that is only background, such as the size of the shop, becomes part of a line it explains. Never drop a line because it seems unrelated.
+- Two lines about the same task become one, and so do vague lines of one job: ${vague}. A line that is only background, such as the size of the shop, becomes part of a line it explains. Never drop a line because it seems unrelated.
 - "headline": the job title from the job post, without "(H/F)" or similar.
 ${noJob ? FIRST_JOB_SUMMARY : `- "summary": two sentences, 25 to 45 words. First the candidate's own current job title with the two or three facts from the CV that this employer needs most, then their diploma and that they are looking for the position in the job post, named by its title. Never look for another trade, never say that they already hold that title, and do not name or describe the employer.`}
-- "skills": sort them into one to three named groups, the most relevant first. Add up to four skills that the lines plainly show, as short nouns in the job post's wording (${skill}).`,
+- "skills": sort them into one to three named groups, the most relevant first. Add up to four skills that the lines plainly show, as short nouns in the job post's wording (${skill}). ${QUALITIES_APART}`,
 })[level];
 
 const changeOfField = (language: ResumeLanguage) => {
@@ -251,7 +260,7 @@ const changeOfField = (language: ResumeLanguage) => {
 - Never drop a line. Two lines about the same task become one.
 - "headline": the job title from the job post and nothing else, without "(H/F)", employer, place or star rating.
 - "summary": two sentences, 25 to 45 words. Start with the one to three things from the HELPFUL lines that this employer needs most, not with the old job title and not with technical work. Then the diploma, and that they are looking for the position in the job post, named by its title. Say that they worked in the new trade only if a job on the CV shows it, and do not name or describe the employer.
-- "skills": sort them into one to three named groups, the most relevant for this position first. Add two to four skills that the lines plainly show, as short nouns in the job post's wording (${skill}).`;
+- "skills": sort them into one to three named groups, the most relevant for this position first. Add two to four skills that the lines plainly show, as short nouns in the job post's wording (${skill}). ${QUALITIES_APART}`;
 };
 
 /** Seeing one line at every strength is what keeps the options apart. */
@@ -303,7 +312,10 @@ ${job?.helpful ? changeOfField(language) : howMuch(level, SHOWN[language], noJob
 
 STYLE
 ${STYLE[language]}
-A line that is a fact and not a task stays a fact ("Restaurant de 12 tables", "12-table restaurant"). Do not turn it into something the candidate did.${
+A line that is a fact and not a task stays a fact ("Restaurant de 12 tables", "12-table restaurant"). Do not turn it into something the candidate did.
+Correct every mistake in spelling and grammar, also in the words you keep.${
+      level === 0 ? "" : ` Leave out empty words such as ${SHOWN[language].filler}, and say only what the line is about.`
+    }${
       level === 0 ? "" : `\nThe summary has no "I", "he" or "she". Write it like this one: "${like}"`
     }
 
@@ -361,7 +373,7 @@ Each item has "original" (what the candidate said), "written" (the new text) and
 When you are not sure, it is new.
 
 "new": the words that are new, copied from "words". [] if all are the same.
-"text": if there are new words, "written" without them and without what they stood for, changed as little as possible, still a complete and natural phrase in ${LANGUAGE_NAME[language]} that says all that "original" says and no more. Go back to the words of "original" where that is simplest. In the summary, leave the part about the job they are looking for as it is. If there are no new words, "".
+"text": if there are new words, "written" without them and without what they stood for, changed as little as possible, still a complete and natural phrase in ${LANGUAGE_NAME[language]} that says all that "original" says and no more. Never just cut a word out of the middle: "installing operating systems" without "systems" is not "installing operating" but "installing Windows", as on the CV. Go back to the words of "original" where that is simplest. In the summary, leave the part about the job they are looking for as it is. If there are no new words, "".
 Answer for every item.
 
 ${DATA_ONLY}`,
@@ -517,16 +529,19 @@ export function repairRequest(
   { newField = false, noJob = false }: { newField?: boolean; noJob?: boolean } = {}
 ): LlmRequest {
   const like = newField ? NEW_FIELD[language].summary : noJob ? FIRST_JOB[language] : SUMMARY_LIKE[language];
+  const isEveryday = repairs.some((r) => r.problems.some((p) => p.includes("everyday word")));
   return {
     system: `You correct lines of a CV that say more than the candidate did. Write in ${LANGUAGE_NAME[language]}.
 ${answerWith(`{ "lines": [{ "id": "", "text": "" }] }`)}
 
-For each item, rewrite "written" so that every problem is gone and it says only what "original" says. Change as little as possible besides that. If a problem asks for words that "original" does not support, ignore that problem.${
+For each item, rewrite "written" so that every problem is gone and it says only what "original" says. Change as little as possible besides that: when only the tense is wrong, change only the verb ("Install" → "Installed"). "original" can have spelling mistakes, so never copy those. If a problem asks for words that "original" does not support, ignore that problem.${
+      isEveryday ? ` An everyday word has to go, so the same text again is no answer: for a baker, "Make some cakes" → "Prepare cakes", and "Clean a lot" → "Clean regularly".` : ""
+    }${
       language === "fr" ? ' If it asks for a noun, turn the verb into one ("Gérer les stocks" → "Gestion des stocks").' : ""
     }
 
 STYLE
-${STYLE[language]} The item "summary" is two full sentences instead of a line, like this one: "${like}" Keep all of it that has no problem.
+${STYLE[language]} The item "summary" is two full sentences instead of a line, like this one: "${like}" Its "original" is the whole CV: only check against it, and never copy from it. Keep every word of "written" that no problem names.
 
 ${honesty(language)}
 

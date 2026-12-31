@@ -23,7 +23,11 @@ function getLayoutCss(template: TemplateId, isRtl: boolean, th: TemplateTheme): 
 ${layout.headingIcons ? ".zeta-h2 { display: flex; align-items: center; gap: 4.5pt; }" : ""}
 ${layout.contactIcons ? ".zeta-contacts { gap: 2pt 10pt; } .zeta-contacts .zeta-nw { display: inline-flex; align-items: center; gap: 3.5pt; }" : ""}
 .zeta-chips { display: flex; flex-wrap: wrap; gap: 3pt; margin-top: 2pt; }
-.zeta-chip { background: ${soft}; color: ${th.accent}; font-weight: 500; font-size: calc(var(--fs, 9.2pt) * 0.92); line-height: 1.3; padding: 1.6pt 6pt; border-radius: 8pt; unicode-bidi: isolate; }`;
+.zeta-chip { background: ${soft}; color: ${th.accent}; font-weight: 500; font-size: calc(var(--fs, 9.2pt) * 0.92); line-height: 1.3; padding: 1.6pt 6pt; border-radius: 8pt; unicode-bidi: isolate; position: relative; }
+/* Software reads the text of the PDF, where the chips would run together: "React Node SQL". A fully
+   transparent comma would be left out of the file. It goes by the direction of the page, because
+   "Excel" on an Arabic CV has its own. */
+.zeta-chip:not(:last-child)::after { content: ","; position: absolute; ${isRtl ? "left" : "right"}: 2pt; color: rgba(128, 128, 128, 0.01); }`;
 
   if (template === "rabat") {
     return `${plainHeading}

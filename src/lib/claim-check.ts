@@ -65,7 +65,7 @@ export function honestPart(jobWords: string, line: string): string {
   return cut.trim();
 }
 
-const YEARS_OF_EXPERIENCE =
+export const YEARS_OF_EXPERIENCE =
   /(\d+|\bune?|deux|trois|quatre|cinq|six|one|two|three|four|five|سنتين|ثلاث|أربع|خمس)\+?\s*(ans|an|années?|years?|سنوات|سنة|أعوام)(?!\p{L})/iu;
 
 const PRAISE =
@@ -120,14 +120,52 @@ export function foreignWords(job: string, ...known: string[]): Set<string> {
   return new Set(stems(job).filter((w) => w.length > 4 && !own.has(w)));
 }
 
+/** For somebody who makes software these say no more than "work". On a building site they do. */
+const SOFTWARE = /(?<!\p{L})(web|websites?|software|apps?|apis?|frontend|backend|full[- ]?stack|logiciels?|site (web|internet)|d[ée]velopp\p{L}*|برمج\p{L}*)(?!\p{L})/iu;
+const MAKING = /^(build|builds|building|built|features?|fonctionnalites?)$/;
+/** "Technicien spécialisé" is a diploma, without that word on the CV. */
+const DIPLOMA = /^(diploma|diplome|دبلوم|شهادة)$/;
+const HAS_STUDIED = /^EDUCATION$/m;
+const saysNothing = (word: string, source: string) =>
+  (MAKING.test(word) && SOFTWARE.test(source)) || (DIPLOMA.test(word) && HAS_STUDIED.test(source));
+
+/** "Holds a in computer networks": a word was taken out, and the sentence no longer holds. */
+const HOLE = new RegExp(
+  [
+    String.raw`(?<![\p{L}-])(a|an|the) (in|of|and|or|with|for|to|is|at|on)\b(?!-)`,
+    String.raw`(?<![\p{L}-])(un|une|le|la|les|des) (en|et|ou|de|dans|avec|pour|est|sur)(?![\p{L}-])`,
+    String.raw`(?<![\p{L}-])(and|or|of|with|a|an|the|et|ou|de|du|avec|un|une|le|la)\s*([.,;:]|$)`,
+    String.raw`(?<![\p{L}-])(with|in|of|and|avec|dans|et) (and|or|with|of|et|ou|avec)\b`,
+  ].join("|"),
+  "iu"
+);
+export const hasHole = (text: string) => HOLE.test(text);
+
+const JOINS = /^(in|on|of|and|or|with|for|to|at|by|from|as|the|a|an)$/i;
+
+/**
+ * "Install operating on computers": the AI only cut "systems" out. In English the last word of a group
+ * carries it, so without that one the rest means nothing. "In a [support] tool" is fine.
+ */
+export function isCutShort(written: string, corrected: string, words: string[]): boolean {
+  const split = (text: string) => text.match(/[\p{L}\p{N}'’-]+|[.,;:!?]/gu) ?? [];
+  const isEnd = (word?: string) => !word || JOINS.test(word) || /^[.,;:!?]$/.test(word);
+  const [before, after] = [split(written), split(corrected)];
+  return before.some((word, i) => {
+    const [left, right] = [before[i - 1], before[i + 1]];
+    if (!words.includes(plain(word)) || isEnd(left) || !isEnd(right)) return false;
+    return after.some((w, j) => w === left && after[j + 1] === right);
+  });
+}
+
 /** "Document solutions", when only the job post speaks of documenting and solutions. */
-const borrowedWords = (written: string, foreign: Set<string>) =>
+const borrowedWords = (written: string, foreign: Set<string>, source: string) =>
   plain(written)
     .split(" ")
-    .filter((w) => stems(w).some((s) => foreign.has(s)));
+    .filter((w) => !saysNothing(w, source) && stems(w).some((s) => foreign.has(s)));
 
 /** Too small or too general to be something the person did. */
-const NO_CLAIM = /^(avec|dans|pour|chez|votre|notre|leurs?|cette|gestion|with|from|your|will|that|this|have|handl(e|ed|ing)|manag(e|ed|ing|ement)|إدارة|تدبير)$/;
+const NO_CLAIM = /^(avec|dans|pour|chez|votre|notre|leurs?|cette|gestion|with|from|your|will|that|this|have|handl(e|ed|ing)|manag(e|ed|ing|ement)|issues?|problems?|problemes?|إدارة|تدبير)$/;
 
 /**
  * Words of the job post that are nowhere on the CV. Some only name the same thing better, and some are
@@ -138,7 +176,7 @@ export function wordsFromPost(written: string, post: string | null, source: stri
   const theirs = post === null ? null : new Set(stems(post));
   const own = new Set(stems(source));
   return [...new Set(plain(written).split(" "))].filter(
-    (w) => !NO_CLAIM.test(w) && stems(w).some((s) => s.length > 3 && (!theirs || theirs.has(s)) && !own.has(s))
+    (w) => !NO_CLAIM.test(w) && !saysNothing(w, source) && stems(w).some((s) => s.length > 3 && (!theirs || theirs.has(s)) && !own.has(s))
   );
 }
 
@@ -151,6 +189,14 @@ export function styleProblems(written: string, original: string): string[] {
     problems.push("It starts with a label and a colon. Write one plain phrase.");
   }
   return problems;
+}
+
+const EVERYDAY = /^(do|does|did|make|makes|made|get|got)(?= )|\ba lot\b|(?<=^\w+ )some\b|\b(plein|beaucoup|pas mal) de\b/i;
+
+/** "Make some APIs": true, but it reads like the person talking and not like a CV. */
+export function plainWords(written: string): string[] {
+  const found = written.match(EVERYDAY)?.[0];
+  return found ? [`It still uses an everyday word ("${found}"). Use the exact word of the trade for the same task, and say nothing more.`] : [];
 }
 
 /** What a rewritten text says that its original doesn't. The wording is for the AI, not the user. */
@@ -193,7 +239,7 @@ export function problemsWith(
     }
   }
   // One such word can be an ordinary synonym. Two are a task from the job post.
-  const borrowed = kind === "summary" ? [] : borrowedWords(written, foreign);
+  const borrowed = kind === "summary" ? [] : borrowedWords(written, foreign, source);
   if (borrowed.length > 1) {
     problems.push(`It takes this from the job post and not from the CV: "${borrowed.join('", "')}".`);
   }

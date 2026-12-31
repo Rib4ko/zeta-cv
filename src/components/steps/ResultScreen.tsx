@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { Advice } from "@/components/Advice";
 import { ChecksToMake } from "@/components/ChecksToMake";
 import { KarimScore } from "@/components/karim/Karim";
 import { Screen } from "@/components/Screen";
@@ -80,6 +81,7 @@ export function ResultScreen({ onAgain }: { onAgain: () => void }) {
           ) : (
             <ChecksToMake />
           )}
+          <Advice />
           {hidden.length > 0 && <Hidden parts={hidden} />}
           {changes.length > 0 && (
             <Group title={t.job.changes}>
@@ -125,7 +127,7 @@ export function ResultScreen({ onAgain }: { onAgain: () => void }) {
   );
 }
 
-/** What was left out for this job. Closed at first, so it does not get in the way of the result. */
+/** What was left out of the CV. Closed at first, so it does not get in the way of the result. */
 function Hidden({ parts }: { parts: HiddenPart[] }) {
   const t = useT();
   const cv = useCv();
