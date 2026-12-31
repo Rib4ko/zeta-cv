@@ -5,18 +5,14 @@ import { Download, Send } from "lucide-react";
 import { ChecksToMake } from "@/components/ChecksToMake";
 import { PhotoHolder } from "@/components/PhotoHolder";
 import { Screen, TITLE, useScreenStart } from "@/components/Screen";
-import { Button, Problem, Segmented } from "@/components/ui";
+import { Button, Problem } from "@/components/ui";
 import { useCv } from "@/components/useWorkspace";
 import { CONTACT_URL } from "@/lib/contact";
 import { useT } from "@/lib/i18n/context";
 import { canSharePdf } from "@/lib/share";
 import { TooLong } from "./DesignStep";
 import { DoneStep, Gaps } from "./DoneStep";
-import { LOOKS, ReadyChoices, type Look } from "./ReadyChoices";
-
-/** For trying the looks: /nouveau?style=2. Without it everybody gets the one with Karim. */
-const chosenLook = (): Look =>
-  LOOKS.find((n) => String(n) === new URLSearchParams(window.location.search).get("style")) ?? 2;
+import { ReadyChoices } from "./ReadyChoices";
 
 /** On phones the CV comes right under its title, so the title stands with the CV. */
 export function ReadyTitle() {
@@ -37,8 +33,6 @@ export function ReadyStep() {
   const t = useT();
   const cv = useCv();
   const [canSend] = useState(canSharePdf);
-  const [trying] = useState(() => new URLSearchParams(window.location.search).has("style"));
-  const [look, setLook] = useState(chosenLook);
   if (cv.isBlank) return <DoneStep />;
   const exporting = cv.busy === "export";
   const texts = t.guided.ready;
@@ -72,22 +66,11 @@ export function ReadyStep() {
         </div>
       }
     >
-      {trying && (
-        <Segmented
-          label="Style"
-          value={look}
-          options={LOOKS.map((n) => ({ value: n, label: `Style ${n}` }))}
-          onChange={(n) => {
-            setLook(n);
-            window.history.replaceState(window.history.state, "", `?style=${n}`);
-          }}
-        />
-      )}
       <PhotoHolder quiet />
       <TooLong />
       <Gaps />
       <ChecksToMake />
-      <ReadyChoices look={look} />
+      <ReadyChoices />
       {CONTACT_URL && (
         <a href={CONTACT_URL} target="_blank" rel="noreferrer" className="flex min-h-11 items-center px-4 text-[16px] text-tint">
           {t.done.feedback}
