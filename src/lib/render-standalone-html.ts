@@ -316,7 +316,8 @@ export function renderStandaloneResumeHtml(args: {
 
   const contactsHtml = contactItems
     .map(({ icon, value }) => {
-      const dir = isRtl && /[@+/.]/.test(value) ? ' dir="ltr"' : "";
+      // "06 12 34 56 78" would read "78 56 34 12 06" on an Arabic CV.
+      const dir = isRtl && icon !== "location" ? ' dir="ltr"' : "";
       return layout.contactIcons
         ? `<span class="zeta-nw">${iconHtml(icon)}<span${dir}>${escapeHtml(value)}</span></span>`
         : `<span class="zeta-nw"${dir}>${escapeHtml(value)}</span>`;
