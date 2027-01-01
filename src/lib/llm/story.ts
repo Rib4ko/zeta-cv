@@ -19,6 +19,10 @@ export interface StoryArgs {
   gender: "masculine" | "feminine" | "";
   worked: boolean;
   story: string;
+  /** What they ticked in our list. It goes on the CV without the AI. */
+  ticked: string[];
+  /** The job they ticked it for. Empty when it is what they can do. */
+  tickedJob: string;
   /** The level they tapped, and what they typed about it. */
   level: string;
   studies: string;
@@ -33,6 +37,7 @@ const StorySchema = z.object({
     z.object({
       said: z.string(), role: z.string(), company: z.string(), location: z.string(), period: z.string(),
       lines: z.array(Said).catch([]),
+      ticked: z.boolean().catch(false),
     })
   ),
   skills: z.array(Said).catch([]),
@@ -87,6 +92,9 @@ const properName = (text: string) =>
 const QUALITY =
   /\bjeune\b|motiv|dynami|rigour|s[ée]rieu|ponctu|autonom|souriant|passionn|polyvalen|organis[ée]e?\b|sens d[ue]|esprit d|enthousias|hard.?working|reliable|punctual|friendly|\byoung\b|team player|eager|شاب|جاد|مجتهد|متحمس|طموح|منظم/iu;
 
+/** Darija that was left as it is, which no employer should read on a CV. */
+const isDarija = (name: string) => /(^|\s)(d[iy][ae]l|ديال|دال|حانوت)(?=\s|$)/iu.test(name) || /(^|\s|[a-z])[379][a-z]/.test(name);
+
 /** Talking well with people is not serving customers. */
 const CUSTOMERS = /client|customer|زبائن|زبناء|زبون|كليان|kl[iy]+an|zbo?un|zbayn/i;
 
@@ -100,7 +108,7 @@ const line = (text: string) => {
  * quote the words behind every line. What has no quote was not said, and does not get on the CV.
  */
 export async function readStory(args: StoryArgs, askers?: Asker[]): Promise<Told | { error: AiError }> {
-  const { story, studies, language, typed } = args;
+  const { story, studies, language, typed, ticked, tickedJob } = args;
   const answer = await askLlm(
     storyRequest(args),
     (json) => {
@@ -108,7 +116,7 @@ export async function readStory(args: StoryArgs, askers?: Asker[]): Promise<Told
       const texts = [value.headline, value.summary, ...value.jobs.flatMap((j) => [j.role, ...j.lines.map((l) => l.text)])];
       if (!texts.filter(hasText).every((x) => inLanguage(x, language))) throw new Error("The answer is in the wrong language.");
       if (typed && !hasText(value.headline)) throw new Error("The answer has no job title.");
-      if (args.worked && hasText(story) && !value.jobs.length) throw new Error("The answer has no job.");
+      if (args.worked && hasText(story) && !tickedJob && !value.jobs.length) throw new Error("The answer has no job.");
       return value;
     },
     askers
@@ -140,15 +148,17 @@ export async function readStory(args: StoryArgs, askers?: Asker[]): Promise<Told
   const place = (text: string, from: string, other: string) =>
     !mentions(from, text) && mentions(other, text) ? "" : properName(cleanPlainText(text));
 
+  const sameWork = value.jobs.find((j) => j.ticked);
   const jobs = value.jobs
     .filter((j) => hasText(j.role) && wasSaid(j.said))
     .slice(0, 5)
     .map((j) => ({
       role: line(j.role),
-      company: known(j.company, story) ? place(j.company, story, studies) : "",
+      company: known(j.company, story) && !isDarija(j.company) ? place(j.company, story, studies) : "",
       location: known(j.location, story) ? place(j.location, story, studies) : "",
       period: when(j.period, story),
       lines: j.lines.filter((l) => hasText(l.text) && wasSaid(l.said) && honest(l.text)).map((l) => line(l.text)).slice(0, 5),
+      ticked: tickedJob ? j === sameWork : undefined,
     }));
 
   const everything = plain(`${story}\n${studies}`);
@@ -160,12 +170,14 @@ export async function readStory(args: StoryArgs, askers?: Asker[]): Promise<Told
 
   const headline = typed ? line(value.headline) : "";
   const title = headline || args.wanted;
+  /** The summary may also speak of what they ticked. */
+  const facts = [source, tickedJob, ...ticked].filter(hasText).join("\n");
   const summary = cleanPlainText(value.summary)
     .split(/(?<=[.!؟])\s+/)
     .filter((sentence) => {
-      if (!hasText(sentence) || (QUALITY.test(sentence) && !QUALITY.test(source))) return false;
+      if (!hasText(sentence) || (QUALITY.test(sentence) && !QUALITY.test(facts))) return false;
       if (!known(sentence.replace(/bac ?\+ ?\d/gi, ""), `${story}\n${studies}\n${args.level}`)) return false;
-      return ![...styleProblems(sentence, source), ...problemsWith(sentence, source, { ...context, source: `${source}\n${args.level}`, title, noJob: !jobs.length }, "summary")].length;
+      return ![...styleProblems(sentence, facts), ...problemsWith(sentence, facts, { ...context, source: `${facts}\n${args.level}`, title, noJob: !jobs.length && !tickedJob }, "summary")].length;
     })
     .join(" ")
     // "un poste de Vendeur." → "un poste de vendeur."

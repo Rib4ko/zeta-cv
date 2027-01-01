@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { AnswersSchema, cvFromAnswers, cvLanguage, isAnswered, isUnderway, nextQuestion, NO_ANSWERS, titleFor, type Answers, type Told } from "@/lib/answers";
+import {
+  AnswersSchema, cvFromAnswers, cvLanguage, formsFor, isAnswered, isUnderway, linesToTick, needsAi, nextQuestion, NO_ANSWERS,
+  tickedJob, tickedLines, titleFor, TRADE_IDS, type Answers, type Told,
+} from "@/lib/answers";
 import { cityName } from "@/lib/cities";
 import { ResumeDocumentSchema } from "@/lib/schema";
+import { abilitiesFor, tasksOf, WORK } from "@/lib/trade-tasks";
 
 const HAMZA: Answers = {
   ...NO_ANSWERS,
@@ -65,6 +69,121 @@ describe("Karim's questions", () => {
       level: null,
       languages: [],
     });
+  });
+});
+
+describe("the lines to tick", () => {
+  const TICKS: Answers = { ...HAMZA, story: "", studies: "", did: ["sales-pay", "sales-welcome"] };
+
+  it("has enough for every job, in every language, each under its own id", () => {
+    const tasks = TRADE_IDS.flatMap(tasksOf);
+    expect(new Set(tasks.map((x) => x.id)).size).toBe(tasks.length);
+    for (const trade of TRADE_IDS) {
+      expect(tasksOf(trade).length, trade).toBe(8);
+      expect(abilitiesFor(trade).length, trade).toBeGreaterThanOrEqual(5);
+    }
+    for (const { id, text } of [...tasks, ...TRADE_IDS.flatMap(abilitiesFor), ...TRADE_IDS.map((id) => ({ id, text: WORK[id] }))]) {
+      for (const line of Object.values(text)) {
+        expect(line.trim(), id).not.toBe("");
+        // One line on a phone or two, and a skill of the usual length.
+        expect(line.length, `${id}: ${line}`).toBeLessThanOrEqual(45);
+      }
+      if (!/^[A-Z][A-Za-z ]+$/.test(text.ar)) expect(text.ar, id).toMatch(/\p{Script=Arabic}/u);
+    }
+  });
+
+  it("goes on the CV word for word, without the AI", () => {
+    expect(isAnswered("story", TICKS, "fr")).toBe(true);
+    expect(needsAi(TICKS)).toBe(false);
+    const doc = cvFromAnswers(TICKS, "fr", null);
+    expect(ResumeDocumentSchema.safeParse(doc).success).toBe(true);
+    expect(doc.experience).toMatchObject([{ role: "Vendeur", bullets: ["Accueil des clients", "Encaissement"] }]);
+    expect(cvFromAnswers(TICKS, "ar", null).experience[0].role).toBe("بائع");
+  });
+
+  it("gives no title to an intern or somebody who helped", () => {
+    expect(tickedJob({ ...TICKS, worked: "some" }, "fr")).toBe("Vente");
+    expect(tickedJob({ ...TICKS, did: [] }, "fr")).toBe("");
+  });
+
+  it("joins the job they told about when it is the same work", () => {
+    const doc = cvFromAnswers({ ...TICKS, story: HAMZA.story }, "fr", {
+      ...TOLD,
+      jobs: [
+        { ...TOLD.jobs[0], role: "Serveur", company: "Café Atlas", lines: ["Prise de commandes"], ticked: false },
+        { ...TOLD.jobs[0], lines: ["Vente de téléphones", "encaissement"], ticked: true },
+      ],
+    });
+    expect(doc.experience).toHaveLength(2);
+    expect(doc.experience[0]).toMatchObject({ company: "Café Atlas", bullets: ["Prise de commandes"] });
+    expect(doc.experience[1]).toMatchObject({
+      company: "Boutique de téléphonie",
+      bullets: ["Accueil des clients", "Encaissement", "Vente de téléphones"],
+    });
+  });
+
+  it("does not say a ticked task twice", () => {
+    const doc = cvFromAnswers({ ...TICKS, story: HAMZA.story }, "fr", { ...TOLD, skills: ["Accueil des clients", "Vente en magasin"] });
+    expect(doc.skills[0].items).toEqual(["Vente en magasin"]);
+  });
+
+  it("never puts a ticked task under another kind of work", () => {
+    const cafe = { ...TOLD.jobs[0], role: "Serveur", company: "Café Atlas", lines: ["Prise de commandes"] };
+    for (const ticked of [false, true]) {
+      // Even when the AI says it is the same work.
+      const doc = cvFromAnswers({ ...TICKS, story: HAMZA.story }, "fr", { ...TOLD, jobs: [{ ...cafe, ticked }] });
+      expect(doc.experience).toMatchObject([
+        { role: "Vendeur", company: "", bullets: ["Accueil des clients", "Encaissement"] },
+        { company: "Café Atlas", bullets: ["Prise de commandes"] },
+      ]);
+    }
+  });
+
+  it("does not guess between two shops", () => {
+    const shops = ["Marché central", "Kiosque"].map((company) => ({ ...TOLD.jobs[0], company, ticked: false }));
+    const doc = cvFromAnswers({ ...TICKS, story: HAMZA.story }, "fr", { ...TOLD, jobs: shops });
+    expect(doc.experience.map((x) => x.company)).toEqual(["", "Marché central", "Kiosque"]);
+  });
+
+  it("keeps their own words apart without the AI", () => {
+    const doc = cvFromAnswers({ ...TICKS, story: HAMZA.story }, "fr", null);
+    expect(doc.experience.map((x) => x.bullets)).toEqual([["Accueil des clients", "Encaissement"], [HAMZA.story]]);
+  });
+
+  it("forgets the ticks of a job they left, and finds them again", () => {
+    const waiter: Answers = { ...TICKS, didTrade: "waiter" };
+    expect(tickedLines(waiter, "fr")).toEqual([]);
+    expect(isAnswered("story", waiter, "fr")).toBe(false);
+    expect(tickedLines({ ...waiter, didTrade: null }, "fr")).toHaveLength(2);
+    expect(titleFor({ ...waiter, did: ["waiter-orders"] }, "fr")).toBe("Vendeur");
+    expect(tickedJob({ ...waiter, did: ["waiter-orders"] }, "fr")).toBe("Serveur");
+  });
+
+  it("has nothing to tick for a job that is not on the list", () => {
+    expect(linesToTick({ ...TICKS, trade: "other", otherJob: "mécanicien" })).toEqual([]);
+    expect(linesToTick({ ...TICKS, didTrade: "other" })).toEqual([]);
+  });
+
+  it("asks which title they had when the job they want has one for everybody", () => {
+    const a: Answers = { ...TICKS, trade: "reception", form: null, didTrade: "sales" };
+    expect(formsFor(a, "fr")).toEqual(["Vendeur", "Vendeuse"]);
+    expect(isAnswered("story", a, "fr")).toBe(false);
+    expect(isAnswered("story", { ...a, form: 1 }, "fr")).toBe(true);
+    expect(isAnswered("story", { ...a, worked: "some" }, "fr")).toBe(true);
+  });
+
+  it("lists what they can do as skills when they never worked", () => {
+    const a: Answers = { ...TICKS, worked: "no", did: ["can-excel", "can-change", "sales-pay"] };
+    const doc = cvFromAnswers(a, "fr", null);
+    expect(doc.experience).toEqual([]);
+    expect(doc.skills).toEqual([{ group: "Savoir-faire", items: ["Calcul et rendu de monnaie", "Excel"] }]);
+    const both = cvFromAnswers(a, "fr", { ...TOLD, jobs: [], skills: ["Excel", "Couture"] });
+    expect(both.skills[0].items).toEqual(["Calcul et rendu de monnaie", "Excel", "Couture"]);
+  });
+
+  it("opens answers saved before there was anything to tick", () => {
+    const { did: _did, didTrade: _didTrade, ...old } = HAMZA;
+    expect(AnswersSchema.parse(old)).toEqual(HAMZA);
   });
 });
 

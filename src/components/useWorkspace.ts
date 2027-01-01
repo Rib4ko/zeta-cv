@@ -46,7 +46,7 @@ import {
   type ListKey,
   type ResumePath,
 } from "@/lib/edit-resume";
-import { cvFromAnswers, cvLanguage, degreeOf, needsAi, NO_ANSWERS, titleFor, type Answers, type Told } from "@/lib/answers";
+import { cvFromAnswers, cvLanguage, degreeOf, needsAi, NO_ANSWERS, tickedJob, tickedLines, titleFor, type Answers, type Told } from "@/lib/answers";
 import { useI18n } from "@/lib/i18n/context";
 import { askState } from "@/lib/ats-score";
 import type { WordedExperience } from "@/lib/llm/experience";
@@ -784,6 +784,8 @@ export function useWorkspace(guided = false) {
         gender: typed || a.form === null ? "" : a.form ? "feminine" : "masculine",
         worked: a.worked === "yes",
         story: a.story,
+        ticked: tickedLines(a, language),
+        tickedJob: tickedJob(a, language),
         level: degreeOf(a.level, language),
         studies: a.studies,
         language,

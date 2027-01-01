@@ -4,18 +4,22 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronRight } from "lucide-react";
 import { KarimWait, KarimWelcome } from "@/components/karim/Karim";
 import { Screen } from "@/components/Screen";
-import { Button, Field, Group, GrowingText, Problem, Row, Segmented } from "@/components/ui";
+import { Button, Field, Group, GrowingText, Problem, Row, Segmented, TextField } from "@/components/ui";
 import { screen } from "@/components/useNav";
 import { useCv } from "@/components/useWorkspace";
 import {
   cvLanguage,
+  formsFor,
   formsOf,
   isAnswered,
   isUnderway,
   LEVELS,
+  linesToTick,
   MAX_STORY,
   nextQuestion,
   QUESTIONS,
+  tickedLines,
+  tickTrade,
   TONGUES,
   TRADE_IDS,
   type Answers,
@@ -91,7 +95,8 @@ export function AskScreen({ index }: { index: number }) {
   const name = QUESTIONS[at];
   const isLast = at === QUESTIONS.length - 1;
   const { answers: a } = cv;
-  const [tried, setTried] = useState(false);
+  /** How often they wanted to go on too early. */
+  const [tries, setTries] = useState(0);
   const ready = isAnswered(name, a, lang);
 
   // A link or an old tab can open a question before the ones it depends on.
@@ -120,24 +125,50 @@ export function AskScreen({ index }: { index: number }) {
 
   const next = () => {
     if (!ready) {
-      setTried(true);
+      setTries(tries + 1);
       return;
     }
     if (isLast) cv.makeFromAnswers();
     else cv.go(question(at + 1));
   };
   const texts = t.guided[name];
+  const story = t.guided.story;
+  const never = a.worked === "no";
+  const canTick = linesToTick(a).length > 0;
+  const ticked = tickedLines(a, lang).length > 0;
+  /** "Vendeur" or "Vendeuse" is all that is left to choose here. */
+  const titles = a.form === null ? formsFor(a, name === "contact" ? cvLanguage(a, lang) : lang) : [];
+  const onlyForm = titles.length > 0 && (name === "contact" ? hasText(a.name) : name === "job" || ticked);
+  const missing = onlyForm
+    ? t.guided.job.missingForm(titles.join(" / "))
+    : name === "story" && canTick
+      ? story.missingTicks
+      : "missing" in texts
+        ? texts.missing
+        : null;
   const isEmpty =
-    (name === "story" && !hasText(a.story)) || (name === "studies" && a.level === null) || (name === "languages" && !a.languages.length);
+    (name === "story" && !hasText(a.story) && !ticked) || (name === "studies" && a.level === null) || (name === "languages" && !a.languages.length);
   const Body = BODY[name];
+  const warning = tries > 0 && !ready && missing && (
+    // Again on every try: it may have moved out of sight.
+    <InSight key={tries}>
+      <Problem>{missing}</Problem>
+    </InSight>
+  );
 
   return (
     <Screen
       key={name}
       top={<Progress at={at} />}
       parent={at ? question(at - 1) : screen("start")}
-      title={name === "story" && a.worked === "no" ? t.guided.story.titleNo : texts.title}
-      intro={name === "story" ? (a.worked === "no" ? t.guided.story.hintNo : t.guided.story.hint) : undefined}
+      title={name !== "story" ? texts.title : never ? story.titleNo : canTick ? story.titleTicks : story.title}
+      intro={
+        name !== "story"
+          ? undefined
+          : canTick
+            ? never ? story.hintTicksNo : story.hintTicks
+            : never ? story.hintNo : story.hint
+      }
       actions={
         // A tap on the answer goes on by itself.
         name === "worked" ? undefined : (
@@ -159,12 +190,10 @@ export function AskScreen({ index }: { index: number }) {
             )}
           </div>
         )}
+        {/* The two titles stand above a long list to tick. */}
+        {name === "story" && onlyForm && warning}
         <Body />
-        {tried && !ready && "missing" in texts && (
-          <InSight>
-            <Problem>{texts.missing}</Problem>
-          </InSight>
-        )}
+        {!(name === "story" && onlyForm) && warning}
       </div>
     </Screen>
   );
@@ -178,7 +207,7 @@ function InSight({ children }: { children: React.ReactNode }) {
     ref.current?.scrollIntoView({ block: "nearest" });
   }, []);
   return (
-    <div ref={ref} className="scroll-mb-28 space-y-3">
+    <div ref={ref} className="scroll-mb-28 scroll-mt-20 space-y-3">
       {children}
     </div>
   );
@@ -229,6 +258,29 @@ function Chips<T extends string | number>({
         </button>
       ))}
     </div>
+  );
+}
+
+/** A line to tick, in a white block of them. */
+function Tick({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className="flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-start text-[17px] leading-snug -outline-offset-3 hover:bg-[#f7f7fa]"
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "grid size-6 shrink-0 place-items-center rounded-[7px]",
+          on ? "bg-tint text-white" : "shadow-[inset_0_0_0_2px_#b9b9c0]"
+        )}
+      >
+        {on && <Check className="h-4 w-4" strokeWidth={3} />}
+      </span>
+      {children}
+    </button>
   );
 }
 
@@ -307,11 +359,93 @@ function Worked() {
           )}
         </button>
       ))}
+      <p className="px-1 text-[15px] leading-snug text-ink-2">{t.guided.worked.counts}</p>
     </div>
   );
 }
 
 function Story() {
+  const { t, lang } = useI18n();
+  const cv = useCv();
+  const a = cv.answers;
+  const texts = t.guided.story;
+  const [choosing, setChoosing] = useState(false);
+  const never = a.worked === "no";
+  const lines = linesToTick(a);
+  const had = tickTrade(a);
+  // Only when the job they want did not ask for it already.
+  const titles = a.worked === "yes" && !formsOf(a.trade, lang).length ? formsOf(had, lang) : [];
+  return (
+    <>
+      {/* Somebody who wants to work at a reception may have worked in a shop. */}
+      {!never && a.trade !== "other" && (
+        <div className="space-y-3">
+          <p className="px-1 text-[16px]">
+            {texts.was} <span className="font-semibold">{had ? t.guided.job.trades[had] : t.guided.job.other}</span>{" "}
+            <button
+              type="button"
+              aria-expanded={choosing}
+              onClick={() => setChoosing(!choosing)}
+              className="min-h-11 px-1 font-medium text-tint underline underline-offset-2"
+            >
+              {t.common.change}
+            </button>
+          </p>
+          {choosing && (
+            <Chips
+              label={texts.was}
+              value={had ?? "other"}
+              options={[
+                ...TRADE_IDS.map((value) => ({ value: value as Answers["trade"] & string, label: t.guided.job.trades[value] })),
+                { value: "other" as const, label: t.guided.job.other },
+              ]}
+              onChange={(didTrade) => {
+                cv.answer({ didTrade });
+                setChoosing(false);
+              }}
+            />
+          )}
+        </div>
+      )}
+      {titles.length > 0 && <Forms key={had} titles={titles} />}
+      {lines.length > 0 ? (
+        <>
+          <div
+            role="group"
+            aria-label={never ? texts.titleNo : texts.titleTicks}
+            className="divide-y divide-line overflow-hidden rounded-[14px] bg-surface"
+          >
+            {lines.map(({ id, text }) => {
+              const on = a.did.includes(id);
+              return (
+                <Tick key={id} on={on} onClick={() => cv.answer({ did: on ? a.did.filter((x) => x !== id) : [...a.did, id] })}>
+                  {text[lang]}
+                </Tick>
+              );
+            })}
+          </div>
+          <Group>
+            <TextField
+              label={never ? texts.more : texts.where}
+              optional
+              dir={a.story ? "auto" : undefined}
+              minRows={2}
+              value={a.story}
+              placeholder={never ? texts.moreExample : texts.whereExample}
+              onChange={(story) => cv.answer({ story: story.slice(0, MAX_STORY) })}
+            />
+          </Group>
+        </>
+      ) : (
+        <OwnWords />
+      )}
+      <p className="px-1 text-[14px] leading-snug text-ink-2">{texts.privacy}</p>
+    </>
+  );
+}
+
+/** For a job that is not on our list: there is nothing to tick, so they tell it. */
+function OwnWords() {
   const t = useT();
   const cv = useCv();
   const { story, worked } = cv.answers;
@@ -321,7 +455,8 @@ function Story() {
       <div className="rounded-[14px] bg-surface p-4 focus-within:shadow-[inset_0_0_0_2px_var(--color-tint)]">
         <GrowingText
           aria-label={worked === "no" ? texts.titleNo : texts.title}
-          dir="auto"
+          // Empty, it would put an Arabic example on the left.
+          dir={story ? "auto" : undefined}
           minRows={5}
           maxLength={MAX_STORY}
           value={story}
@@ -336,7 +471,6 @@ function Story() {
           ))}
         </ul>
       )}
-      <p className="px-1 text-[14px] leading-snug text-ink-2">{texts.privacy}</p>
     </>
   );
 }
@@ -379,9 +513,8 @@ function Languages() {
         const own = spoken.find((l) => l.id === id);
         return (
           <div key={id}>
-            <button
-              type="button"
-              aria-pressed={!!own}
+            <Tick
+              on={!!own}
               onClick={() =>
                 cv.answer({
                   languages: own
@@ -390,19 +523,9 @@ function Languages() {
                       TONGUES.flatMap((x) => (x === id ? [{ id, level: null }] : spoken.filter((l) => l.id === x))),
                 })
               }
-              className="flex min-h-[52px] w-full items-center gap-3 px-4 text-start text-[17px] -outline-offset-3 hover:bg-[#f7f7fa]"
             >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "grid size-6 shrink-0 place-items-center rounded-[7px]",
-                  own ? "bg-tint text-white" : "shadow-[inset_0_0_0_2px_#b9b9c0]"
-                )}
-              >
-                {own && <Check className="h-4 w-4" strokeWidth={3} />}
-              </span>
               {texts.tongues[id]}
-            </button>
+            </Tick>
             {own && (
               <div className="px-4 pb-3">
                 <Segmented
@@ -430,7 +553,7 @@ function Contact() {
   const cities = useId();
   const language = cvLanguage(a, lang);
   // Asked with the job already, unless the app's language has one title for everybody.
-  const titles = formsOf(a.trade, lang).length ? [] : formsOf(a.trade, language);
+  const titles = formsFor(a, lang).length ? [] : formsFor(a, language);
   return (
     <>
       <Group>

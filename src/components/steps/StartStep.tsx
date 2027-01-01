@@ -20,7 +20,7 @@ export function StartStep() {
   const { panel } = cv.nav;
   if (panel?.section === "import") return <ImportScreen />;
   if (!cv.guided) return <Welcome />;
-  return panel?.section === "ask" ? <AskScreen index={panel.index ?? 0} /> : <GuidedHome />;
+  return panel?.section === "ask" ? <AskScreen key={panel.index ?? 0} index={panel.index ?? 0} /> : <GuidedHome />;
 }
 
 function Welcome() {

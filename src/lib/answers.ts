@@ -2,6 +2,8 @@ import { z } from "zod";
 import { cityName } from "./cities";
 import { blankResume, hasText } from "./edit-resume";
 import { LanguageSchema, type ResumeDocument, type ResumeLanguage } from "./schema";
+import { abilitiesFor, tasksOf, WORK, type TickLine } from "./trade-tasks";
+import { mentions, plain } from "./utils";
 
 /** The questions, in order. Each is one screen. */
 export const QUESTIONS = ["job", "worked", "story", "studies", "languages", "contact"] as const;
@@ -57,14 +59,20 @@ const FLUENCY: Record<ResumeLanguage, [string, string, string]> = {
   ar: ["مبادئ", "جيد", "بطلاقة"],
 };
 
+const TradeSchema = z.enum([...(TRADE_IDS as [Trade, ...Trade[]]), "other"]);
+
 /** What somebody has answered so far. Kept in the browser with the CV. */
 export const AnswersSchema = z.object({
-  trade: z.enum([...(TRADE_IDS as [Trade, ...Trade[]]), "other"]).nullable().catch(null),
+  trade: TradeSchema.nullable().catch(null),
   /** Which of the two titles they picked, and with it how the CV speaks of them. */
   form: z.union([z.literal(0), z.literal(1)]).nullable().catch(null),
   /** Their own words for a job that is not on the list. */
   otherJob: z.string().catch(""),
   worked: z.enum(["yes", "some", "no"]).nullable().catch(null),
+  /** The job they had, once they said it is not the one they want. */
+  didTrade: TradeSchema.nullable().catch(null),
+  /** The lines they ticked, by id. Those of a list they left stay here, in case they come back to it. */
+  did: z.array(z.string()).catch([]),
   story: z.string().catch(""),
   level: z.enum(LEVELS).nullable().catch(null),
   studies: z.string().catch(""),
@@ -84,7 +92,7 @@ export const AnswersSchema = z.object({
 export type Answers = z.infer<typeof AnswersSchema>;
 
 export const NO_ANSWERS: Answers = {
-  trade: null, form: null, otherJob: "", worked: null, story: "", level: null, studies: "",
+  trade: null, form: null, otherJob: "", worked: null, didTrade: null, did: [], story: "", level: null, studies: "",
   languages: [], name: "", phone: "", city: "", email: "", language: null, madeInto: "", changed: false,
 };
 
@@ -98,11 +106,41 @@ export function formsOf(trade: Answers["trade"], ui: ResumeLanguage): string[] {
   return titles.length > 1 ? titles : [];
 }
 
-/** The job they want as it stands on the CV. Empty when they typed one, which the AI has to read. */
-export function titleFor({ trade, form }: Answers, language: ResumeLanguage): string {
-  if (!trade || trade === "other") return "";
+const titleOf = (trade: Trade, form: Answers["form"], language: ResumeLanguage): string => {
   const titles: string[] = TRADES[trade][language];
   return titles[form ?? 0] ?? titles[0];
+};
+/** The job they want as it stands on the CV. Empty when they typed one, which the AI has to read. */
+export const titleFor = ({ trade, form }: Answers, language: ResumeLanguage): string =>
+  trade && trade !== "other" ? titleOf(trade, form, language) : "";
+
+/** The job the list to tick is about. None for a job that is not on our list. */
+export function tickTrade({ trade, didTrade, worked }: Answers): Trade | null {
+  const at = worked === "no" ? trade : trade === "other" ? trade : didTrade ?? trade;
+  return at === "other" ? null : at;
+}
+/** What they can tick: what they did in that job, or what they can do when they never had one. */
+export function linesToTick(a: Answers): TickLine[] {
+  const trade = tickTrade(a);
+  if (!trade) return [];
+  return a.worked === "no" ? abilitiesFor(trade) : tasksOf(trade);
+}
+/** What they ticked, in the order of the list. */
+export const tickedLines = (a: Answers, language: ResumeLanguage): string[] =>
+  linesToTick(a).flatMap(({ id, text }) => (a.did.includes(id) ? [text[language]] : []));
+
+/** The job the ticked tasks belong to, as it stands on the CV. Empty without any. */
+export function tickedJob(a: Answers, language: ResumeLanguage): string {
+  const trade = tickTrade(a);
+  if (!trade || a.worked === "no" || !tickedLines(a, language).length) return "";
+  // An intern or somebody who lends a hand did the work, but nobody gave them the title.
+  return a.worked === "yes" ? titleOf(trade, a.form, language) : WORK[trade][language];
+}
+
+/** The two titles to choose from: for the job they want, or else for the one they had. */
+export function formsFor(a: Answers, language: ResumeLanguage): string[] {
+  const wanted = formsOf(a.trade, language);
+  return wanted.length || a.worked !== "yes" || !tickedJob(a, language) ? wanted : formsOf(tickTrade(a), language);
 }
 
 /** Whether a question has what the next one needs. The rest may stay empty. */
@@ -112,9 +150,13 @@ export function isAnswered(question: Question, a: Answers, ui: ResumeLanguage): 
     return a.trade !== null && (!formsOf(a.trade, ui).length || a.form !== null);
   }
   if (question === "worked") return a.worked !== null;
-  if (question === "story") return a.worked === "no" || a.story.trim().length >= MIN_STORY;
+  if (question === "story") {
+    if (a.worked === "no") return true;
+    if (!tickedLines(a, ui).length) return a.story.trim().length >= MIN_STORY;
+    return !formsFor(a, ui).length || a.form !== null;
+  }
   // English has one title where French and Arabic have two, so it may only be asked here.
-  if (question === "contact") return hasText(a.name) && (!formsOf(a.trade, cvLanguage(a, ui)).length || a.form !== null);
+  if (question === "contact") return hasText(a.name) && (!formsFor(a, cvLanguage(a, ui)).length || a.form !== null);
   return true;
 }
 export const MIN_STORY = 12;
@@ -136,7 +178,15 @@ export interface Told {
   /** Only for a job that is not on the list. */
   headline: string;
   summary: string;
-  jobs: { role: string; company: string; location: string; period: string; lines: string[] }[];
+  jobs: {
+    role: string;
+    company: string;
+    location: string;
+    period: string;
+    lines: string[];
+    /** They speak of the same work as the one they ticked tasks for. */
+    ticked?: boolean;
+  }[];
   skills: string[];
   studies: { subject: string; school: string; location: string; period: string; ongoing: boolean };
 }
@@ -150,6 +200,29 @@ const lower = (text: string) => (/^\p{Lu}\p{Ll}/u.test(text) ? text.charAt(0).to
 
 const STRENGTHS: Record<ResumeLanguage, string> = { fr: "Savoir-faire", en: "Skills", ar: "مهارات عملية" };
 
+/** The trade a job title belongs to, when it is one of ours. */
+const tradeOf = (role: string, language: ResumeLanguage): Trade | null =>
+  TRADE_IDS.find((id) => (TRADES[id][language] as string[]).some((title) => mentions(role, title))) ?? null;
+
+/**
+ * Their jobs. What they ticked joins a job they told about only when it is the same work. Otherwise it
+ * stands as a job of its own, so no task ends up with an employer where they never did it.
+ */
+function jobsFrom(a: Answers, language: ResumeLanguage, told: Told | null): Told["jobs"] {
+  const own = told ? "" : a.story.trim();
+  const jobs = told ? told.jobs : own ? [{ role: "", company: "", location: "", period: "", lines: [own] }] : [];
+  const role = tickedJob(a, language);
+  if (!role) return jobs;
+  const lines = tickedLines(a, language);
+  const trade = tickTrade(a);
+  const possible = jobs.filter((j) => hasText(j.role) && [trade, null].includes(tradeOf(j.role, language)));
+  const sameName = possible.filter((j) => tradeOf(j.role, language) === trade);
+  const same = possible.find((j) => j.ticked) ?? (sameName.length === 1 ? sameName[0] : undefined);
+  if (!same) return [{ role, company: "", location: "", period: "", lines }, ...jobs];
+  const more = same.lines.filter((line) => !lines.some((x) => plain(x) === plain(line)));
+  return jobs.map((j) => (j === same ? { ...j, lines: [...lines, ...more] } : j));
+}
+
 /**
  * Puts the CV together. What people tapped or typed in a field goes in as it is, and never passes
  * through the AI. Without the AI's part, their own words stand on the CV.
@@ -159,16 +232,17 @@ export function cvFromAnswers(a: Answers, language: ResumeLanguage, told: Told |
   const { level } = a;
   const { subject = "", school = "", location = "", period = "", ongoing = false } = told?.studies ?? {};
   const degree = level && level !== "none" ? DEGREE[level][language] : "";
-  const own = told ? "" : a.story.trim();
+  const ticked = tickedLines(a, language);
+  // What they ticked for a job stands there already.
+  const more = (told?.skills ?? []).filter((s) => !ticked.some((x) => mentions(x, s) || mentions(s, x)));
+  const skills = a.worked === "no" ? [...ticked, ...more] : more;
   return {
     ...blankResume(language),
     basics: { name: a.name.trim(), headline, location: cityName(a.city), phone: a.phone.trim(), email: a.email.trim(), links: [] },
     summary: told?.summary || (hasText(headline) ? GOAL[language](lower(headline)) : ""),
-    experience: told
-      ? told.jobs.map(({ lines, ...job }, i) => ({ id: `exp-${i + 1}`, ...job, bullets: lines }))
-      : own
-        ? [{ id: "exp-1", role: "", company: "", location: "", period: "", bullets: [own] }]
-        : [],
+    experience: jobsFrom(a, language, told).map(({ role, company, location, period, lines }, i) => ({
+      id: `exp-${i + 1}`, role, company, location, period, bullets: lines,
+    })),
     education:
       degree || (!told && hasText(a.studies))
         ? [
@@ -182,7 +256,7 @@ export function cvFromAnswers(a: Answers, language: ResumeLanguage, told: Told |
             },
           ]
         : [],
-    skills: told?.skills.length ? [{ group: STRENGTHS[language], items: told.skills }] : [],
+    skills: skills.length ? [{ group: STRENGTHS[language], items: skills }] : [],
     languages: a.languages.map(({ id, level }) =>
       level === null ? TONGUE[id][language] : `${TONGUE[id][language]} (${FLUENCY[language][level]})`
     ),

@@ -455,12 +455,13 @@ const HELPING: Record<ResumeLanguage, string> = {
   ar: '"المساعدة في البيع", "رعاية الأطفال", "البيع عبر الإنترنت"',
 };
 
-export function storyRequest({ wanted, typed, gender, worked, story, level, studies, language }: StoryArgs): LlmRequest {
+export function storyRequest({ wanted, typed, gender, worked, story, ticked, tickedJob, level, studies, language }: StoryArgs): LlmRequest {
+  const sameWork: Record<string, object> = tickedJob ? { ticked: { type: "boolean" } } : {};
   const name = LANGUAGE_NAME[language];
   const speak = gender ? ` This person is spoken of in the ${gender} form, in job titles too.` : " Prefer words that fit a man and a woman.";
   return {
     system: `You write the first CV of somebody in Morocco from what they tell you. They write as they speak: Moroccan Darija in Arabic or Latin letters, French, or a mix, often with mistakes. You write everything in ${name}, except the quotes.${speak}
-${answerWith(`{ "headline": "", "summary": "", "jobs": [{ "said": "", "role": "", "company": "", "location": "", "period": "", "lines": [{ "text": "", "said": "" }] }], "skills": [{ "text": "", "said": "" }], "studies": { "subject": "", "school": "", "location": "", "period": "", "ongoing": "" } }`)}
+${answerWith(`{ "headline": "", "summary": "", "jobs": [{ "said": "", "role": "", "company": "", "location": "", "period": "", "lines": [{ "text": "", "said": "" }]${tickedJob ? `, "ticked": false` : ""} }], "skills": [{ "text": "", "said": "" }], "studies": { "subject": "", "school": "", "location": "", "period": "", "ongoing": "" } }`)}
 
 READING DARIJA IN LATIN LETTERS
 A digit inside a word is a letter, never a number: 2 = ء, 3 = ع, 5 = خ, 7 = ح, 9 = ق. "3amayn" is two years, "3am" one year, "chhrayn" two months, "7anout" a shop, "m3a" with, "kan7seb" I count. A number stands alone: "3 snin" is three years.
@@ -470,14 +471,23 @@ A digit inside a word is a letter, never a number: 2 = ء, 3 = ع, 5 = خ, 7 = �
 - "headline": ${typed ? `the usual title on a CV in ${name} for WANTED, no higher than what they wrote.` : `""`}
 - "jobs": every work they tell about in STORY, the latest first: real jobs, internships, summer jobs, and also regular work for their family, selling online or minding children. One entry for each place. A wish, a hobby or a school subject is no job. ${worked ? "" : "They say they never had a real job, so an entry is only for work they did for others."}
   - "role": the usual name for what they did, neither higher nor better. For help without being hired, an honest name such as ${HELPING[language]}. Never the job they want, unless that is what they did.
-  - "company": the name if they give one. Otherwise what kind of place it is, in 1 to 4 words, without family members: "${PLACE[language][0]}" becomes "${PLACE[language][1]}". If they do not say it, "".
+  - "company": the name if they give one. Otherwise what kind of place it is, in 1 to 4 words of ${name}, without family members: "${PLACE[language][0]}" becomes "${PLACE[language][1]}". Translate what they call it, and never leave Darija such as "dyal" or "ديال" in it. If they do not say it, "".
   - "location", "period": only what they say, in the usual form on a CV. Two years without dates is a length of time ("2 ans", "2 years", "سنتان"). Never guess a year or a town.
-  - "lines": one to four lines, each one thing they told you they did there, with its quote. If they only name the job and no task, [].
+  - "lines": one to four lines, each one thing they told you they did there, with its quote. If they only name the job and no task, [].${
+  tickedJob
+    ? `
+  - "ticked": TICKED is what they chose from our list, about their work as "${tickedJob}". true for the one entry that is this same work, and false for any other work. If STORY only says where or for how long, it speaks of this work: give that as an entry with the role "${tickedJob}", "lines": [] and "ticked": true.
+  - TICKED is true and stands on the CV already. Never repeat it in "lines" or "skills".`
+    : ticked.length
+      ? `
+- TICKED is what they say they can do. It is true and stands on the CV already, so never repeat it in "skills". It is no job.`
+      : ""
+}
 - "skills": two to six things STORY or STUDIES plainly shows they can do, 1 to 4 words each, as nouns, such as what they did at work or a software they name. The quote may come from STUDIES. No languages, diplomas or personal qualities.
 - "studies": only from STUDIES. "subject" is the field in 1 to 4 words ("commerce", "sciences économiques"), without the level or the diploma. "period" is a year they name. "ongoing" quotes the words that say they still study, such as "je suis en 2ème année". A year alone does not say so. Leave "" what they do not say.
 - "summary": two short sentences, at most 35 words, without "I", "he" or "she". ${
-      hasText(story)
-        ? `First what they did in those jobs, then their level of studies and that they are looking for the job in WANTED. Never mention family. Like this one: "${STORY_SUMMARY[language]}" If there is no job in STORY, like this one instead: "${FIRST_JOB[language]}"`
+      hasText(story) || tickedJob
+        ? `First what they did in those jobs${tickedJob ? ", with one or two things from TICKED" : ""}, then their level of studies and that they are looking for the job in WANTED. Never mention family. Like this one: "${STORY_SUMMARY[language]}" ${tickedJob ? "" : `If there is no job in STORY, like this one instead: "${FIRST_JOB[language]}"`}`
         : `They told about no job, so never suggest one. Like this one: "${FIRST_JOB[language]}"`
     } If LEVEL is empty, leave the studies out.
 
@@ -495,6 +505,7 @@ ${DATA_ONLY}`,
     user: [
       quoted("WANTED", wanted),
       quoted("STORY", story || "nothing"),
+      ...(ticked.length ? [quoted("TICKED", ticked.join("\n"))] : []),
       quoted("LEVEL", level || "none"),
       quoted("STUDIES", studies || "nothing"),
       `Write everything in ${name}. Copy the quotes as they are.`,
@@ -505,7 +516,7 @@ ${DATA_ONLY}`,
         headline: text,
         summary: text,
         jobs: list(
-          object({ said: text, role: text, company: text, location: text, period: text, lines: list(object({ text, said: text })) })
+          object({ said: text, role: text, company: text, location: text, period: text, lines: list(object({ text, said: text })), ...sameWork })
         ),
         skills: list(object({ text, said: text })),
         studies: object({ subject: text, school: text, location: text, period: text, ongoing: text }),

@@ -8,6 +8,8 @@ const HAMZA: StoryArgs = {
   gender: "masculine",
   worked: true,
   story: "khdemt 3amayn f 7anout dyal tilifounat m3a 3ammi f Fes, kanbi3 o kan7seb la caisse",
+  ticked: [],
+  tickedJob: "",
   level: "Baccalauréat",
   studies: "lycée Moulay Idriss 2023",
   language: "fr",
@@ -111,6 +113,42 @@ describe("reading somebody's own words", () => {
     );
     expect(told.jobs[0].location).toBe("");
     expect(told.studies.location).toBe("Agadir");
+  });
+
+  it("leaves no Darija in the name of a workplace", async () => {
+    const at = async (company: string) => (await read({ jobs: [{ ...JOB, company }] })).jobs[0].company;
+    for (const darija of ["Magasin dyal sbabet", "7anout", "Boutique d l7wayj", "شركة ديال التأمين"]) expect(await at(darija), darija).toBe("");
+    for (const good of ["Boutique de chaussures", "Café Atlas", "Del Arte", "Dialna", "شركة تأمين"]) expect(await at(good), good).toBe(good);
+  });
+
+  it("knows which job they ticked tasks for, and only one", async () => {
+    const shop = { ...JOB, role: "Vendeuse", ticked: true };
+    const ticks = { ticked: ["Encaissement"], tickedJob: "Vendeuse" };
+    const jobs = [shop, { ...shop, role: "Serveuse" }];
+    expect((await read({ jobs }, ticks)).jobs.map((j) => j.ticked)).toEqual([true, false]);
+    // Nothing was ticked, so the AI has nothing to compare with.
+    expect((await read({ jobs })).jobs.map((j) => j.ticked)).toEqual([undefined, undefined]);
+  });
+
+  it("lets the summary speak of what they ticked, and of nothing more", async () => {
+    const summary = "Expérience de la vente, avec réception de la marchandise et inventaire du stock. À la recherche d'un poste de vendeur.";
+    const ticks = { ticked: ["Réception de la marchandise", "Inventaire du stock"], tickedJob: "Vendeur" };
+    const args = { story: "", studies: "OFPPT Fes" };
+    expect((await read({ jobs: [], skills: [], summary }, { ...args, ...ticks })).summary).toBe(summary);
+    expect((await read({ jobs: [], skills: [], summary }, { ...args, worked: false })).summary).toBe("À la recherche d'un poste de vendeur.");
+  });
+
+  it("accepts a story that names no job when they ticked one", async () => {
+    const told = await read({ jobs: [] }, { story: "3amayn f Fes", ticked: ["Encaissement"], tickedJob: "Vendeur" });
+    expect(told.jobs).toEqual([]);
+    expect(told.asked).toHaveLength(1);
+  });
+
+  it("asks about the ticks only when there are some", async () => {
+    const plain = (await read({})).asked[0];
+    expect(JSON.stringify(plain)).not.toMatch(/ticked/i);
+    const asked = (await read({}, { ticked: ["Encaissement"], tickedJob: "Vendeur" })).asked[0];
+    expect(asked.user).toContain("Encaissement");
   });
 
   it("only says they still study when they said so", async () => {

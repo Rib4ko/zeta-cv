@@ -65,6 +65,8 @@ const RequestSchema = z.discriminatedUnion("task", [
     gender: z.enum(["masculine", "feminine", ""]),
     worked: z.boolean(),
     story: z.string().trim().max(MAX_STORY),
+    ticked: z.array(z.string().max(100)).max(20).default([]),
+    tickedJob: z.string().trim().max(100).default(""),
     level: z.string().max(60),
     studies: z.string().trim().max(300),
     language: LanguageSchema,
