@@ -1,4 +1,5 @@
 import type { ResumeDocument, TemplateId } from "./schema";
+import { shownLink } from "./edit-resume";
 
 export interface LayoutVars {
   fs: number; // body font size in pt
@@ -117,7 +118,7 @@ const LONGEST_LINK_EM = 20;
  * small enough for this width.
  */
 export function contactEm({ email, links }: ResumeDocument["basics"]): number {
-  const widths = [textEm(email.trim()), ...links.map((link) => textEm(link.trim())).filter((em) => em <= LONGEST_LINK_EM)];
+  const widths = [textEm(email.trim()), ...links.map((link) => textEm(shownLink(link))).filter((em) => em <= LONGEST_LINK_EM)];
   return Number((Math.max(...widths) + 1.1).toFixed(2));
 }
 

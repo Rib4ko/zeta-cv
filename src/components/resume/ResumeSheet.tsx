@@ -11,6 +11,7 @@ import {
   parsePath,
   schoolLine,
   sectionHasContent,
+  shownLink,
   type ListKey,
   type ResumePath,
 } from "@/lib/edit-resume";
@@ -177,7 +178,7 @@ export function ResumeSheet({
     ...doc.basics.links.map((link, idx) => ({
       key: `link-${idx}`,
       icon: "link" as const,
-      value: link,
+      value: shownLink(link),
       hint: hints.link,
       forceLtr: isRtl,
     })),

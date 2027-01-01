@@ -305,3 +305,22 @@ export function moveNode(
   if (to < 0 || to >= list.length) return null;
   return { doc: withList(doc, section, swap(list, index, to)), path: { ...path, index: to } };
 }
+
+/**
+ * A link as the CV shows it: "https://www.linkedin.com/in/salma/?utm_source=share" is long, and only
+ * "linkedin.com/in/salma" says something. What the user typed is kept as it is.
+ */
+export function shownLink(link: string): string {
+  const typed = link.trim();
+  const short = typed.replace(/^https?:\/\//i, "").replace(/^www\./i, "");
+  // The phone app of LinkedIn adds where the link was shared from.
+  const clean = /^([a-z]+\.)?linkedin\.com\//i.test(short) ? short.replace(/[?#].*$/, "") : short;
+  return clean.replace(/\/$/, "") || typed;
+}
+
+/** Where the link goes in the PDF, or null when it is not a web address. */
+export function linkHref(link: string): string | null {
+  const typed = link.trim();
+  if (/^https?:\/\/\S+$/i.test(typed)) return typed;
+  return /^[\w-]+(\.[\w-]+)+([/?#]\S*)?$/.test(typed) ? `https://${typed}` : null;
+}

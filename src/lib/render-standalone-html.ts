@@ -1,6 +1,6 @@
 import type { ResumeDocument, TemplateId } from "./schema";
 import { SECTION_LABELS, escapeHtml, renderBidiHtml } from "./language";
-import { hasText, orderSections, schoolLine, withoutBlanks } from "./edit-resume";
+import { hasText, linkHref, orderSections, schoolLine, shownLink, withoutBlanks } from "./edit-resume";
 import { contactEm, layoutVarsToInlineCss, type LayoutVars } from "./autofit";
 import {
   ICON_PATHS,
@@ -92,7 +92,7 @@ ${layout.contactIcons ? ".zeta-contacts { gap: 2pt 10pt; } .zeta-contacts .zeta-
   margin-top: 0;
   font-size: min(calc(var(--fs, 9.2pt) * 0.92), max(6.5pt, calc((71.4mm - var(--mh, 14mm) * 1.1 - 4pt) / var(--contact-em, 1)${isRtl ? " * 1.07" : ""})));
 }
-.zeta-aside .zeta-nw { white-space: normal; overflow-wrap: anywhere; }
+.zeta-aside .zeta-nw { white-space: normal; overflow-wrap: anywhere; text-align: ${isRtl ? "right" : "left"}; }
 .zeta-aside .zeta-skill-row { margin-bottom: 5pt; }
 .zeta-aside .zeta-skill-grp, .zeta-aside .zeta-line { color: #FFFFFF; }
 .zeta-aside .zeta-chip { background: rgba(255, 255, 255, 0.18); color: #FFFFFF; }
@@ -181,6 +181,7 @@ ${fontFaceCss}
 }
 .zeta-sep { color: #9CA3AF; }
 .zeta-nw { white-space: nowrap; unicode-bidi: isolate; }
+.zeta-link { color: inherit; text-decoration: none; }
 .bidi-iso { unicode-bidi: isolate; }
 .zeta-photo {
   width: ${template === "compact" ? "17mm" : "20mm"};
@@ -313,22 +314,23 @@ export function renderStandaloneResumeHtml(args: {
   const dot = (before: string, after: string) =>
     hasText(before) && hasText(after) ? '<span class="zeta-dot">·</span>' : "";
 
-  const contactItems: { icon: IconKey; value: string }[] = [
+  const contactItems: { icon: IconKey; value: string; href?: string | null }[] = [
     { icon: "location" as const, value: doc.basics.location },
     { icon: "phone" as const, value: doc.basics.phone },
     { icon: "email" as const, value: doc.basics.email },
-    ...doc.basics.links.map((value) => ({ icon: "link" as const, value })),
+    ...doc.basics.links.map((link) => ({ icon: "link" as const, value: shownLink(link), href: linkHref(link) })),
   ]
     .map((c) => ({ ...c, value: c.value.trim() }))
     .filter((c) => c.value);
 
   const contactsHtml = contactItems
-    .map(({ icon, value }) => {
+    .map(({ icon, value, href }) => {
       // "06 12 34 56 78" would read "78 56 34 12 06" on an Arabic CV.
       const dir = isRtl && icon !== "location" ? ' dir="ltr"' : "";
+      const shown = href ? `<a class="zeta-link" href="${escapeHtml(href)}">${escapeHtml(value)}</a>` : escapeHtml(value);
       return layout.contactIcons
-        ? `<span class="zeta-nw">${iconHtml(icon)}<span${dir}>${escapeHtml(value)}</span></span>`
-        : `<span class="zeta-nw"${dir}>${escapeHtml(value)}</span>`;
+        ? `<span class="zeta-nw">${iconHtml(icon)}<span${dir}>${shown}</span></span>`
+        : `<span class="zeta-nw"${dir}>${shown}</span>`;
     })
     .join(layout.contactIcons ? "" : '<span class="zeta-sep">|</span>');
 

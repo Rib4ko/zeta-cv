@@ -3,6 +3,7 @@ import { renderStandaloneResumeHtml } from "@/lib/render-standalone-html";
 import { SAMPLE_RESUMES, TemplateIdSchema, type ResumeLanguage } from "@/lib/schema";
 import { SECTION_LABELS } from "@/lib/language";
 import { contactEm, varsAtScale } from "@/lib/autofit";
+import { linkHref, shownLink } from "@/lib/edit-resume";
 import { ACCENT_PATTERN, ACCENT_PRESETS, resolveTheme, TEMPLATE_LAYOUTS, tint } from "@/lib/templates";
 
 const PHOTO = "data:image/png;base64,iVBORw0KGgo=";
@@ -69,12 +70,44 @@ describe("long contacts in the side panel", () => {
   it("counts a short link, but never shrinks everything for a very long one", () => {
     const email = "a@b.ma";
     expect(em(email, ["linkedin.com/in/youssef-benali"])).toBeGreaterThan(em(email));
-    expect(em(email, ["https://www.linkedin.com/in/mohammed-elidrissi-4b1234567/"])).toBe(em(email));
+    expect(em(email, ["https://www.linkedin.com/in/mohammed-amine-elidrissi-4b1234567/"])).toBe(em(email));
   });
 
   it("gives the width to the page", () => {
     const width = contactEm(SAMPLE_RESUMES.fr.basics);
     expect(render("casablanca", "fr")).toContain(`<div class="zeta-contacts" style="--contact-em:${width}">`);
+  });
+});
+
+describe("links", () => {
+  it.each([
+    ["https://www.linkedin.com/in/salma-test/", "linkedin.com/in/salma-test"],
+    ["https://www.linkedin.com/in/salma-test?utm_source=share&utm_medium=ios_app", "linkedin.com/in/salma-test"],
+    ["https://ma.linkedin.com/in/salma-test", "ma.linkedin.com/in/salma-test"],
+    ["http://salma.example.com/?page=2", "salma.example.com/?page=2"],
+    ["WWW.Salma.example.com", "Salma.example.com"],
+    ["github.com/salma", "github.com/salma"],
+    ["https://", "https://"],
+    ["Behance : Salma", "Behance : Salma"],
+  ])("shows %s as %s", (typed, shown) => expect(shownLink(typed)).toBe(shown));
+
+  it("opens the address the user typed, and only web addresses", () => {
+    expect(linkHref("https://www.linkedin.com/in/salma-test/")).toBe("https://www.linkedin.com/in/salma-test/");
+    expect(linkHref("github.com/salma")).toBe("https://github.com/salma");
+    for (const typed of ["javascript:alert(1)", "Behance : Salma", "https://a b", "data:text/html,x", ""]) {
+      expect(linkHref(typed), typed).toBeNull();
+    }
+  });
+
+  it.each(templates)("shows the short link in %s, which opens the full one", (template) => {
+    const sample = SAMPLE_RESUMES.fr;
+    const html = renderStandaloneResumeHtml({
+      doc: { ...sample, basics: { ...sample.basics, links: ['https://www.example.com/a"b'] } },
+      template,
+      vars: varsAtScale(0.5, template),
+      fontFaceCss: "",
+    });
+    expect(html).toContain('<a class="zeta-link" href="https://www.example.com/a&quot;b">example.com/a&quot;b</a>');
   });
 });
 
