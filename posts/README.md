@@ -1,4 +1,6 @@
-# Instagram posts for Zeta CV
+# Instagram posts for Nobda
+
+Nobda was called Zeta CV until 1 January 2027. Only Set 3 (`7-ia-chaque-offre`) has the new name and logo. Sets 1 and 2 still show the old ones, so don't publish them as they are.
 
 Three sets: [three posts on AI and one CV per offer](#set-3-lia-un-cv-par-offre) (`7-ia-chaque-offre`), [five simple posts with one look](#set-2-comment-on-fait) (`6-comment-on-fait`), and the five below, each with its own idea.
 
@@ -199,65 +201,62 @@ Alt text : Trois versions du CV de la même personne : conseiller de vente, cais
 
 # Set 3: L'IA, un CV par offre
 
-Folder `7-ia-chaque-offre`: three separate posts with the same look as Set 2. The angle is what people want: AI that makes a CV for each job, so they can apply to more of them. Post them in this order.
+Folder `7-ia-chaque-offre`: three separate posts, new Nobda logo, one idea and one picture each. Next to the logo it says "CV gratuit avec l'IA", because the name alone doesn't tell people what it is. Post them in this order.
 
-| Image | Job | Says |
+| Image | Says | Picture |
 | --- | --- | --- |
-| `1.png` | The promise | 20 offres ? L'IA te fait 20 CV. |
-| `2.png` | The proof | Un CV par offre, plus de réponses. 10 % → 18 % |
-| `3.png` | The feeling | Le message que tu attends. |
+| `1.png` | 1 offre, 1 CV. L'IA le fait. | Three offers, three CVs |
+| `2.png` | Presque 2 fois plus de réponses. | 10 replies next to 18 |
+| `3.png` | Le message que tu attends. | The interview message, then Mama |
 
-**1. 20 offres ? L'IA te fait 20 CV**
+**1. 1 offre, 1 CV**
 
-> Tu envoies le même CV partout ? L'IA peut en faire un pour chaque offre.
+> Tu colles l'offre. L'IA écrit ton CV pour ce travail. Tu relis, tu envoies.
 >
-> Colle l'offre, attends une minute, relis, envoie. Et tu passes à la suivante.
+> C'est gratuit, sans inscription. Lien en bio.
 >
-> Ch7al mn offre katsift f simana ? Kteb ra9m.
+> Nta/nti, chmen khdma kat9elleb 3liha ? Kteb liya hna.
 >
-> Lien en bio.
->
-> #cvia #intelligenceartificielle #emploimaroc #cvmaroc
+> #cvia #cvgratuit #emploimaroc #khdma
 
-First comment: « Envoie-le à quelqu'un qui cherche du travail en ce moment. »
+First comment: « Sifto l chi wa7ed kay9elleb 3la khdma. »
 
-Alt text : Vingt CV de la même personne, chacun avec un titre de poste différent surligné en jaune.
+Alt text : Trois offres, caissier, serveur et livreur, et le même candidat avec un CV pour chacune.
 
-**2. Un CV par offre, plus de réponses**
+**2. Presque 2 fois plus de réponses**
 
-> Un test publié en 2026 par Kickresume : le même CV envoyé partout a eu 10 % de réponses positives. Adapté à chaque offre, 18 %.
+> Le même CV partout : 10 réponses pour 100 CV envoyés.
+> Un CV fait pour chaque offre : 18.
 >
-> C'est un petit test, fait aux États-Unis. Mais l'idée est simple : un recruteur répond plus quand le CV parle de son poste.
+> C'est un petit test, fait aux États-Unis par Kickresume en 2026.
 >
-> Adapter à la main, ça prend du temps. L'IA de Zeta CV le fait en une minute environ, et tu relis.
+> Avec Nobda, tu colles l'offre et l'IA fait le CV. Gratuit, lien en bio.
 >
-> Nta/nti, le même CV partout, wla wa7ed l kol offre ?
+> Nta/nti, katsift nefs l CV l koulchi ? Oui wla non ?
 >
-> #cvia #emploimaroc #rechercheemploi #cvmaroc
+> #cvia #cvgratuit #emploimaroc #rechercheemploi
 
-First comment: « Source : kickresume.com, "job application experiment", 204 candidatures en tout. »
+First comment: « Source : kickresume.com, "job application experiment". »
 
-Alt text : Deux grilles de 100 cases. Même CV partout : 10 % de réponses positives. CV adapté à l'offre : 18 %.
+Alt text : Deux bulles de message. Le même CV partout : 10 réponses. Un CV par offre : 18 réponses.
 
 **3. Le message que tu attends**
 
-> « Êtes-vous disponible jeudi à 10h pour un entretien ? »
+> Chkoun awel wa7ed ghadi tgoulha lih ? Tagih hna. ❤️
 >
-> Pour l'avoir, il faut d'abord un CV qui parle du poste. Colle l'offre, l'IA adapte le tien.
->
-> Chkoun awel wa7ed ghadi t3eyet lih mlli twesslek ? Tagih hna.
+> L'IA fait ton CV pour l'offre. Toi, tu postules. Gratuit, lien en bio.
 >
 > (Ce message est inventé. On te souhaite le vrai.)
 >
 > #cvia #entretien #emploimaroc #khdma
 
-First comment: « Nous, c'est Mama. ❤️ »
+First comment: « Nous, c'est Mama. »
 
-Alt text : Un recruteur propose un entretien jeudi à 10h, puis un message à Mama et sa réponse : « Tbarkellah 3lik a weldi ».
+Alt text : Un recruteur propose un entretien jeudi. Puis « Mama ! 3endi entretien » et sa réponse, « Tbarkellah 3lik ».
 
-**About the numbers.** The [Kickresume test](https://www.kickresume.com/en/press/job-application-experiment/) compared two CVs written by AI, one sent unchanged and one adapted to each job, 51 applications each. It tested Kickresume's CVs, not Zeta CV's, so never write that Zeta CV gives 18 %. The best CV of the whole test was written by a person (31 %), which is one more reason to tell people to reread.
+**About the numbers.** The [Kickresume test](https://www.kickresume.com/en/press/job-application-experiment/) sent 51 applications with an AI-written CV that never changed (10 % positive replies) and 51 with one adapted to each job (18 %). "10" and "18" are those percentages. It tested Kickresume's CVs, not Nobda's, so never write that Nobda gives 18. The best CV of the whole test was written by a person (31 %), one more reason to tell people to reread.
 
-**What not to promise.** Not "trouve un travail", not "des centaines par jour", and not that the app applies for people: it writes the CV, they send it.
+**What not to promise.** Not "trouve un travail", not "des centaines par jour" (the app stops at 25 a day per person), and not that the app applies for people: it writes the CV, they send it.
 
 ---
 
@@ -266,7 +265,7 @@ Alt text : Un recruteur propose un entretien jeudi à 10h, puis un message à Ma
 - The app screens and the before/after sentences come from the app.
 - Mehdi Alaoui, Comptoir du Port, Boutique Nour and Maison Atlas are invented.
 - In `6-comment-on-fait`, the sentences in images 1, 2 and 4 come from the app. The "Caissier" and "Magasinier" versions in image 5 were typed by hand to show the idea.
-- In `7-ia-chaque-offre`, the 20 job titles and the messages in image 3 are invented to show the idea.
+- In `7-ia-chaque-offre`, Mehdi, the three offers and the messages are invented to show the idea.
 - The six dictionary entries and the ready-made answers were written by hand, not by the app.
 
 ## Changing an image
