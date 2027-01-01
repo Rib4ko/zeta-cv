@@ -156,6 +156,7 @@ export function useWorkspace(guided = false) {
   const level = levelToUse(chosenLevel, jobDescription);
   const [improvement, setImprovement] = useState<AutosaveState["improvement"]>(null);
   const [answers, setAnswers] = useState<Answers>(NO_ANSWERS);
+  const [offs, setOffs] = useState<string[]>([]);
 
   const [photoSource, setPhotoSource] = useState<PhotoSource | null>(null);
   /** Set while the crop window is open. Nothing changes on the résumé until it is applied. */
@@ -225,6 +226,7 @@ export function useWorkspace(guided = false) {
       chosenLevel,
       improvement,
       answers,
+      putOff: offs,
       photoSource,
     }),
     [
@@ -242,6 +244,7 @@ export function useWorkspace(guided = false) {
       chosenLevel,
       improvement,
       answers,
+      offs,
       photoSource,
     ]
   );
@@ -268,6 +271,7 @@ export function useWorkspace(guided = false) {
       setLevel(saved.chosenLevel);
       setImprovement(saved.improvement);
       setAnswers(saved.answers);
+      setOffs(saved.putOff);
       setPhotoSource(saved.photoSource);
       savedJsonRef.current = serializeAutosave(saved);
       if (!isBlankResume(saved.doc)) setSaveState("saved");
@@ -397,6 +401,12 @@ export function useWorkspace(guided = false) {
 
   const setCvLanguage = (language: ResumeLanguage) =>
     patch({ language, direction: getDirection(language) });
+
+  /** What they do not want to improve now stays away on this CV, and still shows on another. */
+  const offKey = (key: string) => `${cvId}|${key}`;
+  const isPutOff = (key: string) => offs.includes(offKey(key));
+  const putOff = (key: string) => setOffs((prev) => [...prev.filter((x) => x !== offKey(key)), offKey(key)].slice(-100));
+  const bringBack = (keys: string[]) => setOffs((prev) => prev.filter((x) => !keys.map(offKey).includes(x)));
 
   /** Applies an edit to the latest résumé, including text that was still being typed. */
   const editDoc = (edit: (doc: ResumeDocument) => { doc: ResumeDocument; path: ResumePath | null } | null) => {
@@ -1071,6 +1081,9 @@ export function useWorkspace(guided = false) {
     wordExperience,
     addExperience,
     approveCheck,
+    isPutOff,
+    putOff,
+    bringBack,
 
     cvs,
     cvsOpen,

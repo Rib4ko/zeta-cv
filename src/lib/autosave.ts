@@ -67,6 +67,8 @@ const AutosaveSchema = z.object({
   improvement: ImprovementSchema.nullable().catch(null),
   /** What somebody has told Karim so far, for a CV that is not made yet. */
   answers: AnswersSchema.catch(NO_ANSWERS),
+  /** What somebody did not want to improve now, by CV. */
+  putOff: z.array(z.string()).catch([]),
 });
 
 export type AutosaveState = z.infer<typeof AutosaveSchema>;

@@ -36,6 +36,7 @@ function makeState(): AutosaveState {
     photoSource: { raw: RAW, crop: { zoom: 1.6, offsetX: 0.1, offsetY: -0.4 } },
     improvement: { before: structuredClone(doc), after: structuredClone(doc), missing: ["SAP"], level: 5, hidden: [], offer: null, post: "Offre" },
     answers: { ...NO_ANSWERS, trade: "sales", form: 1, story: "khdemt 3amayn f 7anout", languages: [{ id: "arabic", level: null }] },
+    putOff: ["cv-1|phone"],
   };
 }
 

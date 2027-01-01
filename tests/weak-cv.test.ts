@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { adviceFor, isNickname, isVague } from "@/lib/advice";
+import { adviceFor, fixKey, isNickname, isVague, toImprove } from "@/lib/advice";
+import { cvFromAnswers, NO_ANSWERS, TRADE_IDS } from "@/lib/answers";
+import { tasksOf } from "@/lib/trade-tasks";
 import { hasHole, isCutShort, plainWords, wordsFromPost } from "@/lib/claim-check";
 import { corrected, fixTypos, saysWhyLeft, withoutFiller, withoutHarm, withoutState } from "@/lib/clean-cv";
 import { blankResume } from "@/lib/edit-resume";
@@ -220,6 +222,59 @@ describe("advice", () => {
   it("asks for more only when a line says nothing", () => {
     for (const line of ["Work on the website", "Attended meetings", "Do frontend and backend stuff", "Diverses tâches"]) expect(isVague(line), line).toBe(true);
     for (const line of ["Accueil des clients", "Fix bugs", "Vente", "Handled 12 projects", "Sold phones", "استقبال الزبائن"]) expect(isVague(line), line).toBe(false);
+  });
+});
+
+describe("things to improve on the finished CV", () => {
+  const ticked = cvFromAnswers(
+    { ...NO_ANSWERS, trade: "sales", form: 1, worked: "yes", did: ["sales-pay"], name: "Salma Testeur", level: "bac" },
+    "fr",
+    null
+  );
+  const full: ResumeDocument = {
+    ...ticked,
+    basics: { ...ticked.basics, phone: "0600000000", email: "salma.testeur@example.com", location: "Fès" },
+    experience: [{ ...ticked.experience[0], company: "Boutique Exemple", period: "2022 – 2024" }],
+    skills: [{ group: "", items: ["Excel"] }],
+  };
+  const kinds = (doc: ResumeDocument) => toImprove(doc, TODAY).map((f) => f.kind);
+
+  it("puts what an employer needs first", () => {
+    expect(kinds(ticked)).toEqual(["phone", "job", "address", "skills", "town"]);
+    expect(kinds({ ...kevin, basics: { ...kevin.basics, phone: "" } }).slice(0, 2)).toEqual(["phone", "whyLeft"]);
+    expect(kinds(full)).toEqual([]);
+  });
+
+  it("asks only for the parts a job lacks", () => {
+    const lacks = (change: object) => {
+      const fix = toImprove({ ...full, experience: [{ ...full.experience[0], ...change }] }, TODAY)[0];
+      return fix?.kind === "job" ? fix.lacks : fix?.kind;
+    };
+    expect(lacks({ company: "", period: "" })).toEqual(["company", "location", "period"]);
+    expect(lacks({ period: "" })).toEqual(["period"]);
+    expect(lacks({ role: "" })).toEqual(["role"]);
+    // A town says where it was, and a length of time says when.
+    expect(lacks({ company: "", location: "Fès", period: "2 ans" })).toBeUndefined();
+    expect(lacks({ bullets: [] })).toBe("tasks");
+  });
+
+  it("says nothing about an empty job", () => {
+    const empty = { id: "exp-9", role: "", company: "", location: "", period: "", bullets: [""] };
+    expect(kinds({ ...full, experience: [...full.experience, empty] })).toEqual([]);
+  });
+
+  it("remembers a point by what it is about", () => {
+    const at = (doc: ResumeDocument) => toImprove(doc, TODAY).filter((f) => f.kind === "job").map(fixKey);
+    const other = { ...full.experience[0], id: "exp-9" };
+    const undated = { ...full.experience[0], period: "" };
+    expect(at({ ...full, experience: [undated] })).toEqual(["job:exp-1"]);
+    expect(at({ ...full, experience: [other, undated] })).toEqual(["job:exp-1"]);
+    const all = toImprove(kevin, TODAY).map(fixKey);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it("finds none of our own lines too vague", () => {
+    for (const { id, text } of TRADE_IDS.flatMap(tasksOf)) for (const line of Object.values(text)) expect(isVague(line), `${id}: ${line}`).toBe(false);
   });
 });
 

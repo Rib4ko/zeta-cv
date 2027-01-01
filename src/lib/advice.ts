@@ -16,6 +16,14 @@ export type Advice =
   | { kind: "whyLeft"; index: number; line: string }
   | { kind: "diploma"; index: number; school: string };
 
+type JobPart = "role" | "company" | "location" | "period";
+/** What the finished CV still lacks. `id` is the job's own, which stays when the list changes. */
+export type Missing =
+  | { kind: "name" | "phone" | "address" | "town" | "skills" | "summary" }
+  | { kind: "job"; index: number; id: string; name: string; lacks: JobPart[] }
+  | { kind: "tasks"; index: number; id: string; name: string };
+export type Fix = Missing | Advice;
+
 /** A break this long is one an employer asks about. */
 const LONG = 12;
 
@@ -91,4 +99,51 @@ export function adviceFor(doc: ResumeDocument, today = new Date()): Advice[] {
     if (line) advice.push({ kind: "vague", index, line });
   }
   return advice;
+}
+
+/** What an employer needs, but the CV does not say. */
+function missingFrom(doc: ResumeDocument): Missing[] {
+  const { name, phone, email, location } = doc.basics;
+  const missing: Missing[] = [];
+  if (!hasText(name)) missing.push({ kind: "name" });
+  if (!hasText(phone)) missing.push({ kind: "phone" });
+  if (!hasText(email)) missing.push({ kind: "address" });
+  if (!hasText(location)) missing.push({ kind: "town" });
+  doc.experience.forEach((job, index) => {
+    const tasks = job.bullets.some(hasText);
+    if (!tasks && ![job.role, job.company].some(hasText)) return;
+    const { id } = job;
+    const nowhere = !hasText(job.company) && !hasText(job.location);
+    const lacks = (["role", "company", "location", "period"] as const).filter(
+      // A name or a town is enough to say where it was.
+      (part) => !hasText(job[part]) && (nowhere || (part !== "company" && part !== "location"))
+    );
+    if (lacks.length) missing.push({ kind: "job", index, id, name: job.role.trim(), lacks });
+    if (!tasks) missing.push({ kind: "tasks", index, id, name: (hasText(job.role) ? job.role : job.company).trim() });
+  });
+  if (!doc.skills.some((group) => group.items.some(hasText))) missing.push({ kind: "skills" });
+  if (!hasText(doc.summary)) missing.push({ kind: "summary" });
+  return missing;
+}
+
+/** Without the first ones nobody calls back. The last ones only make a good CV better. */
+const ORDER: Fix["kind"][] = [
+  "name", "phone", "whyLeft", "job", "tasks", "address", "overlap", "email", "skills", "town", "summary", "vague", "diploma", "gap",
+];
+/** Everything worth improving, the most important first. */
+export const toImprove = (doc: ResumeDocument, today = new Date()): Fix[] =>
+  [...missingFrom(doc), ...adviceFor(doc, today)].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
+
+/** What a point is about, whatever else changes on the CV, to remember that somebody put it off. */
+export function fixKey(fix: Fix): string {
+  switch (fix.kind) {
+    case "job":
+    case "tasks": return `${fix.kind}:${fix.id}`;
+    case "vague":
+    case "whyLeft": return `${fix.kind}:${fix.line}`;
+    case "diploma": return `${fix.kind}:${fix.school}`;
+    case "overlap": return `${fix.kind}:${fix.year}`;
+    case "gap": return `${fix.kind}:${fix.from}`;
+    default: return fix.kind;
+  }
 }

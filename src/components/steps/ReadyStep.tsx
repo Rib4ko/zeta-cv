@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Download, Send } from "lucide-react";
 import { ChecksToMake } from "@/components/ChecksToMake";
+import { Improve } from "@/components/Improve";
 import { PhotoHolder } from "@/components/PhotoHolder";
 import { Screen, TITLE, useScreenStart } from "@/components/Screen";
 import { Button, Problem } from "@/components/ui";
@@ -11,7 +12,7 @@ import { CONTACT_URL } from "@/lib/contact";
 import { useT } from "@/lib/i18n/context";
 import { canSharePdf } from "@/lib/share";
 import { TooLong } from "./DesignStep";
-import { DoneStep, Gaps } from "./DoneStep";
+import { DoneStep } from "./DoneStep";
 import { ReadyChoices } from "./ReadyChoices";
 
 /** On phones the CV comes right under its title, so the title stands with the CV. */
@@ -68,8 +69,8 @@ export function ReadyStep() {
     >
       <PhotoHolder quiet />
       <TooLong />
-      <Gaps />
       <ChecksToMake />
+      <Improve />
       <ReadyChoices />
       {CONTACT_URL && (
         <a href={CONTACT_URL} target="_blank" rel="noreferrer" className="flex min-h-11 items-center px-4 text-[16px] text-tint">
