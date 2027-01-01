@@ -1,5 +1,5 @@
 import type { ResumeDocument, TemplateId } from "../schema";
-import { ACCOUNTANT, ACCOUNTANT_AR, BEGINNER, CALL_AGENT, RECEPTIONIST } from "./examples";
+import { ACCOUNTANT, ACCOUNTANT_AR, BEGINNER, CALL_AGENT, CASHIER, DRIVER, NURSE, RECEPTIONIST, SALESMAN, WAITER } from "./examples";
 
 export type GuideLanguage = "fr" | "ar";
 
@@ -226,6 +226,296 @@ export const GUIDES: Guide[] = [
         "Téléconseiller, téléopérateur ou conseiller client ?",
         "Prenez le mot de l’offre. Le recruteur, ou son logiciel de tri, cherche souvent le même.",
       ],
+    ],
+  },
+  {
+    path: "/cv-commercial",
+    lang: "fr",
+    updated: "2027-01-01",
+    title: "CV commercial au Maroc : exemple gratuit en PDF",
+    description:
+      "Un exemple de CV de commercial terrain au Maroc, en PDF gratuit : profil, chiffres de vente, permis B et lignes à copier, même si vous débutez.",
+    label: "CV de commercial",
+    heading: "CV de commercial : un exemple avec des chiffres",
+    intro: "Pour un poste de commercial, on regarde vos clients, vos résultats et votre secteur. Mettez-les en haut du CV.",
+    example: { file: "cv-commercial", template: "modern", alt: "Exemple de CV d’un commercial terrain à Meknès", doc: SALESMAN },
+    parts: [
+      {
+        title: "Le profil",
+        text: "Ce que vous vendez, à qui, et dans quelle ville. Ajoutez un chiffre.",
+        copy: [SALESMAN.summary],
+      },
+      {
+        title: "L’expérience, avec vos chiffres",
+        text: "« Chargé de la vente » ne dit rien. Combien de clients, de visites, de nouveaux comptes ?",
+        copy: SALESMAN.experience[0].bullets,
+      },
+      {
+        title: "Vous ne connaissez pas vos chiffres ?",
+        text: "Comptez simplement :",
+        items: [
+          "Le nombre de clients que vous voyez par jour",
+          "Le nombre de clients que vous suivez",
+          "Les nouveaux clients par mois",
+          "Les villes ou les quartiers où vous allez",
+        ],
+      },
+      {
+        title: "Ce qu’il faut montrer",
+        items: [
+          "Le type de clients : épiceries, cafés, entreprises ou particuliers",
+          "Les produits que vous connaissez",
+          "Le permis B, si vous l’avez",
+          "Vos langues, avec votre vrai niveau",
+          "Excel, ou le logiciel où vous notez vos clients",
+        ],
+      },
+      {
+        title: "À éviter",
+        items: [
+          "Un chiffre que vous ne pourriez pas expliquer en entretien",
+          "Le nom de vos clients : écrivez « 120 épiceries », pas la liste",
+          "« Excellent vendeur », sans rien pour le montrer",
+        ],
+      },
+    ],
+    questions: [
+      [
+        "Commercial, technico-commercial ou délégué commercial ?",
+        "Prenez le mot de l’offre, s’il correspond à ce que vous faites. Le recruteur, ou son logiciel de tri, cherche souvent le même.",
+      ],
+      [
+        "Je n’ai jamais été commercial. Que mettre ?",
+        "Tout ce que vous avez déjà vendu : en boutique, au souk, au téléphone ou sur Instagram. Dites quoi, à qui et combien.",
+      ],
+      ["Faut-il écrire son salaire ou ses commissions ?", "Non, sauf si l’offre le demande. Gardez cela pour l’entretien."],
+    ],
+  },
+  {
+    path: "/cv-chauffeur",
+    lang: "fr",
+    updated: "2027-01-01",
+    title: "CV chauffeur au Maroc : exemple gratuit en PDF",
+    description:
+      "Un exemple de CV de chauffeur au Maroc, livreur ou poids lourd, en PDF gratuit : où écrire le permis, quoi dire des trajets, et des lignes à copier.",
+    label: "CV de chauffeur",
+    heading: "CV de chauffeur : livreur ou poids lourd",
+    intro: "La première chose à montrer, c’est votre permis. Écrivez-le juste sous votre nom, avec le métier.",
+    example: { file: "cv-chauffeur", template: "rabat", alt: "Exemple de CV d’un chauffeur livreur à Mohammedia, permis B et C", doc: DRIVER },
+    parts: [
+      {
+        title: "Le profil",
+        text: "Vos années de conduite, le véhicule, les villes et le permis.",
+        copy: [DRIVER.summary],
+      },
+      {
+        title: "L’expérience",
+        text: "Dites ce que vous transportez, où vous allez et combien de livraisons vous faites.",
+        copy: DRIVER.experience[0].bullets,
+      },
+      {
+        title: "Ce qu’il faut montrer",
+        items: [
+          "Chaque permis, avec son année : B, C, EC ou D",
+          "Le véhicule : voiture, fourgon, camion ou bus",
+          "Les villes et les routes que vous connaissez",
+          "Les bons de livraison et l’argent encaissé",
+          "Les petites réparations que vous savez faire",
+          "La nuit ou les longs trajets, si cela vous va",
+        ],
+      },
+      {
+        title: "Camion ou bus : la carte professionnelle",
+        text: "Pour un poste avec un permis C, EC ou D, écrivez aussi votre carte de conducteur professionnel et sa date de fin. Si vous ne l’avez pas encore, ne l’écrivez pas.",
+      },
+      {
+        title: "À éviter",
+        items: [
+          "Écrire le numéro du permis ou de la CIN : la catégorie et l’année suffisent",
+          "Écrire un permis qui n’est plus valable",
+          "Écrire seulement « chauffeur », sans le véhicule ni le trajet",
+        ],
+      },
+    ],
+    questions: [
+      [
+        "J’ai conduit sans contrat. Je l’écris ?",
+        "Oui, si c’est vrai. Par exemple : « Chauffeur pour un commerçant, Casablanca, 2022 – 2024 », puis ce que vous transportiez.",
+      ],
+      [
+        "Je n’ai que le permis B. C’est assez ?",
+        "Pour livrer en voiture ou en petit fourgon, oui le plus souvent. Regardez le permis demandé dans l’offre.",
+      ],
+      ["Et sans diplôme ?", "Écrivez votre dernier niveau, par exemple « Niveau collège ». Pour ce métier, montrez surtout le permis et l’expérience."],
+    ],
+  },
+  {
+    path: "/cv-infirmier",
+    lang: "fr",
+    updated: "2027-01-01",
+    title: "CV infirmier au Maroc : exemple gratuit en PDF",
+    description:
+      "Un exemple de CV d’infirmière polyvalente débutante au Maroc, en PDF gratuit : diplôme, stages par service, soins et lignes à copier.",
+    label: "CV d’infirmier",
+    heading: "CV d’infirmier : exemple pour un premier poste",
+    intro: "Vous sortez de l’école ? Vos stages sont votre expérience. Écrivez-les service par service, comme de vrais postes.",
+    example: { file: "cv-infirmier", template: "settat", alt: "Exemple de CV d’une infirmière polyvalente débutante à Fès", doc: NURSE },
+    parts: [
+      {
+        title: "Le profil",
+        text: "Votre diplôme, vos services de stage et le poste que vous cherchez.",
+        copy: [NURSE.summary],
+      },
+      {
+        title: "Le diplôme, avec son nom exact",
+        text: "Écrivez la formation, l’école et l’année. Si votre école est privée et votre diplôme accrédité, écrivez-le aussi.",
+        copy: [`${NURSE.education[0].degree}, ${NURSE.education[0].school}, ${NURSE.education[0].location}`],
+      },
+      {
+        title: "Les stages, service par service",
+        text: "Pour chaque stage : le service, l’établissement, les dates et les soins que vous avez faits.",
+        copy: [...NURSE.experience[0].bullets, ...NURSE.experience[1].bullets],
+      },
+      {
+        title: "Ce qu’il faut montrer",
+        items: [
+          "Les services : médecine, chirurgie, urgences, pédiatrie, réanimation",
+          "Les soins que vous savez faire",
+          "Les gardes de nuit, si vous en avez fait",
+          "Les langues que vous parlez avec les patients : darija, amazighe, français",
+        ],
+      },
+      {
+        title: "À éviter",
+        items: [
+          "Le nom d’un patient, ou un détail qui permet de le reconnaître",
+          "Écrire un soin que vous avez seulement regardé",
+          "Une longue liste de qualités : vos stages parlent mieux",
+        ],
+      },
+    ],
+    questions: [
+      ["Infirmier auxiliaire ou polyvalent, c’est pareil ?", "Non, ce sont deux diplômes différents. Écrivez le vôtre, avec son nom exact."],
+      [
+        "J’ai déjà travaillé. Je garde les stages ?",
+        "Mettez vos postes d’abord. Gardez seulement les stages utiles pour l’offre, en une ligne chacun.",
+      ],
+      [
+        "Et pour un concours ?",
+        "Suivez la liste des documents dans l’annonce : elle peut demander autre chose qu’un CV.",
+      ],
+    ],
+  },
+  {
+    path: "/cv-caissier",
+    lang: "fr",
+    updated: "2027-01-01",
+    title: "CV caissier ou caissière : exemple PDF gratuit",
+    description:
+      "Un exemple de CV de caissière au Maroc, en PDF gratuit : profil, lignes à copier sur la caisse et les clients, et quoi écrire quand on débute.",
+    label: "CV de caissier ou caissière",
+    heading: "CV de caissier ou caissière : un exemple simple",
+    intro: "Un magasin veut savoir deux choses : savez-vous tenir une caisse, et êtes-vous à l’aise avec les clients ?",
+    example: { file: "cv-caissier", template: "casablanca", alt: "Exemple de CV d’une caissière à Kénitra", doc: CASHIER },
+    parts: [
+      {
+        title: "Le profil",
+        text: "Où vous avez travaillé, combien de clients vous servez et quand vous êtes disponible.",
+        copy: [CASHIER.summary],
+      },
+      {
+        title: "L’expérience",
+        text: "Tout le monde écrit « encaissement ». Ajoutez le nombre de clients et ce que vous faites en plus.",
+        copy: CASHIER.experience[0].bullets,
+      },
+      {
+        title: "« Honnête et sérieuse » : montrez-le",
+        text: "On vous confie de l’argent, alors un fait vaut mieux qu’un adjectif. Gardez ces lignes seulement si elles sont vraies pour vous :",
+        copy: ["Comptage de la caisse chaque soir avec la responsable", "Remise de l’argent et des tickets à la fin du service"],
+      },
+      {
+        title: "Ce qu’il faut montrer",
+        items: [
+          "Le logiciel de caisse, avec son nom si vous le connaissez",
+          "Les espèces, la carte, les remboursements",
+          "Vos horaires : soir, week-end, jours fériés",
+          "Le magasin : supermarché, boulangerie, pharmacie, restaurant",
+        ],
+      },
+      {
+        title: "À éviter",
+        items: [
+          "Écrire combien d’argent il y avait dans la caisse",
+          "Dire que vous connaissez un logiciel que vous n’avez jamais utilisé",
+          "Une adresse e-mail peu sérieuse : prenez prénom.nom",
+        ],
+      },
+    ],
+    questions: [
+      [
+        "Je n’ai jamais tenu de caisse. Que mettre ?",
+        "Une épicerie familiale, un stand, une caisse d’association : tout ce où vous avez rendu la monnaie. Sinon, montrez votre contact avec les clients.",
+      ],
+      [
+        "Quel niveau d’études faut-il ?",
+        "Cela dépend de l’offre : certaines demandent le bac, d’autres un bac+2. Écrivez votre vrai niveau.",
+      ],
+      ["Caissier ou hôte de caisse ?", "C’est le même métier. Prenez le mot de l’offre."],
+    ],
+  },
+  {
+    path: "/cv-serveur",
+    lang: "fr",
+    updated: "2027-01-01",
+    title: "CV serveur au Maroc : exemple gratuit en PDF",
+    description:
+      "Un exemple de CV de serveur pour un café, un restaurant ou un hôtel au Maroc, en PDF gratuit : profil, langues et lignes à copier.",
+    label: "CV de serveur ou serveuse",
+    heading: "CV de serveur : café, restaurant ou hôtel",
+    intro: "Combien de tables, quelles langues, quels horaires : avec ces trois choses, un patron sait déjà si vous pouvez l’aider.",
+    example: { file: "cv-serveur", template: "agadir", alt: "Exemple de CV d’un serveur à Agadir", doc: WAITER },
+    parts: [
+      {
+        title: "Le profil",
+        text: "Vos années de service, vos langues et vos horaires.",
+        copy: [WAITER.summary],
+      },
+      {
+        title: "L’expérience",
+        text: "Dites le nombre de tables et tout ce que vous faites, de l’accueil à l’addition.",
+        copy: WAITER.experience[0].bullets,
+      },
+      {
+        title: "Ce qu’il faut montrer",
+        items: [
+          "Le lieu : café, restaurant, hôtel, traiteur ou mariages",
+          "Les langues, surtout dans une ville touristique",
+          "Le comptoir : machine à café, jus, petits-déjeuners",
+          "La caisse, si vous l’avez tenue",
+          "Le soir, le week-end, l’été et le ramadan, si vous êtes disponible",
+        ],
+      },
+      {
+        title: "Un travail de saison, comment l’écrire",
+        text: "Mettez les mois. Deux étés au même endroit, c’est bon signe : on vous a rappelé.",
+        copy: ["Serveur, Restaurant de la Plage, Essaouira, étés 2025 et 2026"],
+      },
+      {
+        title: "À éviter",
+        items: [
+          "Écrire « anglais courant » si vous connaissez seulement les mots du menu",
+          "Dire du mal d’un ancien patron",
+          "Laisser un vieux numéro de téléphone : on vous appellera",
+        ],
+      },
+    ],
+    questions: [
+      [
+        "Je débute. Je peux postuler ?",
+        "Oui, certaines offres acceptent les débutants. Écrivez les fêtes, les mariages ou le café de la famille où vous avez servi.",
+      ],
+      ["Serveur ou chef de rang ?", "Un chef de rang est responsable d’un groupe de tables. Écrivez-le seulement si c’était votre poste."],
+      ["Faut-il mettre une photo ?", "Seulement si l’offre la demande ou si vous le voulez. Prenez une photo récente, sur fond clair, sans filtre."],
     ],
   },
   {

@@ -1,6 +1,6 @@
 /**
  * Makes the PDF and the picture of every example CV, with the app's own PDF maker.
- *   npx vite-node scripts/guides.ts [http://127.0.0.1:3000]
+ *   npx vite-node scripts/guides.ts [http://127.0.0.1:3000 [cv-commercial cv-chauffeur …]]
  * Needs the app running, and Python with pypdfium2 and Pillow for the pictures.
  */
 import { execFileSync } from "node:child_process";
@@ -10,6 +10,7 @@ import { varsAtScale } from "../src/lib/autofit";
 import { GUIDES } from "../src/lib/guides";
 
 const base = process.argv[2] ?? "http://127.0.0.1:3000";
+const only = process.argv.slice(3);
 const out = path.join(__dirname, "../public/exemples");
 fs.mkdirSync(out, { recursive: true });
 
@@ -23,7 +24,7 @@ for name in sys.argv[1:]:
 `;
 
 const files = await Promise.all(
-  GUIDES.map(async ({ example: { doc, template, file } }) => {
+  GUIDES.filter(({ example }) => !only.length || only.includes(example.file)).map(async ({ example: { doc, template, file } }) => {
     // As spacious as the app goes. These CVs are short enough for one page.
     const body = JSON.stringify({ doc, template, vars: { ...varsAtScale(1, template), fs: 10.6, sg: 14, eg: 10 } });
     const res = await fetch(`${base}/api/export-pdf`, { method: "POST", headers: { "Content-Type": "application/json" }, body });
