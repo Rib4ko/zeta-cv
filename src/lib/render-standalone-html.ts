@@ -1,7 +1,7 @@
 import type { ResumeDocument, TemplateId } from "./schema";
 import { SECTION_LABELS, escapeHtml, renderBidiHtml } from "./language";
 import { hasText, orderSections, schoolLine, withoutBlanks } from "./edit-resume";
-import { layoutVarsToInlineCss, type LayoutVars } from "./autofit";
+import { contactEm, layoutVarsToInlineCss, type LayoutVars } from "./autofit";
 import {
   ICON_PATHS,
   resolveTheme,
@@ -83,7 +83,15 @@ ${layout.contactIcons ? ".zeta-contacts { gap: 2pt 10pt; } .zeta-contacts .zeta-
 .zeta-aside .zeta-photo { display: block; width: 40mm; height: 40mm; margin: 0 auto; border: 1.6mm solid #FFFFFF; }
 .zeta-aside .zeta-h2 { color: #FFFFFF; border-bottom: 0.75pt solid rgba(255, 255, 255, 0.45); padding-bottom: 3pt; margin-bottom: 5pt; }
 .zeta-aside > .zeta-section:first-child .zeta-h2 { margin-top: 0; }
-.zeta-aside .zeta-contacts { flex-direction: column; align-items: flex-start; color: #FFFFFF; margin-top: 0; font-size: calc(var(--fs, 9.2pt) * 0.92); }
+/* Smaller when the e-mail needs it: the panel's width without its padding and the gap after the icon.
+   The Arabic font is narrower, so there the text can stay a little bigger. */
+.zeta-aside .zeta-contacts {
+  flex-direction: column;
+  align-items: flex-start;
+  color: #FFFFFF;
+  margin-top: 0;
+  font-size: min(calc(var(--fs, 9.2pt) * 0.92), max(6.5pt, calc((71.4mm - var(--mh, 14mm) * 1.1 - 4pt) / var(--contact-em, 1)${isRtl ? " * 1.07" : ""})));
+}
 .zeta-aside .zeta-nw { white-space: normal; overflow-wrap: anywhere; }
 .zeta-aside .zeta-skill-row { margin-bottom: 5pt; }
 .zeta-aside .zeta-skill-grp, .zeta-aside .zeta-line { color: #FFFFFF; }
@@ -330,7 +338,8 @@ export function renderStandaloneResumeHtml(args: {
 
   /** Body of each section, or an empty string when the résumé has nothing for it. */
   const bodies: Record<SectionKey, () => string> = {
-    contact: () => (contactsHtml ? `<div class="zeta-contacts">${contactsHtml}</div>` : ""),
+    contact: () =>
+      contactsHtml ? `<div class="zeta-contacts" style="--contact-em:${contactEm(doc.basics)}">${contactsHtml}</div>` : "",
     summary: () => (doc.summary.trim() ? `<p class="zeta-summary">${t(doc.summary)}</p>` : ""),
     experience: () =>
       doc.experience

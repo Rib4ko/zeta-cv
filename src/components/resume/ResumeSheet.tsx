@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useLayoutEffect, useMemo, useRef } from "react";
 import type { ResumeDocument, TemplateId } from "@/lib/schema";
 import { FIELD_HINTS, renderBidiHtml, SECTION_LABELS } from "@/lib/language";
-import { A4_HEIGHT_PX, layoutVarsToCssObject, type LayoutVars } from "@/lib/autofit";
+import { A4_HEIGHT_PX, contactEm, layoutVarsToCssObject, type LayoutVars } from "@/lib/autofit";
 import {
   entryHasContent,
   hasText,
@@ -227,7 +227,7 @@ export function ResumeSheet({
   ) => <Editable value={value} hint={hint} isRtl={isRtl} onCommit={onCommit} {...options} />;
 
   const contacts = contactEntries.length > 0 && (
-    <div className="zeta-contacts">
+    <div className="zeta-contacts" style={{ "--contact-em": contactEm(doc.basics) } as React.CSSProperties}>
       {contactEntries.map((c, idx) => {
         const field = (
           <Editable

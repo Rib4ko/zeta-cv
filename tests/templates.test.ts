@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { renderStandaloneResumeHtml } from "@/lib/render-standalone-html";
 import { SAMPLE_RESUMES, TemplateIdSchema, type ResumeLanguage } from "@/lib/schema";
 import { SECTION_LABELS } from "@/lib/language";
-import { varsAtScale } from "@/lib/autofit";
+import { contactEm, varsAtScale } from "@/lib/autofit";
 import { ACCENT_PATTERN, ACCENT_PRESETS, resolveTheme, TEMPLATE_LAYOUTS, tint } from "@/lib/templates";
 
 const PHOTO = "data:image/png;base64,iVBORw0KGgo=";
@@ -48,6 +48,33 @@ describe.each(templates)("%s layout", (template) => {
   it("puts the name before every section so parsers read it first", () => {
     const html = render(template, "en", { photo: true });
     expect(html.indexOf('class="zeta-name"')).toBeLessThan(html.indexOf('<section class="zeta-section"'));
+  });
+});
+
+describe("long contacts in the side panel", () => {
+  const em = (email: string, links: string[] = []) => contactEm({ ...SAMPLE_RESUMES.fr.basics, email, links });
+
+  it("leaves room for the real width of an e-mail", () => {
+    // Widths measured in Inter Regular, plus 1.1 for the icon.
+    for (const [email, real] of [
+      ["khadija.benabderrahmane@example.com", 19.62],
+      ["mohammed.elidrissi2001@gmail.com", 17.57],
+      ["fatimazahra.benjelloun@outlook.com", 17.56],
+    ] as const) {
+      expect(em(email), email).toBeGreaterThanOrEqual(real + 1.1);
+      expect(em(email), email).toBeLessThan((real + 1.1) * 1.05);
+    }
+  });
+
+  it("counts a short link, but never shrinks everything for a very long one", () => {
+    const email = "a@b.ma";
+    expect(em(email, ["linkedin.com/in/youssef-benali"])).toBeGreaterThan(em(email));
+    expect(em(email, ["https://www.linkedin.com/in/mohammed-elidrissi-4b1234567/"])).toBe(em(email));
+  });
+
+  it("gives the width to the page", () => {
+    const width = contactEm(SAMPLE_RESUMES.fr.basics);
+    expect(render("casablanca", "fr")).toContain(`<div class="zeta-contacts" style="--contact-em:${width}">`);
   });
 });
 

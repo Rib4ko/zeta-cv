@@ -1,4 +1,4 @@
-import type { TemplateId } from "./schema";
+import type { ResumeDocument, TemplateId } from "./schema";
 
 export interface LayoutVars {
   fs: number; // body font size in pt
@@ -92,6 +92,33 @@ export function layoutVarsToInlineCss(vars: LayoutVars): string {
   return Object.entries(obj)
     .map(([k, v]) => `${k}:${v}`)
     .join(";");
+}
+
+/** How wide letters are in the CV's font (Inter), in em, rounded up. Tajawal is narrower. */
+const LETTER_WIDTHS: [letters: string, em: number][] = [
+  ["ijlI.:", 0.29],
+  ["frt/", 0.38],
+  ["1-_", 0.46],
+  ["acksvxyzJL7", 0.575],
+  ["bdeghnopqu235689", 0.62],
+  ["CDGHNOQU", 0.77],
+  ["mw", 0.88],
+  ["MW@%", 0.99],
+];
+const textEm = (text: string) =>
+  [...text].reduce((sum, ch) => sum + (LETTER_WIDTHS.find(([letters]) => letters.includes(ch))?.[1] ?? 0.69), 0);
+
+/** A longer link would make the phone number tiny, so it goes onto two lines instead. */
+const LONGEST_LINK_EM = 20;
+
+/**
+ * The widest contact that must stay on one line, in em with its icon. An e-mail cut in two is
+ * hard to copy, and software reading the PDF gets half of it, so the side panel makes its contacts
+ * small enough for this width.
+ */
+export function contactEm({ email, links }: ResumeDocument["basics"]): number {
+  const widths = [textEm(email.trim()), ...links.map((link) => textEm(link.trim())).filter((em) => em <= LONGEST_LINK_EM)];
+  return Number((Math.max(...widths) + 1.1).toFixed(2));
 }
 
 /**
