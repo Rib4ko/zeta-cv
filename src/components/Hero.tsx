@@ -5,7 +5,7 @@ import { Volume2 } from "lucide-react";
 import { Button } from "@/components/ui";
 import { useT } from "@/lib/i18n/context";
 
-/** The top of the home page: how Zeta CV works, in a short video, and the way to the two choices below. */
+/** The top of the home page: how Nobda works, in a short video, and the way to the two choices below. */
 export function Hero({ startId }: { startId: string }) {
   const t = useT();
   const videoRef = useRef<HTMLVideoElement | null>(null);

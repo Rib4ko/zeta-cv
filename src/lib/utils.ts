@@ -37,5 +37,5 @@ export function slugifyFilename(name: string): string {
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 48);
-  return base || "zeta-cv-resume";
+  return base || "nobda-cv";
 }

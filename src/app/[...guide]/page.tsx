@@ -21,7 +21,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: path, ...(guide.twin && { languages: inEachLanguage(guide) }) },
-    openGraph: { title, description, url: path, siteName: "Zeta CV", type: "article", images: "/opengraph-image.png" },
+    openGraph: { title, description, url: path, siteName: "Nobda", type: "article", images: "/opengraph-image.png" },
   };
 }
 

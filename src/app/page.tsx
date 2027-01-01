@@ -16,7 +16,9 @@ export default async function Page() {
       <JsonLd
         data={{
           "@type": "WebApplication",
-          name: "Zeta CV",
+          name: "Nobda",
+          // The name in Arabic, and the name until January 2027.
+          alternateName: ["نبذة", "Zeta CV"],
           url: SITE_URL,
           description: MESSAGES[lang].site.description,
           applicationCategory: "BusinessApplication",

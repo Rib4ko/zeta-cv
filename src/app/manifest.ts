@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Zeta CV",
-    short_name: "Zeta CV",
+    name: "Nobda",
+    short_name: "Nobda",
     start_url: "/",
     display: "standalone",
     background_color: "#f2f2f7",

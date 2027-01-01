@@ -13,7 +13,7 @@ import { HOMES, languageOfPath, SITE_URL } from "@/lib/site";
 
 describe("search pages", () => {
   it.each(GUIDES)("$path fits in the search results and has its example", (guide) => {
-    expect(`${guide.title} | Zeta CV`.length).toBeLessThanOrEqual(60);
+    expect(`${guide.title} | Nobda`.length).toBeLessThanOrEqual(60);
     expect(guide.description.length).toBeGreaterThan(70);
     expect(guide.description.length).toBeLessThanOrEqual(160);
     expect(ResumeDocumentSchema.safeParse(guide.example.doc).success).toBe(true);

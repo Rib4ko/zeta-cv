@@ -1,4 +1,4 @@
-/** Who makes Zeta CV, in their own words. */
+/** Who makes Nobda, in their own words. */
 export const AUTHOR = {
   name: "Amine Taghi",
   headline: "Building & Deploying Production AI | MSc in AI & Big Data",

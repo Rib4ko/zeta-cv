@@ -28,10 +28,10 @@ export const en = {
   hero: {
     cta: "Make my CV",
     sound: "Turn on sound",
-    video: "Video: how Zeta CV tailors a CV to a job offer (in French)",
+    video: "Video: how Nobda tailors a CV to a job offer (in French)",
   },
   site: {
-    title: "Free AI CV maker, no sign-up | Zeta CV",
+    title: "Free AI CV maker, no sign-up | Nobda",
     description: "Make your CV with AI, free and without signing up. In French, Arabic or English, tailored to each job post in Morocco, then as a PDF.",
     madeBy: "Made by",
     guides: "CV examples and tips",
@@ -41,11 +41,11 @@ export const en = {
   },
   privacy: {
     title: "How your data is used",
-    intro: "Zeta CV is a test version. This page says where your CV goes.",
-    home: "Back to Zeta CV",
+    intro: "Nobda is a test version. This page says where your CV goes.",
+    home: "Back to Nobda",
     contact: "Contact us",
     link: "How your data is used",
-    beta: "Zeta CV is a test version, for adults.",
+    beta: "Nobda is a test version, for adults.",
     parts: [
       {
         title: "What stays with you",
@@ -541,6 +541,6 @@ export const en = {
     tooShort: "Add a bit more text first.",
     busy: "Too many people are using this right now. Wait a minute and try again.",
     failed: "That didn't work. Nothing was lost. Please try again.",
-    offline: "We can't reach Zeta CV. Nothing was lost. Check your internet connection and try again.",
+    offline: "We can't reach Nobda. Nothing was lost. Check your internet connection and try again.",
   },
 };

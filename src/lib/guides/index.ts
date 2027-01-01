@@ -18,7 +18,7 @@ export interface Guide {
   path: string;
   lang: GuideLanguage;
   updated: string;
-  /** In the search results, where " | Zeta CV" is added. */
+  /** In the search results, where " | Nobda" is added. */
   title: string;
   description: string;
   /** In the list of other pages. */
@@ -38,7 +38,7 @@ export const GUIDE_WORDS = {
     make: "Créer mon CV gratuitement",
     makeNote: "Sans inscription. Le PDF est gratuit.",
     pdf: "Télécharger cet exemple en PDF",
-    invented: "Fait avec Zeta CV. La personne et les entreprises sont inventées.",
+    invented: "Fait avec Nobda. La personne et les entreprises sont inventées.",
     copy: "Copier",
     copied: "Copié",
     questions: "Questions fréquentes",
@@ -50,7 +50,7 @@ export const GUIDE_WORDS = {
     make: "أنشئ سيرتي الذاتية مجانًا",
     makeNote: "بدون تسجيل. ملف PDF مجاني.",
     pdf: "تنزيل هذا النموذج PDF",
-    invented: "أُنشئ بواسطة Zeta CV. الشخص والشركات من الخيال.",
+    invented: "أُنشئ بواسطة Nobda. الشخص والشركات من الخيال.",
     copy: "نسخ",
     copied: "تم النسخ",
     questions: "أسئلة شائعة",
@@ -110,15 +110,15 @@ export const GUIDES: Guide[] = [
     questions: [
       [
         "Faut-il mettre une photo ?",
-        "Seulement si l’offre la demande ou si vous le voulez. Prenez une photo récente, sur fond clair, sans filtre. Dans Zeta CV, tous les modèles marchent avec ou sans photo.",
+        "Seulement si l’offre la demande ou si vous le voulez. Prenez une photo récente, sur fond clair, sans filtre. Dans Nobda, tous les modèles marchent avec ou sans photo.",
       ],
       [
         "En français, en arabe ou en anglais ?",
-        "Dans la langue de l’offre. Zeta CV peut écrire votre CV dans les trois langues.",
+        "Dans la langue de l’offre. Nobda peut écrire votre CV dans les trois langues.",
       ],
       [
         "Word ou PDF ?",
-        "Envoyez un PDF : il s’affiche pareil sur tous les téléphones et tous les ordinateurs. Zeta CV fait des PDF, pas de fichiers Word.",
+        "Envoyez un PDF : il s’affiche pareil sur tous les téléphones et tous les ordinateurs. Nobda fait des PDF, pas de fichiers Word.",
       ],
     ],
   },
@@ -130,7 +130,7 @@ export const GUIDES: Guide[] = [
     description:
       "Bac, études ou premier emploi : un exemple de CV sans expérience, en PDF gratuit, et des idées pour remplir la page sans rien inventer.",
     label: "CV sans expérience",
-    heading: "CV sans expérience : un exemple simple",
+    heading: "CV sans expérience : un exemple simple",
     intro: "Vous n’avez jamais eu de contrat ? Vous avez quand même des choses à écrire. Voici le CV d’un débutant, niveau bac.",
     example: { file: "cv-sans-experience", template: "settat", alt: "Exemple de CV sans expérience d’un bachelier à Salé", doc: BEGINNER },
     parts: [
@@ -158,7 +158,7 @@ export const GUIDES: Guide[] = [
       },
       {
         title: "La formation en haut",
-        text: "Quand on débute, la formation vient juste après le profil, avant l’expérience. Le modèle Settat de Zeta CV est fait comme ça.",
+        text: "Quand on débute, la formation vient juste après le profil, avant l’expérience. Le modèle Settat de Nobda est fait comme ça.",
       },
       {
         title: "À éviter",
@@ -188,7 +188,7 @@ export const GUIDES: Guide[] = [
     description:
       "Un exemple de CV pour centre d’appel au Maroc, même débutant, en PDF gratuit : profil, langues et lignes à copier pour un poste de téléconseiller.",
     label: "CV pour centre d’appel",
-    heading: "CV pour centre d’appel : exemple débutant",
+    heading: "CV pour centre d’appel : exemple débutant",
     intro: "Dans un centre d’appel, votre langue et votre contact avec les clients comptent le plus. Mettez les deux en haut du CV.",
     example: { file: "cv-centre-d-appel", template: "casablanca", alt: "Exemple de CV d’une téléconseillère débutante à Rabat", doc: CALL_AGENT },
     parts: [
@@ -234,7 +234,7 @@ export const GUIDES: Guide[] = [
     updated: "2026-12-31",
     title: "Adapter son CV à une offre d’emploi (IA, gratuit)",
     description:
-      "Adaptez votre CV à chaque offre d’emploi, à la main ou avec l’IA gratuite de Zeta CV, sans rien inventer. Avec un exemple avant et après.",
+      "Adaptez votre CV à chaque offre d’emploi, à la main ou avec l’IA gratuite de Nobda, sans rien inventer. Avec un exemple avant et après.",
     label: "Adapter son CV à une offre",
     heading: "Adapter son CV à une offre d’emploi",
     intro: "Un seul CV envoyé partout ne répond à aucune offre. Gardez votre parcours, mais montrez d’abord ce que l’offre demande.",
@@ -256,7 +256,7 @@ export const GUIDES: Guide[] = [
         ],
       },
       {
-        title: "Avec l’IA de Zeta CV",
+        title: "Avec l’IA de Nobda",
         text: "C’est gratuit et sans inscription, jusqu’à 25 CV par jour.",
         steps: true,
         items: [
@@ -286,7 +286,7 @@ export const GUIDES: Guide[] = [
       ],
       [
         "L’IA peut-elle inventer des choses ?",
-        "Une IA peut se tromper. Zeta CV lui demande de rester sur ce que vous avez écrit et vous signale les lignes à vérifier. Relisez toujours avant d’envoyer.",
+        "Une IA peut se tromper. Nobda lui demande de rester sur ce que vous avez écrit et vous signale les lignes à vérifier. Relisez toujours avant d’envoyer.",
       ],
     ],
   },
@@ -343,10 +343,10 @@ export const GUIDES: Guide[] = [
     questions: [
       [
         "هل أضع صورة؟",
-        "فقط إذا طلبها العرض أو إذا أردت ذلك. اختر صورة حديثة بخلفية فاتحة وبدون فلتر. كل تصاميم Zeta CV تعمل بصورة أو بدونها.",
+        "فقط إذا طلبها العرض أو إذا أردت ذلك. اختر صورة حديثة بخلفية فاتحة وبدون فلتر. كل تصاميم Nobda تعمل بصورة أو بدونها.",
       ],
       ["ليست لديّ خبرة، ماذا أكتب؟", "اكتب التداريب، ومساعدة العائلة في المحل، والعمل الصيفي، والجمعيات. اذكر أين ومتى وماذا كنت تفعل."],
-      ["Word أم PDF؟", "أرسل PDF، لأنه يظهر بالشكل نفسه على كل الهواتف والحواسيب. Zeta CV ينشئ ملفات PDF وليس Word."],
+      ["Word أم PDF؟", "أرسل PDF، لأنه يظهر بالشكل نفسه على كل الهواتف والحواسيب. Nobda ينشئ ملفات PDF وليس Word."],
     ],
   },
 ];

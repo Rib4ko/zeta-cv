@@ -173,7 +173,7 @@ export async function POST(req: NextRequest) {
     });
 
     const rawBase = slugifyFilename(doc.basics.name);
-    const asciiSafeBase = rawBase.replace(/[^\x20-\x7E]/g, "").replace(/^-+|-+$/g, "") || "zeta-cv-resume";
+    const asciiSafeBase = rawBase.replace(/[^\x20-\x7E]/g, "").replace(/^-+|-+$/g, "") || "nobda-cv";
     const asciiFilename = `${asciiSafeBase}-${doc.language}.pdf`;
     const utf8Filename = `${rawBase}-${doc.language}.pdf`;
     return new NextResponse(new Uint8Array(pdfBuffer), {

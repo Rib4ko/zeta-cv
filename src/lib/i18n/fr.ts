@@ -30,10 +30,10 @@ export const fr: Messages = {
   hero: {
     cta: "Créer mon CV",
     sound: "Activer le son",
-    video: "Vidéo : comment Zeta CV adapte un CV à une offre d’emploi",
+    video: "Vidéo : comment Nobda adapte un CV à une offre d’emploi",
   },
   site: {
-    title: "Créer un CV gratuit avec l’IA, sans inscription | Zeta CV",
+    title: "Créer un CV gratuit avec l’IA, sans inscription | Nobda",
     description: "Créez votre CV avec l’IA, gratuitement et sans inscription. En français, arabe ou anglais, adapté à chaque offre d’emploi au Maroc, puis en PDF.",
     madeBy: "Créé par",
     guides: "Exemples et conseils CV",
@@ -43,11 +43,11 @@ export const fr: Messages = {
   },
   privacy: {
     title: "Utilisation de vos données",
-    intro: "Zeta CV est une version de test. Cette page explique où va votre CV.",
-    home: "Retour à Zeta CV",
+    intro: "Nobda est une version de test. Cette page explique où va votre CV.",
+    home: "Retour à Nobda",
     contact: "Nous contacter",
     link: "Utilisation de vos données",
-    beta: "Zeta CV est une version de test, réservée aux adultes.",
+    beta: "Nobda est une version de test, réservée aux adultes.",
     parts: [
       {
         title: "Ce qui reste chez vous",
@@ -543,6 +543,6 @@ export const fr: Messages = {
     tooShort: "Ajoutez d’abord un peu plus de texte.",
     busy: "Trop de personnes utilisent ce service en ce moment. Attendez une minute, puis réessayez.",
     failed: "Cela n’a pas fonctionné. Rien n’est perdu. Réessayez.",
-    offline: "Impossible de joindre Zeta CV. Rien n’est perdu. Vérifiez votre connexion internet, puis réessayez.",
+    offline: "Impossible de joindre Nobda. Rien n’est perdu. Vérifiez votre connexion internet, puis réessayez.",
   },
 };
