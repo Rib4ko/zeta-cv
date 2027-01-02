@@ -46,7 +46,7 @@ import {
   type ListKey,
   type ResumePath,
 } from "@/lib/edit-resume";
-import { cvFromAnswers, cvLanguage, degreeOf, needsAi, NO_ANSWERS, tickedJob, tickedLines, titleFor, type Answers, type Told } from "@/lib/answers";
+import { cvFromAnswers, cvLanguage, degreeOf, draftCv, needsAi, NO_ANSWERS, tickedJob, tickedLines, titleFor, type Answers, type Told } from "@/lib/answers";
 import { useI18n } from "@/lib/i18n/context";
 import { askState } from "@/lib/ats-score";
 import type { WordedExperience } from "@/lib/llm/experience";
@@ -126,7 +126,9 @@ export type PreviewMode = "side" | "inline" | "page" | "full" | "hidden";
 
 /** The CV is shown where it helps: next to the form on computers, above the choices on phones. */
 function previewMode(at: { isDesktop: boolean; nav: Nav; isBlank: boolean; guided: boolean }): PreviewMode {
-  const { step, preview } = at.nav;
+  const { step, preview, panel } = at.nav;
+  // Karim's questions fill in the CV, so it stands beside them. On phones it is one tap away.
+  if (panel?.section === "ask") return at.isDesktop ? "side" : preview ? "full" : "hidden";
   if (step === "done" && at.isBlank) return "hidden";
   if (at.isDesktop) {
     return step === "details" || step === "design" || step === "done" ? "side" : "hidden";
@@ -328,11 +330,19 @@ export function useWorkspace(guided = false) {
 
   const isBlank = useMemo(() => isBlankResume(doc), [doc]);
   const mode = previewMode({ isDesktop, nav, isBlank, guided });
+  /** While Karim asks, the CV as far as the answers go. */
+  const isDraft = nav.panel?.section === "ask";
+  const draft = useMemo(() => {
+    if (!isDraft) return null;
+    const made = draftCv(answers, cvLanguage(answers, lang));
+    // Somebody who corrects an answer keeps their photo.
+    return answers.madeInto === cvId ? { ...made, basics: { ...made.basics, photoDataUrl: doc.basics.photoDataUrl } } : made;
+  }, [isDraft, answers, lang, cvId, doc.basics.photoDataUrl]);
   /**
    * What the CV on screen shows. Typing in a form comes first and the CV follows when the browser
    * has time. While editing on the CV itself, it has to be exact.
    */
-  const deferredDoc = useDeferredValue(doc);
+  const deferredDoc = useDeferredValue(mode === "hidden" ? doc : (draft ?? doc));
   const shownDoc = selection ? doc : deferredDoc;
 
   /** Measures the real sheet, so it costs too much to run for every letter. */
@@ -1012,6 +1022,7 @@ export function useWorkspace(guided = false) {
     cvId,
     doc,
     shownDoc,
+    draft,
     previewMode: mode,
     setDoc,
     isBlank,

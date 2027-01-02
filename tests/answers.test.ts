@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  AnswersSchema, cvFromAnswers, cvLanguage, formsFor, isAnswered, isUnderway, linesToTick, needsAi, nextQuestion, NO_ANSWERS,
-  tickedJob, tickedLines, titleFor, TRADE_IDS, type Answers, type Told,
+  AnswersSchema, cvFromAnswers, cvLanguage, draftCv, formsFor, isAnswered, isUnderway, linesToTick, needsAi, nextQuestion, NO_ANSWERS,
+  partOf, QUESTIONS, skillsToTap, tickedJob, tickedLines, titleFor, TRADE_IDS, type Answers, type Told,
 } from "@/lib/answers";
 import { cityName } from "@/lib/cities";
+import { blankResume, isBlankResume } from "@/lib/edit-resume";
 import { ResumeDocumentSchema } from "@/lib/schema";
 import { abilitiesFor, tasksOf, WORK } from "@/lib/trade-tasks";
 
@@ -184,6 +185,65 @@ describe("the lines to tick", () => {
   it("opens answers saved before there was anything to tick", () => {
     const { did: _did, didTrade: _didTrade, ...old } = HAMZA;
     expect(AnswersSchema.parse(old)).toEqual(HAMZA);
+  });
+});
+
+describe("the CV while Karim is asking", () => {
+  const ticks: Answers = { ...HAMZA, story: "", did: ["sales-advise", "sales-pay"] };
+
+  it("starts as a blank CV, with a place for everything that is still to come", () => {
+    const draft = draftCv(NO_ANSWERS, "fr");
+    expect(isBlankResume(draft)).toBe(true);
+    for (const key of ["experience", "education", "languages"] as const) expect(draft[key], key).toHaveLength(1);
+    expect(ResumeDocumentSchema.safeParse(draft).success).toBe(true);
+  });
+
+  it("gets a line for every answer", () => {
+    const draft = draftCv(ticks, "fr");
+    expect(draft.basics).toMatchObject({ name: "Hamza Testeur", headline: "Vendeur", location: "Fès" });
+    expect(draft.experience).toHaveLength(1);
+    expect(draft.experience[0]).toMatchObject({ role: "Vendeur", bullets: ["Conseil aux clients", "Encaissement"] });
+    expect(draft.education[0].degree).toBe("Baccalauréat");
+    expect(draft.languages).toEqual(["Arabe", "Français (bon niveau)"]);
+  });
+
+  it("is the finished CV when there is nothing for the AI to read", () => {
+    const a: Answers = { ...ticks, studies: "" };
+    const { experience, education, languages, basics, summary } = cvFromAnswers(a, "fr", null);
+    expect(needsAi(a)).toBe(false);
+    expect(draftCv(a, "fr")).toMatchObject({ experience, education, languages, basics, summary });
+  });
+
+  it("shows their own words as they typed them, in the job they ticked", () => {
+    expect(draftCv({ ...ticks, story: "3amayn f 7anout f Fes" }, "fr").experience).toMatchObject([
+      { role: "Vendeur", location: "3amayn f 7anout f Fes", bullets: ["Conseil aux clients", "Encaissement"] },
+    ]);
+    expect(draftCv(HAMZA, "fr").experience).toMatchObject([{ role: "", bullets: [HAMZA.story] }]);
+  });
+
+  it("never gives a job to somebody who has not worked", () => {
+    const draft = draftCv({ ...HAMZA, worked: "no", did: ["can-excel"], story: "kankheyyet" }, "fr");
+    expect(draft.experience).toEqual([]);
+    expect(draft.skills).toEqual([{ group: "Savoir-faire", items: ["Excel", "kankheyyet"] }]);
+  });
+
+  it("marks the part each question fills in", () => {
+    expect(QUESTIONS.map((q) => partOf(q, HAMZA))).toEqual(["headline", "experience", "experience", "education", "languages", "contact"]);
+    expect(partOf("story", { ...HAMZA, worked: "no" })).toBe("skills");
+  });
+});
+
+describe("skills to tap on the finished CV", () => {
+  const cv = (headline: string, role = "") => {
+    const blank = blankResume("fr");
+    return { ...blank, basics: { ...blank.basics, headline }, experience: [{ ...blank.experience[0], role }] };
+  };
+  it("go with the job they want, or else the one they had", () => {
+    expect(skillsToTap(cv("Livreuse"))).toEqual(abilitiesFor("delivery"));
+    expect(skillsToTap(cv("Mécanicien auto", "Chauffeur"))).toEqual(abilitiesFor("driver"));
+  });
+  it("are useful anywhere for a job we do not know", () => {
+    expect(skillsToTap(cv("Mécanicien auto")).map((s) => s.text.fr)).toContain("Excel");
   });
 });
 

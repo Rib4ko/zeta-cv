@@ -4,6 +4,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronRight } from "lucide-react";
 import { KarimWait, KarimWelcome } from "@/components/karim/Karim";
 import { Screen } from "@/components/Screen";
+import { SeeDraft } from "@/components/SeeDraft";
 import { Button, Field, Group, GrowingText, Problem, Row, Segmented, TextField } from "@/components/ui";
 import { screen } from "@/components/useNav";
 import { useCv } from "@/components/useWorkspace";
@@ -17,6 +18,7 @@ import {
   linesToTick,
   MAX_STORY,
   nextQuestion,
+  partOf,
   QUESTIONS,
   tickedLines,
   tickTrade,
@@ -160,6 +162,7 @@ export function AskScreen({ index }: { index: number }) {
     <Screen
       key={name}
       top={<Progress at={at} />}
+      aside={<SeeDraft now={partOf(name, a)} />}
       parent={at ? question(at - 1) : screen("start")}
       title={name !== "story" ? texts.title : never ? story.titleNo : canTick ? story.titleTicks : story.title}
       intro={

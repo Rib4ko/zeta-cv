@@ -217,6 +217,19 @@ input[type="range"].ios-slider::-moz-range-thumb {
 .zeta-final .zeta-ghost {
   display: none !important;
 }
+/* The part of the CV that Karim is asking about, as if marked with a highlighter. */
+@media screen {
+  [data-asking="headline"] .zeta-headline,
+  [data-asking="contact"] :is(.zeta-name, .zeta-contacts),
+  [data-asking="experience"] [data-node="experience"],
+  [data-asking="skills"] [data-node="skills"],
+  [data-asking="education"] [data-node="education"],
+  [data-asking="languages"] [data-node="languages"] {
+    border-radius: 3px;
+    background: rgb(255 216 77 / 0.35);
+    box-shadow: 0 0 0 5px rgb(255 216 77 / 0.35);
+  }
+}
 /* Take no room while measuring. `display: none` would throw the cursor out of the field in use. */
 .zeta-measure .zeta-ghost {
   position: absolute !important;

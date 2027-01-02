@@ -34,6 +34,7 @@ export function Screen({
   parent,
   parentLabel,
   top,
+  aside,
   actions,
   children,
 }: {
@@ -45,6 +46,8 @@ export function Screen({
   parentLabel?: string;
   /** Above the title, such as how far the questions are. */
   top?: React.ReactNode;
+  /** Across from the back link. */
+  aside?: React.ReactNode;
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -70,15 +73,18 @@ export function Screen({
         )}
       >
         {parent && (
-          <button
-            type="button"
-            onClick={() => cv.back(parent)}
-            disabled={cv.busy !== null}
-            className="-ms-2 mb-1 flex min-h-11 items-center gap-0.5 rounded-[10px] pe-3 text-[17px] text-tint hover:bg-tint-soft disabled:opacity-55"
-          >
-            <ChevronLeft className="h-6 w-6 rtl:rotate-180" aria-hidden="true" />
-            {parentLabel ?? t.common.back}
-          </button>
+          <div className={cn("flex items-center justify-between gap-3", aside ? "mb-2.5" : "mb-1")}>
+            <button
+              type="button"
+              onClick={() => cv.back(parent)}
+              disabled={cv.busy !== null}
+              className="-ms-2 flex min-h-11 items-center gap-0.5 rounded-[10px] pe-3 text-[17px] text-tint hover:bg-tint-soft disabled:opacity-55"
+            >
+              <ChevronLeft className="h-6 w-6 rtl:rotate-180" aria-hidden="true" />
+              {parentLabel ?? t.common.back}
+            </button>
+            {aside}
+          </div>
         )}
         {top}
         {title && (

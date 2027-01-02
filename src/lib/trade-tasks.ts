@@ -203,4 +203,7 @@ export interface TickLine {
 }
 export const tasksOf = (trade: Trade): TickLine[] =>
   Object.entries(TASKS[trade]).map(([id, text]) => ({ id: `${trade}-${id}`, text }));
-export const abilitiesFor = (trade: Trade): TickLine[] => USEFUL[trade].map((id) => ({ id: `can-${id}`, text: ABILITIES[id] }));
+/** For a job that is not on our list. */
+const ANYWHERE: (keyof typeof ABILITIES)[] = ["excel", "word", "typing", "social", "car", "moto"];
+export const abilitiesFor = (trade: Trade | null): TickLine[] =>
+  (trade ? USEFUL[trade] : ANYWHERE).map((id) => ({ id: `can-${id}`, text: ABILITIES[id] }));

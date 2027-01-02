@@ -4,7 +4,9 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { X } from "lucide-react";
 import { ResumeSheet } from "@/components/resume/ResumeSheet";
 import { EditBar } from "@/components/resume/SheetEditor";
-import { useT } from "@/lib/i18n/context";
+import { needsAi, partOf, QUESTIONS } from "@/lib/answers";
+import { useI18n } from "@/lib/i18n/context";
+import type { ResumeLanguage } from "@/lib/schema";
 import { TEMPLATE_LAYOUTS } from "@/lib/templates";
 import { cn } from "@/lib/utils";
 import { panelFor } from "./useNav";
@@ -22,7 +24,7 @@ const PANE: Record<PreviewMode, string> = {
 };
 
 export function PreviewPane() {
-  const t = useT();
+  const { t, lang } = useI18n();
   const cv = useCv();
   const { shownDoc, previewMode: mode, template, accent, vars, pageMode, paneRef, sheetRef } = cv;
   const frameRef = useRef<HTMLDivElement | null>(null);
@@ -54,6 +56,14 @@ export function PreviewPane() {
   }, [mode, large, paneRef, sheetRef]);
 
   const { back, nav, guided } = cv;
+  /** Karim is still asking, so there is nothing to correct here yet. */
+  const isDraft = cv.draft !== null;
+  const asking = isDraft && cv.busy === null ? QUESTIONS[nav.panel?.index ?? 0] : undefined;
+  /** Darija on a French CV looks wrong to somebody who doesn't know that it gets rewritten. */
+  const draftNote = (language: ResumeLanguage) => {
+    if (needsAi(cv.answers)) return t.guided.rewritten[language];
+    return language === lang ? t.guided.filling : t.guided.contact.writtenIn[language];
+  };
   const close = () => back({ ...nav, preview: false });
   const closeCurrent = useRef(close);
   useEffect(() => {
@@ -63,7 +73,7 @@ export function PreviewPane() {
     if (mode !== "full") return;
     const opener = document.activeElement as HTMLElement | null;
     // It was as wide as the phone already, so a tap on it means "I can't read this".
-    if (guided) setLarge(true);
+    if (guided && !isDraft) setLarge(true);
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeCurrent.current();
@@ -76,9 +86,9 @@ export function PreviewPane() {
       setLarge(false);
       opener?.focus?.({ preventScroll: true });
     };
-  }, [mode, guided]);
+  }, [mode, guided, isDraft]);
 
-  const editable = mode === "side";
+  const editable = mode === "side" && !isDraft;
   const isFinal = !cv.isBlank && (nav.step === "design" || nav.step === "done");
   const shownHeight = mode === "inline" ? A4_H : height;
 
@@ -105,6 +115,7 @@ export function PreviewPane() {
         selected={selected}
         onSelect={(path) => {
           const now = latest.current;
+          if (now.cv.draft) return;
           if (now.mode === "side") now.cv.selectPath(path);
           else if (path && now.mode === "full") now.cv.openPanel(panelFor(path));
         }}
@@ -179,13 +190,14 @@ export function PreviewPane() {
             mode === "side" ? "mb-4" : "bg-canvas pb-2.5"
           )}
         >
-          {editable ? t.preview.clickToEdit : t.preview.tapToEdit}
+          {cv.draft ? draftNote(cv.draft.language) : editable ? t.preview.clickToEdit : t.preview.tapToEdit}
         </p>
       )}
       {/* One wrapper in every mode, so changing mode never rebuilds the sheet. */}
       <div
         key="scroll"
         ref={mode === "full" ? paneRef : undefined}
+        data-asking={asking && partOf(asking, cv.answers)}
         className={mode === "full" ? "min-h-0 flex-1 overflow-auto p-3" : "zeta-print-frame"}
       >
         {page}

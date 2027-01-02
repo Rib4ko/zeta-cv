@@ -4,10 +4,11 @@ import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { Button, Field } from "@/components/ui";
 import { fixKey, toImprove, type Fix } from "@/lib/advice";
+import { skillsToTap, STRENGTHS } from "@/lib/answers";
 import { cityName } from "@/lib/cities";
 import { openChecks } from "@/lib/claim-check";
 import { hasText } from "@/lib/edit-resume";
-import { useT } from "@/lib/i18n/context";
+import { useI18n, useT } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
 import { adviceHint, adviceLabel, advicePanel } from "./Advice";
 import type { Panel } from "./useNav";
@@ -116,6 +117,8 @@ export function Improve() {
   );
 }
 
+const CHIP = "min-h-11 rounded-full px-4 text-[16px] font-medium transition-colors";
+
 function Item({
   fix,
   open,
@@ -129,12 +132,14 @@ function Item({
   onSettled: () => void;
   onPutOff: () => void;
 }) {
-  const t = useT();
+  const { t, lang } = useI18n();
   const cv = useCv();
   const id = useId();
   const form = useRef<HTMLFormElement | null>(null);
   const [typed, setTyped] = useState<Partial<Record<Short, string>>>({});
   const fields = fieldsOf(fix);
+  const [tapped, setTapped] = useState<string[]>([]);
+  const skills = fix.kind === "skills" ? skillsToTap(cv.doc) : [];
   const { label, hint } = textsOf(fix, t);
   useEffect(() => {
     if (open) form.current?.querySelector("input")?.focus();
@@ -143,6 +148,13 @@ function Item({
   const given = fields.filter((name) => hasText(typed[name] ?? ""));
   const save = (e: React.FormEvent) => {
     e.preventDefault();
+    if (tapped.length) {
+      const { language } = cv.doc;
+      const items = skills.flatMap((s) => (tapped.includes(s.id) ? [s.text[language]] : []));
+      cv.patch({ skills: [{ group: STRENGTHS[language], items }] });
+      onSettled();
+      return;
+    }
     if (!given.length) return;
     const change = Object.fromEntries(
       given.map((name) => [name, name === "location" ? cityName(typed[name]!) : typed[name]!.trim()])
@@ -172,9 +184,7 @@ function Item({
         onClick={onToggle}
         className="flex min-h-[52px] w-full items-center gap-3 px-4 py-3 text-start text-[17px] leading-snug -outline-offset-3 transition-colors hover:bg-[#f7f7fa]"
       >
-        <span dir="auto" className="min-w-0 flex-1">
-          {label}
-        </span>
+        <span className="min-w-0 flex-1">{label}</span>
         <ChevronDown
           className={cn("h-5 w-5 shrink-0 text-[#a0a0a6] transition-transform motion-reduce:transition-none", open && "rotate-180")}
           aria-hidden="true"
@@ -195,9 +205,30 @@ function Item({
             ))}
           </div>
         )}
+        {skills.length > 0 && (
+          <div role="group" aria-label={label} className="mt-3 flex flex-wrap gap-2 pb-1">
+            {skills.map(({ id: skill, text }) => {
+              const on = tapped.includes(skill);
+              return (
+                <button
+                  key={skill}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setTapped(on ? tapped.filter((x) => x !== skill) : [...tapped, skill])}
+                  className={cn(CHIP, on ? "bg-tint text-white" : "bg-fill active:bg-line")}
+                >
+                  {text[lang]}
+                </button>
+              );
+            })}
+            <button type="button" onClick={() => cv.openPanel(panelOf(fix))} className={cn(CHIP, "text-tint")}>
+              {t.improve.other}
+            </button>
+          </div>
+        )}
         <div className="-mx-3 mt-1 flex flex-wrap gap-1">
-          {fields.length > 0 ? (
-            <Button type="submit" variant="plain" disabled={!given.length} className="min-h-11 px-3 text-[16px] font-semibold">
+          {fields.length > 0 || skills.length > 0 ? (
+            <Button type="submit" variant="plain" disabled={!given.length && !tapped.length} className="min-h-11 px-3 text-[16px] font-semibold">
               {t.improve.save}
             </Button>
           ) : (
@@ -214,6 +245,9 @@ function Item({
   );
 }
 
+/** Keeps "Serveur" in one piece inside an Arabic sentence, without turning the sentence around. */
+const apart = (name: string) => `\u2068${name}\u2069`;
+
 function textsOf(fix: Fix, t: ReturnType<typeof useT>): { label: string; hint: string } {
   const { hints, ...texts } = t.improve;
   switch (fix.kind) {
@@ -221,8 +255,8 @@ function textsOf(fix: Fix, t: ReturnType<typeof useT>): { label: string; hint: s
     case "phone": return { label: texts.phone, hint: hints.phone };
     case "address": return { label: texts.address, hint: hints.address };
     case "town": return { label: texts.town, hint: hints.town };
-    case "job": return { label: fix.name ? texts.job(fix.name) : texts.someJob, hint: fix.lacks.includes("period") ? hints.job : "" };
-    case "tasks": return { label: texts.tasks(fix.name), hint: hints.tasks };
+    case "job": return { label: fix.name ? texts.job(apart(fix.name)) : texts.someJob, hint: fix.lacks.includes("period") ? hints.job : "" };
+    case "tasks": return { label: texts.tasks(apart(fix.name)), hint: hints.tasks };
     case "skills": return { label: texts.skills, hint: hints.skills };
     case "summary": return { label: texts.summary, hint: hints.summary };
     default: return { label: adviceLabel(t.advice, fix), hint: adviceHint(t.advice, fix) };

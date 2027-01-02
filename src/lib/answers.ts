@@ -198,7 +198,7 @@ const GOAL: Record<ResumeLanguage, (title: string) => string> = {
 };
 const lower = (text: string) => (/^\p{Lu}\p{Ll}/u.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text);
 
-const STRENGTHS: Record<ResumeLanguage, string> = { fr: "Savoir-faire", en: "Skills", ar: "مهارات عملية" };
+export const STRENGTHS: Record<ResumeLanguage, string> = { fr: "Savoir-faire", en: "Skills", ar: "مهارات عملية" };
 
 /** The trade a job title belongs to, when it is one of ours. */
 const tradeOf = (role: string, language: ResumeLanguage): Trade | null =>
@@ -262,6 +262,51 @@ export function cvFromAnswers(a: Answers, language: ResumeLanguage, told: Told |
     ),
   };
 }
+/** The part of the CV that a question fills in. */
+export type CvPart = "headline" | "experience" | "skills" | "education" | "languages" | "contact";
+export function partOf(question: Question, { worked }: Answers): CvPart {
+  switch (question) {
+    case "job": return "headline";
+    case "worked":
+    case "story": return worked === "no" ? "skills" : "experience";
+    case "studies": return "education";
+    default: return question;
+  }
+}
+
+/**
+ * The CV as far as the answers go, to look at while answering. It shows their own words as they typed
+ * them: the AI reads those only once, at the end. What is still to come stands there as a blank field.
+ */
+export function draftCv(a: Answers, language: ResumeLanguage): ResumeDocument {
+  const blank = blankResume(language);
+  const made = cvFromAnswers({ ...a, story: "" }, language, null);
+  const own = a.story.trim();
+  const never = a.worked === "no";
+  let { experience, skills } = made;
+  if (own && never) skills = [{ group: STRENGTHS[language], items: [...(skills[0]?.items ?? []), own] }];
+  // Under ticked tasks the question is only where, and for how long.
+  else if (own && experience.length) experience = [{ ...experience[0], location: own }];
+  else if (own) experience = [{ id: "exp-1", role: "", company: "", location: "", period: "", bullets: [own] }];
+  const orBlank = <T,>(list: T[], empty: T[]) => (list.length ? list : empty);
+  return {
+    ...made,
+    experience: never ? [] : orBlank(experience, blank.experience),
+    education: orBlank(made.education, blank.education),
+    skills: orBlank(skills, never ? blank.skills : []),
+    languages: orBlank(made.languages, blank.languages),
+  };
+}
+
+/** What somebody in this job often knows how to use, to tap instead of to write. */
+export function skillsToTap({ basics, experience, language }: ResumeDocument): TickLine[] {
+  const trade = [basics.headline, ...experience.map((job) => job.role)].reduce<Trade | null>(
+    (found, role) => found ?? tradeOf(role, language),
+    null
+  );
+  return abilitiesFor(trade);
+}
+
 /** The level in words, for the AI. */
 export const degreeOf = (level: Answers["level"], language: ResumeLanguage) =>
   level && level !== "none" ? DEGREE[level][language] : "";
