@@ -78,6 +78,12 @@ describe("making a CV shorter", () => {
     expect(document.aiChanges).toEqual([]);
   });
 
+  it("accepts a short word of the same family", async () => {
+    const own = withLines(CV, ["Accueil des clients à leur arrivée dans la boutique", "Conseil aux clients pour les aider à bien choisir leurs vêtements"]);
+    const text = "Accueil et conseil des clients pour le choix des vêtements";
+    expect((await shorten([{ from: ["L1", "L2"], text }], "", own)).lines).toEqual([text]);
+  });
+
   it("keeps both tasks of one line, also in Arabic", async () => {
     const two = withLines(CV, ["Accueil des clients dans la boutique et tenue de la caisse"]);
     expect((await shorten([{ from: ["L1"], text: "Accueil des clients" }], "", two)).lines).toEqual(two.experience[0].bullets);

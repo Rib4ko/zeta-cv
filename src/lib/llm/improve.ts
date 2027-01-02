@@ -252,9 +252,13 @@ const tasksIn = (line: string) => apartInArabic(line).split(/[,;،]|\s(?:et|and|
 /** Every task of the old lines is still named in the new one, and nothing else is. */
 function saysTheSame(text: string, before: string[]): boolean {
   const has = stems(apartInArabic(text));
+  const old = apartInArabic(before.join("\n"));
+  const starts = plain(old).split(" ").map((w) => w.slice(0, 4));
+  // "Choix" comes from "choisir".
+  const isNew = (w: string) => w.length > 6 || !starts.includes(w.slice(0, 4));
   return (
     before.flatMap(tasksIn).every((words) => words.some((w) => has.includes(w))) &&
-    !wordsFromPost(apartInArabic(text), null, apartInArabic(before.join("\n"))).length
+    !wordsFromPost(apartInArabic(text), null, old).some(isNew)
   );
 }
 
