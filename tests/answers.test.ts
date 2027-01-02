@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  AnswersSchema, cvFromAnswers, cvLanguage, draftCv, formsFor, isAnswered, isUnderway, linesToTick, needsAi, nextQuestion, NO_ANSWERS,
+  AnswersSchema, cvFromAnswers, cvLanguage, draftCv, formsFor, isAnswered, isUnderway, jobsBefore, linesToTick, MAX_EARLIER, needsAi, nextQuestion, NO_ANSWERS,
   partOf, QUESTIONS, skillsToTap, tickedJob, tickedLines, titleFor, TRADE_IDS, type Answers, type Told,
 } from "@/lib/answers";
 import { cityName } from "@/lib/cities";
@@ -126,6 +126,7 @@ describe("the lines to tick", () => {
   it("does not say a ticked task twice", () => {
     const doc = cvFromAnswers({ ...TICKS, story: HAMZA.story }, "fr", { ...TOLD, skills: ["Accueil des clients", "Vente en magasin"] });
     expect(doc.skills[0].items).toEqual(["Vente en magasin"]);
+    expect(cvFromAnswers(HAMZA, "fr", { ...TOLD, skills: ["Vente de téléphones", "Excel"] }).skills[0].items).toEqual(["Excel"]);
   });
 
   it("never puts a ticked task under another kind of work", () => {
@@ -185,6 +186,70 @@ describe("the lines to tick", () => {
   it("opens answers saved before there was anything to tick", () => {
     const { did: _did, didTrade: _didTrade, ...old } = HAMZA;
     expect(AnswersSchema.parse(old)).toEqual(HAMZA);
+  });
+});
+
+describe("jobs from before", () => {
+  const ticks: Answers = { ...HAMZA, story: "", studies: "", did: ["sales-pay"] };
+  const waiter = { trade: "waiter" as const, did: tasksOf("waiter").slice(0, 2).map((x) => x.id), story: "" };
+  const till = { trade: "till" as const, did: [tasksOf("till")[0].id], story: "" };
+  const garage = { trade: "other" as const, did: [], story: "khdemt mécanicien f garage" };
+  const three: Answers = { ...ticks, earlier: [waiter, till] };
+
+  it("stand on the CV after the first one, without the AI", () => {
+    expect(needsAi(three)).toBe(false);
+    const doc = cvFromAnswers(three, "fr", null);
+    expect(ResumeDocumentSchema.safeParse(doc).success).toBe(true);
+    expect(doc.experience.map((e) => [e.id, e.role, e.bullets.length])).toEqual([["exp-1", "Vendeur", 1], ["exp-2", "Serveur", 2], ["exp-3", "Caissier", 1]]);
+    expect(draftCv(three, "fr").experience).toEqual(doc.experience);
+    expect(cvFromAnswers({ ...three, worked: "some" }, "fr", null).experience[1].role).toBe(WORK.waiter.fr);
+  });
+
+  it("need the AI when there is something to read", () => {
+    const a = { ...ticks, earlier: [{ ...waiter, story: "3am f café" }, garage] };
+    expect(needsAi(a)).toBe(true);
+    // Without it, their own words stand on the CV.
+    expect(cvFromAnswers(a, "fr", null).experience.map((e) => e.bullets.at(-1))).toEqual(["Encaissement", "3am f café", garage.story]);
+    expect(draftCv(a, "fr").experience[1]).toMatchObject({ role: "Serveur", location: "3am f café" });
+    const earlier = [
+      { role: "x", company: "Café Atlas", location: "Agadir", period: "1 an", lines: [] },
+      { role: "Mécanicien", company: "Garage", location: "", period: "", lines: ["Réparation de voitures"] },
+    ];
+    const doc = cvFromAnswers(a, "fr", { ...TOLD, jobs: [], earlier });
+    expect(doc.experience[0]).toMatchObject({ role: "Vendeur", company: "", location: "" });
+    expect(doc.experience[1]).toMatchObject({ role: "Serveur", company: "Café Atlas", period: "1 an" });
+    expect(doc.experience[1].bullets).toHaveLength(2);
+    expect(doc.experience[2]).toMatchObject({ role: "Mécanicien", bullets: ["Réparation de voitures"] });
+  });
+
+  it("stand the newest first once every job has a year", () => {
+    const a = { ...ticks, earlier: [{ ...waiter, story: "2019" }, { ...till, story: "2023" }] };
+    const job = { role: "", company: "", location: "", lines: [] };
+    const told = { ...TOLD, jobs: [{ ...TOLD.jobs[0], period: "2021 - 2022" }], earlier: [{ ...job, period: "2019" }, { ...job, period: "2023" }] };
+    expect(cvFromAnswers(a, "fr", told).experience.map((e) => e.role)).toEqual(["Caissier", "Vendeur", "Serveur"]);
+    told.jobs[0].period = "2 ans";
+    expect(cvFromAnswers(a, "fr", told).experience.map((e) => e.role)).toEqual(["Vendeur", "Serveur", "Caissier"]);
+  });
+
+  it("only count once there is something to say", () => {
+    const empty = [{ trade: null, did: [], story: "" }, { trade: "driver" as const, did: [], story: "f Fes" }, { ...garage, story: "kh" }];
+    expect(jobsBefore({ ...ticks, earlier: [...empty, waiter] }, "fr").map((j) => j.index)).toEqual([3]);
+    expect(jobsBefore({ ...ticks, worked: "no", earlier: [waiter] }, "fr")).toEqual([]);
+    expect(jobsBefore({ ...ticks, earlier: [waiter, till, waiter, till, waiter] }, "fr")).toHaveLength(MAX_EARLIER);
+  });
+
+  it("ask for the form of a title when nothing else did", () => {
+    const a: Answers = { ...ticks, trade: "reception", form: null, didTrade: "reception", did: [tasksOf("reception")[0].id] };
+    expect(isAnswered("story", a, "fr")).toBe(true);
+    expect(formsFor({ ...a, earlier: [waiter] }, "fr")).toEqual(["Serveur", "Serveuse"]);
+    expect(isAnswered("story", { ...a, earlier: [waiter] }, "fr")).toBe(false);
+  });
+
+  it("are missing from older saves, which still open", () => {
+    const { earlier, ...old } = ticks;
+    expect(earlier).toEqual([]);
+    expect(AnswersSchema.parse(old)).toEqual(ticks);
+    expect(AnswersSchema.parse({ ...ticks, earlier: [{ trade: "astronaut", did: 1 }, waiter] }).earlier).toEqual([{ trade: null, did: [], story: "" }, waiter]);
   });
 });
 

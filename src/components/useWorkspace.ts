@@ -46,7 +46,7 @@ import {
   type ListKey,
   type ResumePath,
 } from "@/lib/edit-resume";
-import { cvFromAnswers, cvLanguage, degreeOf, draftCv, needsAi, NO_ANSWERS, tickedJob, tickedLines, titleFor, type Answers, type Told } from "@/lib/answers";
+import { cvFromAnswers, cvLanguage, degreeOf, draftCv, formsFor, jobsBefore, needsAi, NO_ANSWERS, tickedJob, tickedLines, titleFor, type Answers, type Told } from "@/lib/answers";
 import { useI18n } from "@/lib/i18n/context";
 import { askState } from "@/lib/ats-score";
 import type { WordedExperience } from "@/lib/llm/experience";
@@ -801,11 +801,13 @@ export function useWorkspace(guided = false) {
       const reply = await ask<Extract<TailorResponse, { told: Told }>>("story", {
         wanted: typed ? a.otherJob : titleFor(a, language),
         typed,
-        gender: typed || a.form === null ? "" : a.form ? "feminine" : "masculine",
+        // A form chosen for a job they no longer want says nothing about the one they typed.
+        gender: a.form === null || (typed && !formsFor(a, language).length) ? "" : a.form ? "feminine" : "masculine",
         worked: a.worked === "yes",
         story: a.story,
         ticked: tickedLines(a, language),
         tickedJob: tickedJob(a, language),
+        earlier: jobsBefore(a, language).map(({ title, lines, story }) => ({ job: title, ticked: lines, story })),
         level: degreeOf(a.level, language),
         studies: a.studies,
         language,

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useId, useRef, useState } from "react";
-import { Check, ChevronRight } from "lucide-react";
+import { Check, ChevronRight, Plus } from "lucide-react";
 import { KarimWait, KarimWelcome } from "@/components/karim/Karim";
 import { Screen } from "@/components/Screen";
 import { SeeDraft } from "@/components/SeeDraft";
@@ -14,10 +14,13 @@ import {
   formsOf,
   isAnswered,
   isUnderway,
+  jobsBefore,
   LEVELS,
   linesToTick,
+  MAX_EARLIER,
   MAX_STORY,
   nextQuestion,
+  NO_JOB,
   partOf,
   QUESTIONS,
   tickedLines,
@@ -25,16 +28,20 @@ import {
   TONGUES,
   TRADE_IDS,
   type Answers,
+  type Earlier,
   type Question,
 } from "@/lib/answers";
 import { CITIES, cityName } from "@/lib/cities";
 import { hasText } from "@/lib/edit-resume";
 import { LANGUAGE_NAMES, UI_LANGUAGES } from "@/lib/i18n";
 import { useI18n, useT } from "@/lib/i18n/context";
+import { tasksOf, type TickLine } from "@/lib/trade-tasks";
 import { cn } from "@/lib/utils";
 import { PrivacyLink } from "./StartStep";
 
 const question = (index: number) => screen("start", { section: "ask", index });
+const STORY = QUESTIONS.indexOf("story");
+const jobBefore = (job: number) => screen("start", { section: "ask", index: STORY, job });
 
 /** The home page: what this is, in one line, and the two ways in. */
 export function GuidedHome() {
@@ -287,6 +294,70 @@ function Tick({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   );
 }
 
+/** What they did or can do, to tick. Nothing is ticked before they do it themselves. */
+function TickList({ label, lines, did, onChange }: { label: string; lines: TickLine[]; did: string[]; onChange: (did: string[]) => void }) {
+  const { lang } = useI18n();
+  return (
+    <div role="group" aria-label={label} className="divide-y divide-line overflow-hidden rounded-[14px] bg-surface">
+      {lines.map(({ id, text }) => {
+        const on = did.includes(id);
+        return (
+          <Tick key={id} on={on} onClick={() => onChange(on ? did.filter((x) => x !== id) : [...did, id])}>
+            {text[lang]}
+          </Tick>
+        );
+      })}
+    </div>
+  );
+}
+
+type TradeChoice = Answers["trade"] & string;
+function TradeChips({ label, value, onChange }: { label: string; value: TradeChoice | null; onChange: (trade: TradeChoice) => void }) {
+  const t = useT();
+  return (
+    <Chips
+      label={label}
+      value={value}
+      options={[
+        ...TRADE_IDS.map((id) => ({ value: id as TradeChoice, label: t.guided.job.trades[id] })),
+        { value: "other" as const, label: t.guided.job.other },
+      ]}
+      onChange={onChange}
+    />
+  );
+}
+
+/** "Votre travail : Vente", with a way to choose another one. */
+function WorkedAs({ label, trade, onChange }: { label: string; trade: TradeChoice; onChange: (trade: TradeChoice) => void }) {
+  const t = useT();
+  const [choosing, setChoosing] = useState(false);
+  return (
+    <div className="space-y-3">
+      <p className="px-1 text-[16px]">
+        {label} <span className="font-semibold">{trade === "other" ? t.guided.job.other : t.guided.job.trades[trade]}</span>{" "}
+        <button
+          type="button"
+          aria-expanded={choosing}
+          onClick={() => setChoosing(!choosing)}
+          className="min-h-11 px-1 font-medium text-tint underline underline-offset-2"
+        >
+          {t.common.change}
+        </button>
+      </p>
+      {choosing && (
+        <TradeChips
+          label={label}
+          value={trade}
+          onChange={(next) => {
+            onChange(next);
+            setChoosing(false);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
 /** "Vendeur" or "Vendeuse": how the CV speaks of them. */
 function Forms({ titles }: { titles: string[] }) {
   const t = useT();
@@ -311,15 +382,7 @@ function Job() {
   const titles = formsOf(trade, lang);
   return (
     <>
-      <Chips
-        label={t.guided.job.title}
-        value={trade}
-        options={[
-          ...TRADE_IDS.map((value) => ({ value: value as Answers["trade"] & string, label: t.guided.job.trades[value] })),
-          { value: "other" as const, label: t.guided.job.other },
-        ]}
-        onChange={(value) => cv.answer({ trade: value })}
-      />
+      <TradeChips label={t.guided.job.title} value={trade} onChange={(value) => cv.answer({ trade: value })} />
       {titles.length > 0 && <Forms key={trade} titles={titles} />}
       {trade === "other" && (
         <Group>
@@ -372,61 +435,22 @@ function Story() {
   const cv = useCv();
   const a = cv.answers;
   const texts = t.guided.story;
-  const [choosing, setChoosing] = useState(false);
   const never = a.worked === "no";
   const lines = linesToTick(a);
   const had = tickTrade(a);
+  const others = formsOf(had, lang);
   // Only when the job they want did not ask for it already.
-  const titles = a.worked === "yes" && !formsOf(a.trade, lang).length ? formsOf(had, lang) : [];
+  const titles = a.worked === "yes" && !formsOf(a.trade, lang).length ? (others.length ? others : formsFor(a, lang)) : [];
   return (
     <>
       {/* Somebody who wants to work at a reception may have worked in a shop. */}
       {!never && a.trade !== "other" && (
-        <div className="space-y-3">
-          <p className="px-1 text-[16px]">
-            {texts.was} <span className="font-semibold">{had ? t.guided.job.trades[had] : t.guided.job.other}</span>{" "}
-            <button
-              type="button"
-              aria-expanded={choosing}
-              onClick={() => setChoosing(!choosing)}
-              className="min-h-11 px-1 font-medium text-tint underline underline-offset-2"
-            >
-              {t.common.change}
-            </button>
-          </p>
-          {choosing && (
-            <Chips
-              label={texts.was}
-              value={had ?? "other"}
-              options={[
-                ...TRADE_IDS.map((value) => ({ value: value as Answers["trade"] & string, label: t.guided.job.trades[value] })),
-                { value: "other" as const, label: t.guided.job.other },
-              ]}
-              onChange={(didTrade) => {
-                cv.answer({ didTrade });
-                setChoosing(false);
-              }}
-            />
-          )}
-        </div>
+        <WorkedAs label={texts.was} trade={had ?? "other"} onChange={(didTrade) => cv.answer({ didTrade })} />
       )}
       {titles.length > 0 && <Forms key={had} titles={titles} />}
       {lines.length > 0 ? (
         <>
-          <div
-            role="group"
-            aria-label={never ? texts.titleNo : texts.titleTicks}
-            className="divide-y divide-line overflow-hidden rounded-[14px] bg-surface"
-          >
-            {lines.map(({ id, text }) => {
-              const on = a.did.includes(id);
-              return (
-                <Tick key={id} on={on} onClick={() => cv.answer({ did: on ? a.did.filter((x) => x !== id) : [...a.did, id] })}>
-                  {text[lang]}
-                </Tick>
-              );
-            })}
-          </div>
+          <TickList label={never ? texts.titleNo : texts.titleTicks} lines={lines} did={a.did} onChange={(did) => cv.answer({ did })} />
           <Group>
             <TextField
               label={never ? texts.more : texts.where}
@@ -440,18 +464,175 @@ function Story() {
           </Group>
         </>
       ) : (
-        <OwnWords />
+        <OwnWords value={a.story} onChange={(story) => cv.answer({ story })} />
       )}
       <p className="px-1 text-[14px] leading-snug text-ink-2">{texts.privacy}</p>
+      {!never && <JobsBefore />}
     </>
   );
 }
 
-/** For a job that is not on our list: there is nothing to tick, so they tell it. */
-function OwnWords() {
-  const t = useT();
+/** The job they just added, to show it when they are back at the question. */
+let justAdded: number | null = null;
+
+/** The jobs they had before that one, and the way to add one. Out of the way for people who had one job. */
+function JobsBefore() {
+  const { t, lang } = useI18n();
   const cv = useCv();
-  const { story, worked } = cv.answers;
+  const a = cv.answers;
+  const texts = t.guided.before;
+  const jobs = jobsBefore(a, lang);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (justAdded === null) return;
+    // The screen first goes to its top, so this waits for its turn.
+    const frame = requestAnimationFrame(() => {
+      justAdded = null;
+      listRef.current?.scrollIntoView({ block: "center" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  if (!jobs.length && !tickedLines(a, lang).length && !hasText(a.story)) return null;
+  /** One they left without saying anything is still there to go on with. */
+  const unfinished = a.earlier.findIndex((_, i) => !jobs.some((job) => job.index === i));
+  return (
+    <div ref={listRef} className="scroll-mb-28 space-y-3">
+      {jobs.length > 0 && (
+        <Group title={texts.yours}>
+          {jobs.map(({ index, trade, lines, story }) => (
+            <div key={index} className="px-4 pb-1 pt-3">
+              {trade !== "other" && <p className="text-[17px] font-semibold leading-snug">{t.guided.job.trades[trade]}</p>}
+              {/* Apart, because one may run to the left and the other to the right. */}
+              {[lines.join(" · "), story].filter(hasText).map((text) => (
+                <p key={text} dir="auto" className="truncate text-[15px] leading-snug text-ink-2 rtl:text-right">
+                  {text}
+                </p>
+              ))}
+              <div className="-mx-3 flex gap-1">
+                <Button variant="plain" className="min-h-11 px-3 text-[16px]" onClick={() => cv.go(jobBefore(index))}>
+                  {t.common.change}
+                </Button>
+                <Button
+                  variant="plain"
+                  className="min-h-11 px-3 text-[16px]"
+                  onClick={() => cv.answer({ earlier: a.earlier.filter((_, i) => i !== index) })}
+                >
+                  {t.common.delete}
+                </Button>
+              </div>
+            </div>
+          ))}
+        </Group>
+      )}
+      {jobs.length < MAX_EARLIER && (
+        <button
+          type="button"
+          onClick={() => cv.go(jobBefore(unfinished === -1 ? a.earlier.length : unfinished))}
+          className="flex min-h-[52px] w-full items-center gap-2.5 rounded-[14px] bg-surface px-4 py-3 text-start text-[17px] font-medium leading-snug text-tint hover:bg-[#f7f7fa] active:bg-fill"
+        >
+          <Plus className="h-5 w-5 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+          {texts.add}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** One job from before: first which one, then the same as for the last one. */
+export function JobBefore({ index }: { index: number }) {
+  const { t, lang } = useI18n();
+  const cv = useCv();
+  const a = cv.answers;
+  const texts = t.guided.before;
+  const story = t.guided.story;
+  const [tries, setTries] = useState(0);
+  const isReady = jobsBefore(a, lang).some((job) => job.index === index);
+  const [isNew] = useState(!isReady);
+  const job = a.earlier[index] ?? NO_JOB;
+  const change = (part: Partial<Earlier>) =>
+    cv.answer({
+      earlier: a.earlier[index] ? a.earlier.map((e, i) => (i === index ? { ...e, ...part } : e)) : [...a.earlier, { ...NO_JOB, ...part }],
+    });
+
+  // A link or an old tab can open this screen before the questions it depends on.
+  const isLost = a.worked === "no" || index > a.earlier.length || index > MAX_EARLIER || nextQuestion(a, lang) < STORY;
+  const { go } = cv;
+  useEffect(() => {
+    if (isLost) go(question(nextQuestion(a, lang)));
+  }, [isLost, go, a, lang]);
+
+  const top = { top: <Progress at={STORY} />, aside: <SeeDraft now="experience" />, parent: question(STORY) };
+  const { trade } = job;
+  if (!trade) {
+    return (
+      <Screen key="which" {...top} title={texts.which}>
+        <TradeChips label={texts.which} value={null} onChange={(next) => change({ trade: next })} />
+      </Screen>
+    );
+  }
+  const lines = trade === "other" ? [] : tasksOf(trade);
+  // Only when neither the job they want nor the one they had asked for it already.
+  const titles = a.worked === "yes" && !formsOf(a.trade, lang).length ? formsOf(trade, lang) : [];
+  const noForm = titles.length > 0 && a.form === null;
+  const finish = () => {
+    if (!isReady || noForm) {
+      setTries(tries + 1);
+      return;
+    }
+    justAdded = index;
+    cv.back(question(STORY));
+  };
+  const warning = tries > 0 && (!isReady || noForm) && (
+    <InSight key={tries}>
+      <Problem>{isReady ? t.guided.job.missingForm(titles.join(" / ")) : lines.length ? story.missingTicks : story.missing}</Problem>
+    </InSight>
+  );
+  return (
+    <Screen
+      key="did"
+      {...top}
+      title={lines.length ? story.titleTicks : story.title}
+      intro={lines.length ? story.hintTicks : story.hint}
+      actions={
+        <Button className="flex-1" onClick={finish}>
+          {isNew ? texts.done : t.common.done}
+        </Button>
+      }
+    >
+      <div className="space-y-5">
+        <WorkedAs label={texts.was} trade={trade} onChange={(next) => change({ trade: next })} />
+        {/* The two titles stand above a long list to tick. */}
+        {isReady && warning}
+        {titles.length > 0 && <Forms key={trade} titles={titles} />}
+        {lines.length > 0 ? (
+          <>
+            <TickList label={story.titleTicks} lines={lines} did={job.did} onChange={(did) => change({ did })} />
+            <Group>
+              <TextField
+                label={story.where}
+                optional
+                dir={job.story ? "auto" : undefined}
+                minRows={2}
+                value={job.story}
+                placeholder={story.whereExample}
+                onChange={(text) => change({ story: text.slice(0, MAX_STORY) })}
+              />
+            </Group>
+          </>
+        ) : (
+          <OwnWords value={job.story} onChange={(text) => change({ story: text })} />
+        )}
+        {!isReady && warning}
+        <p className="px-1 text-[14px] leading-snug text-ink-2">{story.privacy}</p>
+      </div>
+    </Screen>
+  );
+}
+
+/** For a job that is not on our list: there is nothing to tick, so they tell it. */
+function OwnWords({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const t = useT();
+  const { worked } = useCv().answers;
   const texts = t.guided.story;
   return (
     <>
@@ -459,12 +640,12 @@ function OwnWords() {
         <GrowingText
           aria-label={worked === "no" ? texts.titleNo : texts.title}
           // Empty, it would put an Arabic example on the left.
-          dir={story ? "auto" : undefined}
+          dir={value ? "auto" : undefined}
           minRows={5}
           maxLength={MAX_STORY}
-          value={story}
+          value={value}
           placeholder={worked === "no" ? texts.exampleNo : texts.example}
-          onChange={(e) => cv.answer({ story: e.target.value })}
+          onChange={(e) => onChange(e.target.value)}
         />
       </div>
       {worked !== "no" && (

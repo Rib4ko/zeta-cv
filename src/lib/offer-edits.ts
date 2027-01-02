@@ -63,7 +63,7 @@ export function putBack(doc: ResumeDocument, part: HiddenPart, words: "adapted" 
 const NOW = /pr[ée]sent|aujourd|en cours|actuel|current|today|now|الآن|الحالي|اليوم|حاليا/i;
 
 /** The last year of "2019 - 2021", or nothing for "two summers". */
-function lastYear(period: string): number {
+export function lastYear(period: string): number {
   if (NOW.test(period)) return 9999;
   const latin = period.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
   return Math.max(0, ...(latin.match(/(19|20)\d{2}/g) ?? []).map(Number));

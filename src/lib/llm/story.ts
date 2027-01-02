@@ -1,7 +1,7 @@
 import { z } from "zod";
-import type { Told } from "../answers";
+import type { Told, ToldJob } from "../answers";
 import { problemsWith, styleProblems, type ClaimContext } from "../claim-check";
-import { cityName } from "../cities";
+import { cityName, namesTown } from "../cities";
 import { hasText } from "../edit-resume";
 import { inLanguage } from "../language";
 import type { ResumeLanguage } from "../schema";
@@ -23,6 +23,8 @@ export interface StoryArgs {
   ticked: string[];
   /** The job they ticked it for. Empty when it is what they can do. */
   tickedJob: string;
+  /** Jobs they had before, each with its own ticks and its own words. */
+  earlier: { job: string; ticked: string[]; story: string }[];
   /** The level they tapped, and what they typed about it. */
   level: string;
   studies: string;
@@ -30,16 +32,15 @@ export interface StoryArgs {
 }
 
 const Said = z.object({ text: z.string(), said: z.string() });
+const Job = z.object({
+  said: z.string(), role: z.string(), company: z.string(), location: z.string(), period: z.string(),
+  lines: z.array(Said).catch([]),
+});
 const StorySchema = z.object({
   headline: z.string().catch(""),
   summary: z.string().catch(""),
-  jobs: z.array(
-    z.object({
-      said: z.string(), role: z.string(), company: z.string(), location: z.string(), period: z.string(),
-      lines: z.array(Said).catch([]),
-      ticked: z.boolean().catch(false),
-    })
-  ),
+  jobs: z.array(Job.extend({ ticked: z.boolean().catch(false) })),
+  earlier: z.array(Job.extend({ number: z.coerce.number() })).catch([]),
   skills: z.array(Said).catch([]),
   studies: z
     .object({ subject: z.string(), school: z.string(), location: z.string(), period: z.string(), ongoing: z.string() })
@@ -81,6 +82,14 @@ function lengthIn(period: string, language: ResumeLanguage): string | null {
   if (YEARS.test(unit)) return LENGTH[language].year(Number(n));
   return MONTHS.test(unit) ? LENGTH[language].month(Number(n)) : "";
 }
+/** "mn 2021 7ta 2022" → "2021 - 2022". */
+const FROM_TO = /^(?:m[ea]?n|من|de|from)?\s*((?:19|20)\d\d)\s*(?:7a?tt?a|ha?tt?a|7ta l|ila|l|حتى|حتى ل|إلى|الى|à|a|au|to|jusqu['’][àa])\s*((?:19|20)\d\d)$/iu;
+/** "3am" is one year and "3amayn" two, however much the 3 looks like a number. */
+function misread(length: string, from: string, language: ResumeLanguage): string | null {
+  if (length !== LENGTH[language].year(3) || /tlat|trois|three|تلات|ثلاث/i.test(from)) return null;
+  const [said, ...others] = (from.match(/[\p{L}\p{N}]+/gu) ?? []).filter((word) => /^3am/i.test(word) && lengthIn(word, language));
+  return said && !others.length ? lengthIn(said, language) : null;
+}
 /** They still go there. A year in the past does not say so. */
 const STUDYING = /ann[ée]e|encore|en cours|actuel|[ée]tudi|\bstill\b|currently|student|year|mazal|ba9i|(ka|n)n?9ra|مازال|باقي|كنقرا|أدرس|طالب|السنة/iu;
 /** "rabat" → "Rabat", "ofppt" → "OFPPT". */
@@ -108,15 +117,22 @@ const line = (text: string) => {
  * quote the words behind every line. What has no quote was not said, and does not get on the CV.
  */
 export async function readStory(args: StoryArgs, askers?: Asker[]): Promise<Told | { error: AiError }> {
-  const { story, studies, language, typed, ticked, tickedJob } = args;
+  const { story, studies, language, typed, ticked, tickedJob, earlier } = args;
+  const isIn = (from: string) => (quote: string) => hasText(plain(quote)) && plain(from).includes(plain(quote));
   const answer = await askLlm(
     storyRequest(args),
     (json) => {
       const value = StorySchema.parse(json);
-      const texts = [value.headline, value.summary, ...value.jobs.flatMap((j) => [j.role, ...j.lines.map((l) => l.text)])];
+      const texts = [value.headline, value.summary, ...[...value.jobs, ...value.earlier].flatMap((j) => [j.role, ...j.lines.map((l) => l.text)])];
       if (!texts.filter(hasText).every((x) => inLanguage(x, language))) throw new Error("The answer is in the wrong language.");
       if (typed && !hasText(value.headline)) throw new Error("The answer has no job title.");
       if (args.worked && hasText(story) && !tickedJob && !value.jobs.length) throw new Error("The answer has no job.");
+      earlier.forEach(({ job, story: own }, i) => {
+        const entry = value.earlier.find((j) => j.number === i + 1);
+        // Only the AI can say what a job is called that is not on our list.
+        const isRead = entry && (job || (hasText(entry.role) && isIn(own)(entry.said)));
+        if (hasText(own) && !isRead) throw new Error("The answer has no earlier job.");
+      });
       return value;
     },
     askers
@@ -124,46 +140,50 @@ export async function readStory(args: StoryArgs, askers?: Asker[]): Promise<Told
   if (!answer.value) return { error: answer.error };
   const value = answer.value;
 
-  const told = plain(story);
-  const wasSaid = (quote: string) => hasText(plain(quote)) && told.includes(plain(quote));
-  const source = spoken(`${story}\n${studies}`);
+  const before = earlier.map((job) => job.story);
+  const source = spoken([story, ...before, studies].join("\n"));
   const context: ClaimContext = { source, gaps: [], named: [], skills: [] };
   /** "Every day" is hard to recognise in Darija, so how often is only checked in the language of the CV. */
-  const sameLanguage = inLanguage(story, language) && !/\p{L}\d\p{L}|\b[379]\p{L}/u.test(story);
-  const honest = (text: string) =>
+  const sameLanguage = (from: string) => inLanguage(from, language) && !/\p{L}\d\p{L}|\b[379]\p{L}/u.test(from);
+  const honest = (text: string, from: string) =>
     !QUALITY.test(text) &&
-    (value.jobs.length > 0 || !CUSTOMERS.test(text) || CUSTOMERS.test(story)) &&
-    problemsWith(text, spoken(story), context).every(
-      (p) => /must keep|and that is lost|only sometimes/.test(p) || (!sameLanguage && /says "(daily|weekly|monthly|yearly|checking)"/.test(p))
+    (value.jobs.length > 0 || earlier.length > 0 || !CUSTOMERS.test(text) || CUSTOMERS.test(from)) &&
+    problemsWith(text, spoken(from), context).every(
+      (p) => /must keep|and that is lost|only sometimes/.test(p) || (!sameLanguage(from) && /says "(daily|weekly|monthly|yearly|checking)"/.test(p))
     );
   const known = (text: string, from: string) => numbers(text).every((n) => numbers(spoken(from)).includes(n));
   const when = (period: string, from: string) => {
-    const clean = cleanPlainText(period);
+    const clean = cleanPlainText(period).replace(FROM_TO, "$1 - $2");
     const length = lengthIn(clean, language);
-    if (length !== null) return known(clean, from) || LASTS.test(from) ? length : "";
+    if (length !== null) return known(clean, from) ? length : LASTS.test(from) ? misread(length, from, language) ?? length : "";
     // What is left of Darija, such as "f sif", has no place on a CV in another language.
     return known(clean, from) && !/\d\p{L}|\p{L}\d|\b(snin|chhar|f)\b/iu.test(clean) ? line(clean.replace(/^(\d{1,2} \p{L}+),? ((?:19|20)\d\d)$/u, "$2 ($1)")) : "";
   };
   /** A place they named for their school is not where they worked, and the other way round. */
   const place = (text: string, from: string, other: string) =>
-    !mentions(from, text) && mentions(other, text) ? "" : properName(cleanPlainText(text));
+    !namesTown(from, text) && namesTown(other, text) ? "" : properName(cleanPlainText(text));
 
+  /** Only what stands in `from`, the words about this job. What they say elsewhere is in `others`. */
+  const jobFrom = (j: z.infer<typeof Job>, from: string, others: string[]): ToldJob => ({
+    role: line(j.role),
+    company: known(j.company, from) && !isDarija(j.company) ? place(j.company, from, others.join("\n")) : "",
+    location: known(j.location, from) ? place(j.location, from, others.join("\n")) : "",
+    period: when(j.period, from),
+    lines: j.lines.filter((l) => hasText(l.text) && isIn(from)(l.said) && honest(l.text, from)).map((l) => line(l.text)).slice(0, 5),
+  });
   const sameWork = value.jobs.find((j) => j.ticked);
   const jobs = value.jobs
-    .filter((j) => hasText(j.role) && wasSaid(j.said))
+    .filter((j) => hasText(j.role) && isIn(story)(j.said))
     .slice(0, 5)
-    .map((j) => ({
-      role: line(j.role),
-      company: known(j.company, story) && !isDarija(j.company) ? place(j.company, story, studies) : "",
-      location: known(j.location, story) ? place(j.location, story, studies) : "",
-      period: when(j.period, story),
-      lines: j.lines.filter((l) => hasText(l.text) && wasSaid(l.said) && honest(l.text)).map((l) => line(l.text)).slice(0, 5),
-      ticked: tickedJob ? j === sameWork : undefined,
-    }));
+    .map((j) => ({ ...jobFrom(j, story, [studies, ...before]), ticked: tickedJob ? j === sameWork : undefined }));
+  const earlierJobs = earlier.map(({ story: own }, i) => {
+    const entry = hasText(own) && value.earlier.find((j) => j.number === i + 1);
+    return entry ? jobFrom(entry, own, [studies, story, ...before.filter((_, k) => k !== i)]) : null;
+  });
 
-  const everything = plain(`${story}\n${studies}`);
+  const work = [story, ...before].join("\n");
   const skills = value.skills
-    .filter((s) => hasText(s.text) && hasText(plain(s.said)) && everything.includes(plain(s.said)) && honest(s.text))
+    .filter((s) => hasText(s.text) && isIn(`${work}\n${studies}`)(s.said) && honest(s.text, work))
     .map((s) => line(s.text))
     .filter((s, i, all) => s.length <= 45 && plain(s) !== plain(value.studies.subject) && all.findIndex((x) => plain(x) === plain(s)) === i)
     .slice(0, 6);
@@ -171,13 +191,13 @@ export async function readStory(args: StoryArgs, askers?: Asker[]): Promise<Told
   const headline = typed ? line(value.headline) : "";
   const title = headline || args.wanted;
   /** The summary may also speak of what they ticked. */
-  const facts = [source, tickedJob, ...ticked].filter(hasText).join("\n");
+  const facts = [source, tickedJob, ...ticked, ...earlier.flatMap((e) => [e.job, ...e.ticked])].filter(hasText).join("\n");
   const summary = cleanPlainText(value.summary)
     .split(/(?<=[.!؟])\s+/)
     .filter((sentence) => {
       if (!hasText(sentence) || (QUALITY.test(sentence) && !QUALITY.test(facts))) return false;
-      if (!known(sentence.replace(/bac ?\+ ?\d/gi, ""), `${story}\n${studies}\n${args.level}`)) return false;
-      return ![...styleProblems(sentence, facts), ...problemsWith(sentence, facts, { ...context, source: `${facts}\n${args.level}`, title, noJob: !jobs.length && !tickedJob }, "summary")].length;
+      if (!known(sentence.replace(/bac ?\+ ?\d/gi, ""), `${work}\n${studies}\n${args.level}`)) return false;
+      return ![...styleProblems(sentence, facts), ...problemsWith(sentence, facts, { ...context, source: `${facts}\n${args.level}`, title, noJob: !jobs.length && !tickedJob && !earlier.length }, "summary")].length;
     })
     .join(" ")
     // "un poste de Vendeur." → "un poste de vendeur."
@@ -194,6 +214,7 @@ export async function readStory(args: StoryArgs, askers?: Asker[]): Promise<Told
     headline,
     summary,
     jobs,
+    ...(earlier.length ? { earlier: earlierJobs } : {}),
     skills,
     studies: {
       subject: fromStudies && !isLevel && !numbers(s.subject).length ? lowerFirst(cleanPlainText(s.subject)) : "",

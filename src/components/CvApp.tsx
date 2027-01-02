@@ -63,7 +63,7 @@ export function CvApp({ guided = false }: { guided?: boolean }) {
             mode !== "side" && "mx-auto w-full max-w-[600px]"
           )}
         >
-          <StepScreen key={`${nav.step}.${nav.panel?.section}.${nav.panel?.index}`} />
+          <StepScreen key={`${nav.step}.${nav.panel?.section}.${nav.panel?.index}.${nav.panel?.job}`} />
         </div>
         <div className={cn("order-1 min-w-0 lg:order-2", mode === "inline" && "sticky top-(--header) z-10")}>
           {mode === "page" && <ReadyTitle />}

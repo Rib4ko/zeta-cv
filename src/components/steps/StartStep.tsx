@@ -13,14 +13,15 @@ import { hasText } from "@/lib/edit-resume";
 import { FIRST_GUIDE } from "@/lib/guides/first";
 import { useI18n, useT } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
-import { AskScreen, GuidedHome } from "./AskSteps";
+import { AskScreen, GuidedHome, JobBefore } from "./AskSteps";
 
 export function StartStep() {
   const cv = useCv();
   const { panel } = cv.nav;
   if (panel?.section === "import") return <ImportScreen />;
   if (!cv.guided) return <Welcome />;
-  return panel?.section === "ask" ? <AskScreen key={panel.index ?? 0} index={panel.index ?? 0} /> : <GuidedHome />;
+  if (panel?.section !== "ask") return <GuidedHome />;
+  return panel.job === undefined ? <AskScreen key={panel.index ?? 0} index={panel.index ?? 0} /> : <JobBefore index={panel.job} />;
 }
 
 function Welcome() {

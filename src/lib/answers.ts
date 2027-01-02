@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { cityName } from "./cities";
 import { blankResume, hasText } from "./edit-resume";
+import { lastYear } from "./offer-edits";
 import { LanguageSchema, type ResumeDocument, type ResumeLanguage } from "./schema";
 import { abilitiesFor, tasksOf, WORK, type TickLine } from "./trade-tasks";
 import { mentions, plain } from "./utils";
@@ -61,6 +62,17 @@ const FLUENCY: Record<ResumeLanguage, [string, string, string]> = {
 
 const TradeSchema = z.enum([...(TRADE_IDS as [Trade, ...Trade[]]), "other"]);
 
+/** A job they had before the one they answered about first. For a job not on our list they only write. */
+const EarlierSchema = z.object({
+  trade: TradeSchema.nullable().catch(null),
+  did: z.array(z.string()).catch([]),
+  story: z.string().catch(""),
+});
+export type Earlier = z.infer<typeof EarlierSchema>;
+export const NO_JOB: Earlier = { trade: null, did: [], story: "" };
+/** More jobs than this rarely fit on one page. */
+export const MAX_EARLIER = 3;
+
 /** What somebody has answered so far. Kept in the browser with the CV. */
 export const AnswersSchema = z.object({
   trade: TradeSchema.nullable().catch(null),
@@ -74,6 +86,7 @@ export const AnswersSchema = z.object({
   /** The lines they ticked, by id. Those of a list they left stay here, in case they come back to it. */
   did: z.array(z.string()).catch([]),
   story: z.string().catch(""),
+  earlier: z.array(EarlierSchema).catch([]),
   level: z.enum(LEVELS).nullable().catch(null),
   studies: z.string().catch(""),
   languages: z
@@ -92,7 +105,7 @@ export const AnswersSchema = z.object({
 export type Answers = z.infer<typeof AnswersSchema>;
 
 export const NO_ANSWERS: Answers = {
-  trade: null, form: null, otherJob: "", worked: null, didTrade: null, did: [], story: "", level: null, studies: "",
+  trade: null, form: null, otherJob: "", worked: null, didTrade: null, did: [], story: "", earlier: [], level: null, studies: "",
   languages: [], name: "", phone: "", city: "", email: "", language: null, madeInto: "", changed: false,
 };
 
@@ -137,10 +150,38 @@ export function tickedJob(a: Answers, language: ResumeLanguage): string {
   return a.worked === "yes" ? titleOf(trade, a.form, language) : WORK[trade][language];
 }
 
-/** The two titles to choose from: for the job they want, or else for the one they had. */
+export interface JobBefore {
+  /** Its place in `earlier`. */
+  index: number;
+  trade: Trade | "other";
+  /** As it stands on the CV. Empty for a job that is not on our list, which the AI has to read. */
+  title: string;
+  lines: string[];
+  /** Where and for how long, or everything about a job that is not on our list. */
+  story: string;
+}
+/** The jobs they added, as soon as there is something to say about them. */
+export function jobsBefore(a: Answers, language: ResumeLanguage): JobBefore[] {
+  if (a.worked === "no") return [];
+  return a.earlier
+    .flatMap(({ trade, did, story: typed }, index): JobBefore[] => {
+      const story = typed.trim();
+      if (!trade) return [];
+      const known = trade !== "other";
+      const lines = known ? tasksOf(trade).flatMap(({ id, text }) => (did.includes(id) ? [text[language]] : [])) : [];
+      if (!lines.length && story.length < MIN_STORY) return [];
+      const title = !known ? "" : a.worked === "yes" ? titleOf(trade, a.form, language) : WORK[trade][language];
+      return [{ index, trade, title, lines, story }];
+    })
+    .slice(0, MAX_EARLIER);
+}
+
+/** The two titles to choose from: for the job they want, or else for one they had. */
 export function formsFor(a: Answers, language: ResumeLanguage): string[] {
   const wanted = formsOf(a.trade, language);
-  return wanted.length || a.worked !== "yes" || !tickedJob(a, language) ? wanted : formsOf(tickTrade(a), language);
+  if (wanted.length || a.worked !== "yes") return wanted;
+  const had = [tickedJob(a, language) ? tickTrade(a) : null, ...jobsBefore(a, language).map((job) => job.trade)];
+  return had.map((trade) => formsOf(trade, language)).find((titles) => titles.length) ?? [];
 }
 
 /** Whether a question has what the next one needs. The rest may stay empty. */
@@ -152,7 +193,7 @@ export function isAnswered(question: Question, a: Answers, ui: ResumeLanguage): 
   if (question === "worked") return a.worked !== null;
   if (question === "story") {
     if (a.worked === "no") return true;
-    if (!tickedLines(a, ui).length) return a.story.trim().length >= MIN_STORY;
+    if (!tickedLines(a, ui).length && a.story.trim().length < MIN_STORY) return false;
     return !formsFor(a, ui).length || a.form !== null;
   }
   // English has one title where French and Arabic have two, so it may only be asked here.
@@ -171,22 +212,26 @@ export function nextQuestion(a: Answers, ui: ResumeLanguage): number {
 export const isUnderway = (a: Answers) => a.trade !== null && !a.madeInto;
 
 /** Without something in their own words there is nothing for the AI to read. */
-export const needsAi = (a: Answers) => a.trade === "other" || hasText(a.story) || hasText(a.studies);
+export const needsAi = (a: Answers) =>
+  a.trade === "other" || hasText(a.story) || hasText(a.studies) || jobsBefore(a, "fr").some((job) => hasText(job.story));
 
+export interface ToldJob {
+  role: string;
+  company: string;
+  location: string;
+  period: string;
+  lines: string[];
+  /** They speak of the same work as the one they ticked tasks for. */
+  ticked?: boolean;
+}
 /** What the AI made of somebody's own words. */
 export interface Told {
   /** Only for a job that is not on the list. */
   headline: string;
   summary: string;
-  jobs: {
-    role: string;
-    company: string;
-    location: string;
-    period: string;
-    lines: string[];
-    /** They speak of the same work as the one they ticked tasks for. */
-    ticked?: boolean;
-  }[];
+  jobs: ToldJob[];
+  /** What they wrote about each of `jobsBefore`, in the same order. Null where they wrote nothing. */
+  earlier?: (ToldJob | null)[];
   skills: string[];
   studies: { subject: string; school: string; location: string; period: string; ongoing: boolean };
 }
@@ -223,6 +268,28 @@ function jobsFrom(a: Answers, language: ResumeLanguage, told: Told | null): Told
   return jobs.map((j) => (j === same ? { ...j, lines: [...lines, ...more] } : j));
 }
 
+/** The jobs they added. Each has its own words, so nothing said about one job gets into another. */
+const earlierFrom = (a: Answers, language: ResumeLanguage, told: Told | null): ToldJob[] =>
+  jobsBefore(a, language).map(({ title, lines, story }, i) => {
+    const job = told?.earlier?.[i];
+    const said = told ? job?.lines ?? [] : story ? [story] : [];
+    const more = said.filter((line) => !lines.some((x) => plain(x) === plain(line)));
+    return {
+      role: title || job?.role || "",
+      company: job?.company ?? "",
+      location: job?.location ?? "",
+      period: job?.period ?? "",
+      lines: [...lines, ...more],
+    };
+  });
+
+/** Added in any order, they stand the newest first. Without a year on each one, they stay as they came. */
+function newestFirst(jobs: ToldJob[], added: ToldJob[]): ToldJob[] {
+  const all = [...jobs, ...added];
+  if (!added.length || !all.every((job) => lastYear(job.period))) return all;
+  return all.sort((x, y) => lastYear(y.period) - lastYear(x.period));
+}
+
 /**
  * Puts the CV together. What people tapped or typed in a field goes in as it is, and never passes
  * through the AI. Without the AI's part, their own words stand on the CV.
@@ -232,15 +299,18 @@ export function cvFromAnswers(a: Answers, language: ResumeLanguage, told: Told |
   const { level } = a;
   const { subject = "", school = "", location = "", period = "", ongoing = false } = told?.studies ?? {};
   const degree = level && level !== "none" ? DEGREE[level][language] : "";
-  const ticked = tickedLines(a, language);
+  const ticked = [...tickedLines(a, language), ...jobsBefore(a, language).flatMap((job) => job.lines)];
   // What they ticked for a job stands there already.
-  const more = (told?.skills ?? []).filter((s) => !ticked.some((x) => mentions(x, s) || mentions(s, x)));
+  const lines = [...(told?.jobs ?? []), ...(told?.earlier ?? [])].flatMap((job) => job?.lines ?? []);
+  const more = (told?.skills ?? []).filter(
+    (s) => !ticked.some((x) => mentions(x, s) || mentions(s, x)) && !lines.some((x) => plain(x) === plain(s))
+  );
   const skills = a.worked === "no" ? [...ticked, ...more] : more;
   return {
     ...blankResume(language),
     basics: { name: a.name.trim(), headline, location: cityName(a.city), phone: a.phone.trim(), email: a.email.trim(), links: [] },
     summary: told?.summary || (hasText(headline) ? GOAL[language](lower(headline)) : ""),
-    experience: jobsFrom(a, language, told).map(({ role, company, location, period, lines }, i) => ({
+    experience: newestFirst(jobsFrom(a, language, told), earlierFrom(a, language, told)).map(({ role, company, location, period, lines }, i) => ({
       id: `exp-${i + 1}`, role, company, location, period, bullets: lines,
     })),
     education:
@@ -280,7 +350,7 @@ export function partOf(question: Question, { worked }: Answers): CvPart {
  */
 export function draftCv(a: Answers, language: ResumeLanguage): ResumeDocument {
   const blank = blankResume(language);
-  const made = cvFromAnswers({ ...a, story: "" }, language, null);
+  const made = cvFromAnswers({ ...a, story: "", earlier: [] }, language, null);
   const own = a.story.trim();
   const never = a.worked === "no";
   let { experience, skills } = made;
@@ -288,6 +358,11 @@ export function draftCv(a: Answers, language: ResumeLanguage): ResumeDocument {
   // Under ticked tasks the question is only where, and for how long.
   else if (own && experience.length) experience = [{ ...experience[0], location: own }];
   else if (own) experience = [{ id: "exp-1", role: "", company: "", location: "", period: "", bullets: [own] }];
+  // Theirs to tell in one go when the job is not on our list. Otherwise it is where, and for how long.
+  const added = jobsBefore(a, language).map(({ title, lines, story }) => ({
+    id: "", role: title, company: "", location: title ? story : "", period: "", bullets: title ? lines : [story],
+  }));
+  experience = [...experience, ...added].map((job, i) => ({ ...job, id: `exp-${i + 1}` }));
   const orBlank = <T,>(list: T[], empty: T[]) => (list.length ? list : empty);
   return {
     ...made,

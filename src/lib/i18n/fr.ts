@@ -158,6 +158,13 @@ export const fr: Messages = {
       privacy: "Une IA (Google ou Groq) lit ce texte. N’y mettez ni votre nom ni votre numéro.",
       missing: "Écrivez au moins une phrase.",
     },
+    before: {
+      add: "J’ai eu un autre travail avant",
+      yours: "Vos autres emplois",
+      which: "Quel était cet autre travail ?",
+      was: "Cet autre travail :",
+      done: "Ajouter",
+    },
     studies: {
       title: "Quel est votre niveau d’études ?",
       levels: {

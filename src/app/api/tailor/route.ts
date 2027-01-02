@@ -1,7 +1,7 @@
 import { getCache } from "@vercel/functions";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { MAX_STORY, type Told } from "@/lib/answers";
+import { MAX_EARLIER, MAX_STORY, type Told } from "@/lib/answers";
 import { cookieFor, COUNT_COOKIE, CVS_A_DAY, DAY_IN_SECONDS, finishedToday, mayAsk } from "@/lib/daily-limit";
 import { isBlankResume } from "@/lib/edit-resume";
 import { IMPORT_FILE_TYPES, MAX_IMPORT_PICTURES, MAX_IMPORT_TEXT, MIN_IMPORT_TEXT } from "@/lib/import-limits";
@@ -67,6 +67,16 @@ const RequestSchema = z.discriminatedUnion("task", [
     story: z.string().trim().max(MAX_STORY),
     ticked: z.array(z.string().max(100)).max(20).default([]),
     tickedJob: z.string().trim().max(100).default(""),
+    earlier: z
+      .array(
+        z.object({
+          job: z.string().trim().max(100),
+          ticked: z.array(z.string().max(100)).max(20),
+          story: z.string().trim().max(MAX_STORY),
+        })
+      )
+      .max(MAX_EARLIER)
+      .default([]),
     level: z.string().max(60),
     studies: z.string().trim().max(300),
     language: LanguageSchema,

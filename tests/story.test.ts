@@ -10,6 +10,7 @@ const HAMZA: StoryArgs = {
   story: "khdemt 3amayn f 7anout dyal tilifounat m3a 3ammi f Fes, kanbi3 o kan7seb la caisse",
   ticked: [],
   tickedJob: "",
+  earlier: [],
   level: "Baccalauréat",
   studies: "lycée Moulay Idriss 2023",
   language: "fr",
@@ -77,11 +78,16 @@ describe("reading somebody's own words", () => {
     ["3amayn", "khdemt 3amayn f garage", "2 ans"],
     ["3am", "khdemt 3am f garage", "1 an"],
     ["2 amayn", "khdemt 3amayn f garage", "2 ans"],
+    ["3 ans", "khdemt 3am f garage", "1 an"],
+    ["3 ans", "khdemt 3amayn f garage", "2 ans"],
+    ["3 ans", "khdemt tlata d snin f garage", "3 ans"],
     ["6 mois", "khdemt 6 mois f garage", "6 mois"],
     ["6 mois 2024", "khdemt 6 mois f garage 2024", "2024 (6 mois)"],
     ["5 ans", "khdemt f garage", ""],
     ["2019 - 2021", "khdemt f garage", ""],
     ["2019 - 2021", "khdemt f garage 2019 7ta 2021", "2019 - 2021"],
+    ["mn 2019 7ta 2021", "khdemt f garage mn 2019 7ta 2021", "2019 - 2021"],
+    ["2019 حتى 2021", "khdemt f garage 2019 حتى 2021", "2019 - 2021"],
   ])("writes %s from “%s” as “%s”", async (period, story, expected) => {
     const told = await read({ jobs: [{ ...JOB, said: "khdemt", period, lines: [] }], summary: "" }, { story });
     expect(told.jobs[0].period).toBe(expected);
@@ -149,6 +155,51 @@ describe("reading somebody's own words", () => {
     expect(JSON.stringify(plain)).not.toMatch(/ticked/i);
     const asked = (await read({}, { ticked: ["Encaissement"], tickedJob: "Vendeur" })).asked[0];
     expect(asked.user).toContain("Encaissement");
+  });
+
+  describe("jobs from before", () => {
+    const CAFE = { job: "Serveur", ticked: ["Prise de commandes"], story: "3am f café Atlas f Agadir" };
+    const GARAGE = { job: "", ticked: [], story: "khdemt mécanicien f garage f Casa, kansewweb tomobilat" };
+    const cafe = { number: 1, said: "3am f café Atlas", role: "Serveur", company: "Café Atlas", location: "Agadir", period: "1 an", lines: [] };
+    const garage = {
+      number: 2, said: "khdemt mécanicien", role: "Mécanicien", company: "Garage automobile", location: "Casablanca", period: "",
+      lines: [{ text: "Réparation de voitures", said: "kansewweb tomobilat" }],
+    };
+
+    it("are each read from their own words, in the same request", async () => {
+      const told = await read({ earlier: [garage, cafe] }, { earlier: [CAFE, GARAGE] });
+      expect(told.asked).toHaveLength(1);
+      expect(told.earlier).toEqual([
+        { role: "Serveur", company: "Café Atlas", location: "Agadir", period: "1 an", lines: [] },
+        { role: "Mécanicien", company: "Garage automobile", location: "Casablanca", period: "", lines: ["Réparation de voitures"] },
+      ]);
+      expect(told.jobs).toHaveLength(1);
+      expect(told.asked[0].user).toContain("EARLIER 2");
+    });
+
+    it("get nothing that was said about another job", async () => {
+      const mixed = {
+        ...cafe, location: "Casablanca", period: "3 ans",
+        lines: [{ text: "Réparation de voitures", said: "kansewweb tomobilat" }, { text: "Vente de téléphones", said: "kanbi3" }],
+      };
+      const told = await read(
+        { jobs: [{ ...JOB, location: "Agadir", lines: [...JOB.lines, { text: "Service au café", said: "café Atlas" }] }], earlier: [mixed, garage] },
+        { earlier: [CAFE, GARAGE], story: "khdemt 3amayn f 7anout dyal tilifounat, kanbi3" }
+      );
+      expect(told.earlier?.[0]).toMatchObject({ location: "", period: "1 an", lines: [] });
+      expect(told.jobs[0]).toMatchObject({ location: "", lines: ["Vente de téléphones"] });
+    });
+
+    it("with ticks alone need no entry, and one in their own words does", async () => {
+      const told = await read({}, { earlier: [{ ...CAFE, story: "" }] });
+      expect(told.earlier).toEqual([null]);
+      await expect(read({}, { earlier: [GARAGE] })).rejects.toThrow();
+      await expect(read({ earlier: [{ ...garage, number: 1, said: "kent chef" }] }, { earlier: [GARAGE] })).rejects.toThrow();
+    });
+
+    it("are not asked about when there are none", async () => {
+      expect(JSON.stringify((await read({})).asked[0])).not.toMatch(/earlier/i);
+    });
   });
 
   it("only says they still study when they said so", async () => {

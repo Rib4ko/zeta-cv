@@ -14,6 +14,8 @@ export type PanelSection = "import" | "ask" | "new-job" | "basics" | "summary" |
 export interface Panel {
   section: PanelSection;
   index?: number;
+  /** With one of Karim's questions: a job they had before, told on a screen of its own. */
+  job?: number;
 }
 
 export interface Nav {
@@ -42,7 +44,7 @@ const same = (a: Nav | undefined, b: Nav) => JSON.stringify(a) === JSON.stringif
 const depth = ({ step, panel }: Nav, guided: boolean) => {
   // With Karim the finished CV comes right after the questions, and everything else opens from it.
   const place = guided && step === "done" ? 0.5 : STEPS.indexOf(step);
-  if (panel?.section === "ask") return place * 10 + 1 + (panel.index ?? 0) / 10;
+  if (panel?.section === "ask") return place * 10 + 1 + (panel.index ?? 0) / 10 + (panel.job === undefined ? 0 : 0.05);
   return place * 10 + (panel ? (panel.index === undefined ? 1 : 2) : 0);
 };
 

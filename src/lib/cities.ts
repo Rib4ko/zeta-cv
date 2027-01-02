@@ -1,4 +1,4 @@
-import { plain } from "./utils";
+import { mentions, plain } from "./utils";
 
 /** As they stand on a French or English CV. Offered while typing, and used to correct "fes" to "Fès". */
 export const CITIES = [
@@ -8,6 +8,10 @@ export const CITIES = [
   "Dakhla", "Larache", "Ksar El Kébir", "Inezgane", "Benguerir",
 ];
 const SHORT: Record<string, string> = { casa: "Casablanca", kech: "Marrakech", tanja: "Tanger", fas: "Fès" };
+
+/** Whether a text names this town, also in short, such as "casa". */
+export const namesTown = (text: string, town: string): boolean =>
+  mentions(text, town) || (text.match(/[\p{L}]+/gu) ?? []).some((word) => cityName(word) === cityName(town));
 
 /** The usual way to write a town, or what was typed when it is not on the list. */
 export function cityName(typed: string): string {

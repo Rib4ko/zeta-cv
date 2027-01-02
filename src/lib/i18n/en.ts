@@ -156,6 +156,13 @@ export const en = {
       privacy: "An AI (Google or Groq) reads this text. Leave out your name and number.",
       missing: "Write at least one sentence.",
     },
+    before: {
+      add: "I had another job before",
+      yours: "Your other jobs",
+      which: "What was that other job?",
+      was: "That other job:",
+      done: "Add",
+    },
     studies: {
       title: "What level did you reach?",
       levels: {
