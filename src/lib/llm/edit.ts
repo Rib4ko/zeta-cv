@@ -6,7 +6,7 @@ import { hasText } from "../edit-resume";
 import { inLanguage } from "../language";
 import { LanguageSchema, type ResumeDocument, type ResumeLanguage } from "../schema";
 import { cleanPlainText, plain } from "../utils";
-import { asLine, isDarija, isIn, periodFrom, placeFrom, properName, QUALITY, saysNoMore, spoken } from "./own-words";
+import { asLine, isDarija, isHigher, isIn, periodFrom, placeFrom, properName, QUALITY, saysNoMore, spoken } from "./own-words";
 import { editRequest } from "./prompts";
 import { askLlm, type AiError } from "./provider";
 import type { Asker } from "./types";
@@ -56,9 +56,6 @@ const MOST = 12;
 const LEVEL =
   /m[ie]?z[iy]a?n|mezian|chwi?ya|chouiya|mte9|mo?tqen|bien|\bbon\b|courant|couramment|notion|débutant|moyen|interm[ée]diaire|parfait|maternelle|natif|native|fluent|\bgood\b|\bwell\b|basic|beginner|advanced|avanc[ée]|\b[abc][12]\b|un peu|a little|مزيان|شوية|متقن|بطلاقة|جيد|مبتدئ|متوسط|الأم/iu;
 
-/** "Encaissement" is not "Gestion des opérations d'encaissement". */
-const HIGHER = /\bgestion|\bg[ée]r(?:er|é|ait|ais)|responsab|supervis|pilotage|coordin|encadre|\bdirection\b|\bmanag|\bled\b|in charge|oversee|\boversaw|إدارة|تسيير|مسؤول|إشراف|تدبير/iu;
-const IN_CHARGE = /g[ée]r|gest|responsab|supervis|pilot|coordin|encadr|dirig|direct|manag|charge|\bled\b|\blead|overs|msoul|mas2oul|mes2oul|mss?[ei]?yy?er|kansayer|kanseyer|إدارة|أدير|كندير|كنسير|سير|مسؤول|مسئول|إشراف|أشرف|تدبير/iu;
 /** A kind of school, and how people say it. */
 const SCHOOLS: [RegExp, RegExp][] = [
   [/universit|facult|جامعة|كلية/iu, /universit|facult|\bfac\b|jami3|koul+iy|جامع|كلية/iu],
@@ -114,7 +111,6 @@ export async function readEdit(args: EditArgs, askers?: Asker[]): Promise<EditAn
   /** Praise only stands on the CV when they wrote exactly that. "Make me look experienced" is a wish. */
   const isPraise = (text: string, old = "") =>
     [PRAISE, QUALITY].some((praise) => praise.test(text) && !praise.test(old)) && !plain(message).includes(plain(text));
-  const isHigher = (text: string, from: string) => HIGHER.test(text) && !IN_CHARGE.test(from);
   const isNew = (text: string) => hasText(text) && !isPraise(text) && !isHigher(text, told) && saysNoMore(text, told, { ...context, source: spoken(told) }, language);
   const place = (text: string) => (isDarija(text) ? "" : placeFrom(text, told));
   /** "Licence f Rabat" names a town, not the University of Rabat. */

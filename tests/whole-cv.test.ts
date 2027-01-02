@@ -68,6 +68,7 @@ describe("making a CV shorter", () => {
     ["loses a task", ["L1", "L2"], "Accueil dans la boutique"],
     ["loses a figure", ["L3"], "Encaissement de clients dans Sage"],
     ["loses the name of a tool", ["L3"], "Encaissement de 40 clients"],
+    ["makes it sound bigger", ["L3"], "Gestion de 40 clients dans Sage"],
     ["is not shorter", ["L4"], "Prise de commandes des clients"],
     ["joins two jobs", ["L2", "L4"], "Conseil aux clients et prise de commandes"],
     ["names a line that is not there", ["L9"], "Accueil"],

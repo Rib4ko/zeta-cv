@@ -131,3 +131,8 @@ export function saysNoMore(text: string, from: string, context: ClaimContext, la
 }
 
 export const lowerFirst = (text: string) => (/^\p{Lu}\p{Ll}/u.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text);
+
+/** "Encaissement" is not "Gestion des opérations d'encaissement". */
+const HIGHER = /\bgestion|\bg[ée]r(?:er|é|ait|ais)|responsab|supervis|pilotage|coordin|encadre|\bdirection\b|\bmanag|\bled\b|in charge|oversee|\boversaw|إدارة|تسيير|مسؤول|إشراف|تدبير/iu;
+const IN_CHARGE = /g[ée]r|gest|responsab|supervis|pilot|coordin|encadr|dirig|direct|manag|charge|\bled\b|\blead|overs|msoul|mas2oul|mes2oul|mss?[ei]?yy?er|kansayer|kanseyer|إدارة|أدير|كندير|كنسير|سير|مسؤول|مسئول|إشراف|أشرف|تدبير/iu;
+export const isHigher = (text: string, from: string) => HIGHER.test(text) && !IN_CHARGE.test(from);

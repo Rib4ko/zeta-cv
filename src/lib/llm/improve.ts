@@ -48,7 +48,7 @@ import {
   type Repair,
   type Suspect,
 } from "./prompts";
-import { lengthIn } from "./own-words";
+import { isHigher, lengthIn } from "./own-words";
 import { askLlm, type AiError } from "./provider";
 import type { Asker } from "./types";
 
@@ -258,6 +258,7 @@ function saysTheSame(text: string, before: string[]): boolean {
   const isNew = (w: string) => w.length > 6 || !starts.includes(w.slice(0, 4));
   return (
     before.flatMap(tasksIn).every((words) => words.some((w) => has.includes(w))) &&
+    !isHigher(text, old) &&
     !wordsFromPost(apartInArabic(text), null, old).some(isNew)
   );
 }
