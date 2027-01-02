@@ -5,10 +5,10 @@ import { STEPS, type Step } from "@/lib/autosave";
 import type { ListKey, ResumePath } from "@/lib/edit-resume";
 
 /**
- * Outside Details: "import" and "ask" (one of Karim's questions) belong to Start, and "new-job" (an
- * experience added for a job post) to Job.
+ * Outside Details: "import" and "ask" (one of Karim's questions) belong to Start, "new-job" (an
+ * experience added for a job post) to Job, and "chat" (telling Karim what to change) to the finished CV.
  */
-export type PanelSection = "import" | "ask" | "new-job" | "basics" | "summary" | "links" | ListKey;
+export type PanelSection = "import" | "ask" | "new-job" | "chat" | "basics" | "summary" | "links" | ListKey;
 
 /** A screen opened inside a step, such as one job in Details. */
 export interface Panel {

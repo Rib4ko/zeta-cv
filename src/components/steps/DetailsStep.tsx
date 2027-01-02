@@ -31,7 +31,7 @@ const DETAILS = screen("details");
 export function DetailsStep() {
   const cv = useCv();
   const { panel } = cv.nav;
-  if (!panel || panel.section === "import" || panel.section === "ask" || panel.section === "new-job") return <Overview />;
+  if (!panel || panel.section === "import" || panel.section === "ask" || panel.section === "new-job" || panel.section === "chat") return <Overview />;
   const { section, index } = panel;
   if (section === "basics") return <BasicsScreen />;
   if (section === "summary") return <SummaryScreen />;
@@ -51,7 +51,7 @@ function Overview() {
     if (key === "skills") return doc.skills.flatMap((s) => s.items.filter(hasText)).length;
     return doc[key].filter((_, i) => entryHasContent(doc, key, i)).length;
   };
-  const row = (section: Exclude<PanelSection, "import" | "ask" | "new-job">) => {
+  const row = (section: Exclude<PanelSection, "import" | "ask" | "new-job" | "chat">) => {
     let value: string;
     if (section === "basics") {
       value = [doc.basics.name, doc.basics.headline].find(hasText) ?? t.details.empty;

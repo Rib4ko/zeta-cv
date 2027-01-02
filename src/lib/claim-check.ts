@@ -68,7 +68,7 @@ export function honestPart(jobWords: string, line: string): string {
 export const YEARS_OF_EXPERIENCE =
   /(\d+|\bune?|deux|trois|quatre|cinq|six|one|two|three|four|five|سنتين|ثلاث|أربع|خمس)\+?\s*(ans|an|années?|years?|سنوات|سنة|أعوام)(?!\p{L})/iu;
 
-const PRAISE =
+export const PRAISE =
   /ma[iî]tris(e|ant)|\bexpert|confirmée?\b|solides?\b|approfondi|excellent|aguerri|exp[ée]riment[ée]|proficien|experienced|seasoned|\bstrong\b|\bsolid\b|extensive|proven|skilled|إتقان|متقن|خبير|sp[ée]cialisée? dans|speciali[sz]ing in|luxury|prestigi|de luxe|haut de gamme|فاخر|خبرة (واسعة|قوية|كبيرة|طويلة)/iu;
 
 /** Says that somebody works or worked in a trade. Looking for a first experience is not that. */

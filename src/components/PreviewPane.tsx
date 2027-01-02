@@ -15,9 +15,13 @@ import { useCv, type PreviewMode } from "./useWorkspace";
 const A4_W = (210 * 96) / 25.4;
 const A4_H = (297 * 96) / 25.4;
 
+/** The parts of the top of the CV have no `data-node` of their own. */
+const TOP_PARTS: Record<string, string> = { name: ".zeta-name", headline: ".zeta-headline", contact: ".zeta-contacts" };
+
 const PANE: Record<PreviewMode, string> = {
   side: "sticky top-(--header) h-[calc(100dvh-var(--header))] overflow-auto bg-[#e6e6eb] px-8 py-6",
   inline: "relative flex h-[32dvh] items-center justify-center overflow-hidden bg-[#e6e6eb] py-3",
+  strip: "relative h-[26dvh] overflow-hidden bg-[#e6e6eb] px-4",
   page: "relative mx-auto w-full max-w-[600px] px-4",
   full: "fixed inset-0 z-50 flex flex-col bg-[#e6e6eb]",
   hidden: "invisible fixed start-[-300vw] top-0 w-screen",
@@ -28,6 +32,7 @@ export function PreviewPane() {
   const cv = useCv();
   const { shownDoc, previewMode: mode, template, accent, vars, pageMode, paneRef, sheetRef } = cv;
   const frameRef = useRef<HTMLDivElement | null>(null);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const [scale, setScale] = useState(0.7);
   const [height, setHeight] = useState(A4_H);
@@ -88,7 +93,26 @@ export function PreviewPane() {
     };
   }, [mode, guided, isDraft]);
 
-  const editable = mode === "side" && !isDraft;
+  // What Karim just changed, in yellow and in sight. As an attribute, because the sheet stays as it is.
+  const marks = nav.panel?.section === "chat" ? cv.chat.marks.join(" ") : "";
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    if (!sheet || !marks) return;
+    const parts = marks.split(" ").flatMap((mark) => sheet.querySelector(TOP_PARTS[mark] ?? `[data-node="${mark}"]`) ?? []);
+    parts.forEach((part) => part.setAttribute("data-changed", ""));
+    const pane = mode === "strip" ? wrapperRef.current : mode === "side" ? paneRef.current : null;
+    if (pane && parts[0]) {
+      const [at, room] = [parts[0].getBoundingClientRect(), pane.getBoundingClientRect()];
+      if (at.top < room.top || at.bottom > room.bottom || mode === "strip") {
+        const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        pane.scrollTo({ top: pane.scrollTop + at.top - room.top - (room.height - at.height) / 2, behavior: still ? "auto" : "smooth" });
+      }
+    }
+    return () => parts.forEach((part) => part.removeAttribute("data-changed"));
+  }, [marks, mode, shownDoc, template, vars, scale, sheetRef, paneRef]);
+
+  // Karim's changes point at places on the CV, so it has to stand still while he reads.
+  const editable = mode === "side" && !isDraft && cv.busy !== "edit";
   const isFinal = !cv.isBlank && (nav.step === "design" || nav.step === "done");
   const shownHeight = mode === "inline" ? A4_H : height;
 
@@ -196,13 +220,18 @@ export function PreviewPane() {
       {/* One wrapper in every mode, so changing mode never rebuilds the sheet. */}
       <div
         key="scroll"
-        ref={mode === "full" ? paneRef : undefined}
+        ref={(el) => {
+          wrapperRef.current = el;
+          if (mode === "full") paneRef.current = el;
+        }}
         data-asking={asking && partOf(asking, cv.answers)}
-        className={mode === "full" ? "min-h-0 flex-1 overflow-auto p-3" : "zeta-print-frame"}
+        className={
+          mode === "full" ? "min-h-0 flex-1 overflow-auto p-3" : mode === "strip" ? "zeta-print-frame h-full overflow-hidden py-3" : "zeta-print-frame"
+        }
       >
         {page}
       </div>
-      {(mode === "inline" || mode === "page") && (
+      {(mode === "inline" || mode === "strip" || mode === "page") && (
         <button
           type="button"
           onClick={() => cv.go({ ...nav, preview: true })}

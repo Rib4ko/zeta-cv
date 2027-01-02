@@ -230,6 +230,14 @@ input[type="range"].ios-slider::-moz-range-thumb {
     box-shadow: 0 0 0 5px rgb(255 216 77 / 0.35);
   }
 }
+/* What Karim just changed. */
+@media screen {
+  [data-changed] {
+    border-radius: 3px;
+    background: rgb(255 216 77 / 0.5);
+    box-shadow: 0 0 0 4px rgb(255 216 77 / 0.5);
+  }
+}
 /* Take no room while measuring. `display: none` would throw the cursor out of the field in use. */
 .zeta-measure .zeta-ghost {
   position: absolute !important;

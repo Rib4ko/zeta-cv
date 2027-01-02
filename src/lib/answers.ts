@@ -246,7 +246,7 @@ const lower = (text: string) => (/^\p{Lu}\p{Ll}/u.test(text) ? text.charAt(0).to
 export const STRENGTHS: Record<ResumeLanguage, string> = { fr: "Savoir-faire", en: "Skills", ar: "مهارات عملية" };
 
 /** The trade a job title belongs to, when it is one of ours. */
-const tradeOf = (role: string, language: ResumeLanguage): Trade | null =>
+export const tradeOf = (role: string, language: ResumeLanguage): Trade | null =>
   TRADE_IDS.find((id) => (TRADES[id][language] as string[]).some((title) => mentions(role, title))) ?? null;
 
 /**

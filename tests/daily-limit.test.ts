@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { cookieFor, COUNT_COOKIE, CVS_A_DAY, dayInMorocco, finishedToday, mayAsk, REQUESTS_A_DAY, type DayStore } from "@/lib/daily-limit";
+import { cookieFor, COUNT_COOKIE, CVS_A_DAY, dayInMorocco, finishedToday, mayAsk, mayTell, MESSAGE_COOKIE, MESSAGES_A_DAY, MESSAGES_FOR_ALL, REQUESTS_A_DAY, type DayStore } from "@/lib/daily-limit";
 
 const NOON = new Date("2026-12-31T12:00:00Z");
 const TOMORROW = new Date("2027-01-01T12:00:00Z");
@@ -29,6 +29,14 @@ describe("counting the day's CVs", () => {
     expect([...kept.keys()].join()).not.toContain("1.2.3.4");
   });
 
+  it("lets Karim rest after many messages from everybody, until the next day", async () => {
+    const { store } = memory();
+    for (let i = 0; i < MESSAGES_FOR_ALL; i++) expect(await mayTell(store, NOON)).toBe(true);
+    expect(await mayTell(store, NOON)).toBe(false);
+    expect(await mayAsk(store, "1.2.3.4", "s", NOON)).toBe(true);
+    expect(await mayTell(store, TOMORROW)).toBe(true);
+  });
+
   it("lets people go on when the counter is down", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const broken: DayStore = { get: async () => Promise.reject(new Error("down")), set: async () => {} };
@@ -36,8 +44,9 @@ describe("counting the day's CVs", () => {
   });
 });
 
-const { improveCv, store } = vi.hoisted(() => ({ improveCv: vi.fn(), store: { current: new Map<string, unknown>() } }));
+const { improveCv, readEdit, store } = vi.hoisted(() => ({ improveCv: vi.fn(), readEdit: vi.fn(), store: { current: new Map<string, unknown>() } }));
 vi.mock("@/lib/llm/improve", () => ({ improveCv }));
+vi.mock("@/lib/llm/edit", () => ({ readEdit }));
 vi.mock("@vercel/functions", () => ({
   getCache: () => ({ get: async (k: string) => store.current.get(k) ?? null, set: async (k: string, v: unknown) => void store.current.set(k, v) }),
 }));
@@ -85,4 +94,50 @@ describe("asking for a CV", async () => {
     expect(improveCv).toHaveBeenCalledTimes(REQUESTS_A_DAY);
     expect((await ask(undefined, "5.6.7.8")).status).toBe(200);
   });
+});
+
+describe("telling Karim what to change", async () => {
+  const { POST } = await import("@/app/api/tailor/route");
+  const { SAMPLE_RESUMES } = await import("@/lib/schema");
+  const tell = (count = 0, message = "zid Word", finished = 0) =>
+    POST(
+      new NextRequest("http://localhost/api/tailor", {
+        method: "POST",
+        headers: {
+          "x-real-ip": "1.2.3.4",
+          cookie: `${MESSAGE_COOKIE}=${cookieFor(count, new Date())}; ${COUNT_COOKIE}=${cookieFor(finished, new Date())}`,
+        },
+        body: JSON.stringify({ task: "edit", message, doc: SAMPLE_RESUMES.fr }),
+      })
+    );
+  const changes = { kind: "change", refused: false, edits: [{ do: "skill", text: "Un nouvel outil" }] };
+  const cookie = (res: Response) => res.headers.get("set-cookie");
+
+  beforeEach(() => {
+    store.current.clear();
+    readEdit.mockReset().mockResolvedValue(changes);
+  });
+
+  it("counts a message that changed something, and not as a CV", async () => {
+    const res = await tell(3);
+    expect(await res.json()).toEqual({ edit: changes });
+    expect(cookie(res)).toContain(`${MESSAGE_COOKIE}=${cookieFor(4, new Date())}`);
+    expect(cookie(res)).not.toContain(COUNT_COOKIE);
+  });
+
+  it("does not count one that failed or changed nothing", async () => {
+    for (const nothing of [{ error: "failed" }, { ...changes, edits: [] }, { kind: "other", refused: false, edits: [] }]) {
+      readEdit.mockResolvedValue(nothing);
+      expect(cookie(await tell())).toBeNull();
+    }
+  });
+
+  it("stops after the last one, but still makes CVs", async () => {
+    const res = await tell(MESSAGES_A_DAY);
+    expect([res.status, await res.json()]).toEqual([429, { error: "limit" }]);
+    expect(readEdit).not.toHaveBeenCalled();
+    expect((await tell(0, "zid Word", CVS_A_DAY)).status).toBe(200);
+  });
+
+  it("does not take a whole text", async () => expect((await tell(0, "a".repeat(501))).status).toBe(400));
 });

@@ -78,6 +78,7 @@ import { slugifyFilename } from "@/lib/utils";
 import { countStep } from "@/lib/visits";
 import { ownText } from "@/lib/versions";
 import { EDIT_BAR_ID, pathAtDepth, pathDepth, type SheetSelection } from "./resume/SheetEditor";
+import { useKarimChat } from "./useKarimChat";
 import { screen, useNav, type Nav, type Panel } from "./useNav";
 
 /** The uncropped upload plus the crop chosen for it, so a photo can be re-cropped later. */
@@ -86,7 +87,7 @@ interface PhotoSource {
   crop: PhotoCrop;
 }
 
-export type Busy = "opening" | "import" | "improve" | "experience" | "story" | "export";
+export type Busy = "opening" | "import" | "improve" | "experience" | "story" | "edit" | "export";
 
 type CvAnswer = Extract<TailorResponse, { document: ResumeDocument }>;
 
@@ -119,21 +120,24 @@ function useMediaQuery(query: string): boolean {
 }
 
 /**
- * Where the CV is shown: beside the form, as a small page above it, as wide as the phone, over the
- * whole screen, or nowhere. Even then it stays laid out, because the one-page fit measures the real sheet.
+ * Where the CV is shown: beside the form, as a small page above it, as a strip that shows one part of
+ * it, as wide as the phone, over the whole screen, or nowhere. Even then it stays laid out, because the one-page fit measures the real sheet.
  */
-export type PreviewMode = "side" | "inline" | "page" | "full" | "hidden";
+export type PreviewMode = "side" | "inline" | "strip" | "page" | "full" | "hidden";
 
 /** The CV is shown where it helps: next to the form on computers, above the choices on phones. */
 function previewMode(at: { isDesktop: boolean; nav: Nav; isBlank: boolean; guided: boolean }): PreviewMode {
   const { step, preview, panel } = at.nav;
   // Karim's questions fill in the CV, so it stands beside them. On phones it is one tap away.
   if (panel?.section === "ask") return at.isDesktop ? "side" : preview ? "full" : "hidden";
-  if (step === "done" && at.isBlank) return "hidden";
+  // With everything taken away there is still a way back in the chat.
+  const isChat = step === "done" && panel?.section === "chat";
+  if (step === "done" && at.isBlank && !isChat) return "hidden";
   if (at.isDesktop) {
     return step === "details" || step === "design" || step === "done" ? "side" : "hidden";
   }
   if (preview) return "full";
+  if (isChat) return "strip";
   if (step === "done" && at.guided) return "page";
   return step === "design" || step === "done" ? "inline" : "hidden";
 }
@@ -704,7 +708,7 @@ export function useWorkspace(guided = false) {
 
   /** The AI's answer, or null when it failed (the reason is on screen) or was cancelled. */
   const ask = async <T extends TailorResponse = CvAnswer>(
-    task: "import" | "improve" | "experience" | "story",
+    task: "import" | "improve" | "experience" | "story" | "edit",
     body: object,
     messages: Partial<Record<TailorError, string>> = {}
   ): Promise<T | null> => {
@@ -867,6 +871,26 @@ export function useWorkspace(guided = false) {
     setUndo(null);
     window.scrollTo(0, 0);
   };
+
+  const chat = useKarimChat({
+    cvId,
+    doc,
+    latest: () => {
+      commitActiveField();
+      return snapshotRef.current.doc;
+    },
+    setDoc: (next) => {
+      flushSync(() => setDoc(next));
+      setUndo(null);
+    },
+    ask: (body) =>
+      ask<Extract<TailorResponse, { edit: unknown }>>("edit", body, {
+        limit: t.guided.chat.limit,
+        usedUp: t.guided.chat.rest,
+        invalid: t.errors.failed,
+      }),
+    onLost: () => setProblem(t.errors.failed),
+  });
 
   /** Something from the job post that the user says is true. */
   const addFromPost = (ask: Pick<JobAsk, "cv" | "kind">) => {
@@ -1093,6 +1117,7 @@ export function useWorkspace(guided = false) {
     showAgain,
     wordExperience,
     addExperience,
+    chat,
     approveCheck,
     isPutOff,
     putOff,

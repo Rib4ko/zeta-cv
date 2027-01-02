@@ -295,7 +295,7 @@ function Tick({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 }
 
 /** What they did or can do, to tick. Nothing is ticked before they do it themselves. */
-function TickList({ label, lines, did, onChange }: { label: string; lines: TickLine[]; did: string[]; onChange: (did: string[]) => void }) {
+export function TickList({ label, lines, did, onChange }: { label: string; lines: TickLine[]; did: string[]; onChange: (did: string[]) => void }) {
   const { lang } = useI18n();
   return (
     <div role="group" aria-label={label} className="divide-y divide-line overflow-hidden rounded-[14px] bg-surface">

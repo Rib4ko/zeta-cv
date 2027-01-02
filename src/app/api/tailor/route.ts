@@ -2,9 +2,21 @@ import { getCache } from "@vercel/functions";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { MAX_EARLIER, MAX_STORY, type Told } from "@/lib/answers";
-import { cookieFor, COUNT_COOKIE, CVS_A_DAY, DAY_IN_SECONDS, finishedToday, mayAsk } from "@/lib/daily-limit";
+import { applyEdits, MAX_MESSAGE } from "@/lib/cv-edits";
+import {
+  cookieFor,
+  COUNT_COOKIE,
+  CVS_A_DAY,
+  DAY_IN_SECONDS,
+  finishedToday,
+  mayAsk,
+  mayTell,
+  MESSAGE_COOKIE,
+  MESSAGES_A_DAY,
+} from "@/lib/daily-limit";
 import { isBlankResume } from "@/lib/edit-resume";
 import { IMPORT_FILE_TYPES, MAX_IMPORT_PICTURES, MAX_IMPORT_TEXT, MIN_IMPORT_TEXT } from "@/lib/import-limits";
+import { readEdit, type EditAnswer } from "@/lib/llm/edit";
 import { askGemini } from "@/lib/llm/gemini";
 import { askGroq } from "@/lib/llm/groq";
 import { improveCv } from "@/lib/llm/improve";
@@ -81,6 +93,13 @@ const RequestSchema = z.discriminatedUnion("task", [
     studies: z.string().trim().max(300),
     language: LanguageSchema,
   }),
+  /** What somebody wants changed on their CV. It comes without their name, contact details or photo. */
+  z.object({
+    task: z.literal("edit"),
+    message: z.string().trim().min(1).max(MAX_MESSAGE),
+    before: z.array(z.object({ said: z.string().max(MAX_MESSAGE), did: z.string().max(1_500) })).max(2).default([]),
+    doc: ResumeDocumentSchema,
+  }),
 ]);
 
 /** The app turns these into a message in the user's language. */
@@ -90,6 +109,7 @@ export type TailorResponse =
   | { document: ResumeDocument; missing: string[]; hidden?: HiddenPart[]; offer?: JobOffer }
   | { experience: WordedExperience }
   | { told: Told }
+  | { edit: EditAnswer }
   | { error: TailorError };
 
 const MAX_BODY = 200_000;
@@ -117,12 +137,13 @@ export async function POST(req: NextRequest) {
   const now = new Date();
   const finished = finishedToday(req.cookies.get(COUNT_COOKIE)?.value, now);
   if ((args.task === "improve" || args.task === "story") && finished >= CVS_A_DAY) return fail("limit");
+  const messages = finishedToday(req.cookies.get(MESSAGE_COOKIE)?.value, now);
+  if (args.task === "edit" && messages >= MESSAGES_A_DAY) return fail("limit");
   const address = req.headers.get("x-real-ip") ?? "";
   if (!(await mayAsk(getCache(), address, process.env.GEMINI_API_KEY ?? "", now))) return fail("usedUp");
-  /** The AI finished a CV, so that is one more for today. */
-  const finish = (body: TailorResponse) => {
+  const counted = (body: TailorResponse, cookie: string, count: number) => {
     const res = answer(body);
-    res.cookies.set(COUNT_COOKIE, cookieFor(finished + 1, now), {
+    res.cookies.set(cookie, cookieFor(count, now), {
       httpOnly: true,
       sameSite: "lax",
       secure: Boolean(process.env.VERCEL),
@@ -131,6 +152,8 @@ export async function POST(req: NextRequest) {
     });
     return res;
   };
+  /** The AI finished a CV, so that is one more for today. */
+  const finish = (body: TailorResponse) => counted(body, COUNT_COOKIE, finished + 1);
 
   if (args.task === "improve") {
     const result = await improveCv(args);
@@ -143,6 +166,14 @@ export async function POST(req: NextRequest) {
   if (args.task === "story") {
     const result = await readStory(args);
     return "error" in result ? fail(result.error) : finish({ told: result });
+  }
+  if (args.task === "edit") {
+    if (!(await mayTell(getCache(), now))) return fail("usedUp");
+    const result = await readEdit(args);
+    if ("error" in result) return fail(result.error);
+    // Only a message that does something counts. To a question back, people have to be able to answer.
+    const does = applyEdits(args.doc, result.edits).done.length > 0 || result.edits.some((e) => e.do === "line");
+    return does ? counted({ edit: result }, MESSAGE_COOKIE, messages + 1) : answer({ edit: result });
   }
   const { sourceText, files, language } = args;
   const hasText = sourceText.length >= MIN_IMPORT_TEXT;

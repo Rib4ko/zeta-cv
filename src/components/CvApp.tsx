@@ -65,7 +65,8 @@ export function CvApp({ guided = false }: { guided?: boolean }) {
         >
           <StepScreen key={`${nav.step}.${nav.panel?.section}.${nav.panel?.index}.${nav.panel?.job}`} />
         </div>
-        <div className={cn("order-1 min-w-0 lg:order-2", mode === "inline" && "sticky top-(--header) z-10")}>
+        {/* On phones the header scrolls away, so the small CV stays at the very top. */}
+        <div className={cn("order-1 min-w-0 lg:order-2", (mode === "inline" || mode === "strip") && "sticky top-0 z-10")}>
           {mode === "page" && <ReadyTitle />}
           <PreviewPane />
         </div>

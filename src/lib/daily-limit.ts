@@ -9,7 +9,16 @@ export const CVS_A_DAY = 25;
  */
 export const REQUESTS_A_DAY = 100;
 
+/** Messages to Karim that changed the CV, for one person in a day. */
+export const MESSAGES_A_DAY = 10;
+/**
+ * Messages to Karim from everybody in a day. Google's free service answers about 500 requests, and
+ * making a CV has to go on when many people are chatting. About, because this count may lose some.
+ */
+export const MESSAGES_FOR_ALL = 250;
+
 export const COUNT_COOKIE = "zeta_cv_today";
+export const MESSAGE_COOKIE = "zeta_cv_messages";
 export const DAY_IN_SECONDS = 86_400;
 
 /** Forgets what it holds after a while. May lose something earlier. */
@@ -29,6 +38,22 @@ export function finishedToday(cookie: string | undefined, now: Date): number {
 
 export const cookieFor = (finished: number, now: Date): string => `${dayInMorocco(now)}.${finished}`;
 
+/** Counts one more, and says whether it is still within `most`. */
+async function countUp(store: DayStore, key: string, most: number): Promise<boolean> {
+  try {
+    const before = Number(await store.get(key)) || 0;
+    if (before >= most) return false;
+    await store.set(key, before + 1, { ttl: DAY_IN_SECONDS });
+  } catch (error) {
+    // Better to help too often than to turn everybody away while the counter is down.
+    console.error("[limit]", error);
+  }
+  return true;
+}
+
+/** Counts one more message to Karim, and says whether he still answers today. */
+export const mayTell = (store: DayStore, now: Date): Promise<boolean> => countUp(store, `messages-${dayInMorocco(now)}`, MESSAGES_FOR_ALL);
+
 /**
  * Counts one more request from this connection, and says whether it may go on. The address itself is
  * never kept, only a code made from it that is another one every day.
@@ -36,13 +61,5 @@ export const cookieFor = (finished: number, now: Date): string => `${dayInMorocc
 export async function mayAsk(store: DayStore, address: string, secret: string, now: Date): Promise<boolean> {
   if (!address) return true;
   const key = `ai-${createHash("sha256").update(`${dayInMorocco(now)}|${address}|${secret}`).digest("hex").slice(0, 32)}`;
-  try {
-    const before = Number(await store.get(key)) || 0;
-    if (before >= REQUESTS_A_DAY) return false;
-    await store.set(key, before + 1, { ttl: DAY_IN_SECONDS });
-  } catch (error) {
-    // Better to help too often than to turn everybody away while the counter is down.
-    console.error("[limit]", error);
-  }
-  return true;
+  return countUp(store, key, REQUESTS_A_DAY);
 }

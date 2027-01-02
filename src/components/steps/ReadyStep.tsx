@@ -13,6 +13,7 @@ import { useT } from "@/lib/i18n/context";
 import { canSharePdf } from "@/lib/share";
 import { TooLong } from "./DesignStep";
 import { DoneStep } from "./DoneStep";
+import { KarimChat, TellKarim } from "./KarimChat";
 import { ReadyChoices } from "./ReadyChoices";
 
 /** On phones the CV comes right under its title, so the title stands with the CV. */
@@ -34,6 +35,7 @@ export function ReadyStep() {
   const t = useT();
   const cv = useCv();
   const [canSend] = useState(canSharePdf);
+  if (cv.nav.panel?.section === "chat") return <KarimChat />;
   if (cv.isBlank) return <DoneStep />;
   const exporting = cv.busy === "export";
   const texts = t.guided.ready;
@@ -67,6 +69,7 @@ export function ReadyStep() {
         </div>
       }
     >
+      <TellKarim />
       <PhotoHolder quiet />
       <TooLong />
       <ChecksToMake />

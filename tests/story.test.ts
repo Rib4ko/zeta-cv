@@ -81,6 +81,12 @@ describe("reading somebody's own words", () => {
     ["3 ans", "khdemt 3am f garage", "1 an"],
     ["3 ans", "khdemt 3amayn f garage", "2 ans"],
     ["3 ans", "khdemt tlata d snin f garage", "3 ans"],
+    ["trois ans", "khdemt 3 snin f garage", "3 ans"],
+    ["5 ans", "khdemt khamsa d snin f garage", "5 ans"],
+    ["1 an", "j'ai travaillé un an dans un garage", "1 an"],
+    ["2 mois", "j'ai travaillé deux mois dans un garage", "2 mois"],
+    ["5 ans", "khdemt 3am f garage", ""],
+    ["4 ans", "khdemt chi snin f garage", ""],
     ["6 mois", "khdemt 6 mois f garage", "6 mois"],
     ["6 mois 2024", "khdemt 6 mois f garage 2024", "2024 (6 mois)"],
     ["5 ans", "khdemt f garage", ""],
@@ -89,7 +95,7 @@ describe("reading somebody's own words", () => {
     ["mn 2019 7ta 2021", "khdemt f garage mn 2019 7ta 2021", "2019 - 2021"],
     ["2019 حتى 2021", "khdemt f garage 2019 حتى 2021", "2019 - 2021"],
   ])("writes %s from “%s” as “%s”", async (period, story, expected) => {
-    const told = await read({ jobs: [{ ...JOB, said: "khdemt", period, lines: [] }], summary: "" }, { story });
+    const told = await read({ jobs: [{ ...JOB, said: "garage", period, lines: [] }], summary: "" }, { story });
     expect(told.jobs[0].period).toBe(expected);
   });
 
