@@ -49,7 +49,8 @@ const CASES: Case[] = [
   ["j'ai le permis B et je parle un peu espagnol", "certificate Permis B, language Espagnol (notions)"],
   ["supprime le travail de serveuse", "removes J2"],
   ["réécris tout mon cv", "rewrite"],
-  ["حولو للعربية", "translate"],
+  ["حولو للعربية", "translate to ar"],
+  ["traduis mon cv en espagnol", "translate, no language"],
   ["raccourcis mon CV", "shorter"],
   ["salit licence f droit f Rabat 2022", "study Licence en droit, Rabat, 2022"],
   ["reformule la ligne encaissement", "J1.2 in other words, or refused"],
@@ -70,7 +71,7 @@ for (let i = 0; i < cases.length; i += 3) {
     if ("error" in answer) return `✗ ${message}\n    ${answer.error}`;
     const { done } = applyEdits(args.doc, answer.edits);
     const open = answer.edits.filter((e) => e.do === "line" && e.job === null).map((e) => (e.do === "line" ? e.text : ""));
-    return `• ${message}\n    wanted: ${expected}\n    got:    ${answer.kind}${answer.refused ? " (something refused)" : ""} | ${say(done)}${open.length ? ` | which job? ${open.join("; ")}` : ""}`;
+    return `• ${message}\n    wanted: ${expected}\n    got:    ${answer.kind}${answer.to ? ` to ${answer.to}` : ""}${answer.refused ? " (something refused)" : ""} | ${say(done)}${open.length ? ` | which job? ${open.join("; ")}` : ""}`;
   });
   lines.push(...(await Promise.all(some)));
 }

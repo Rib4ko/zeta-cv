@@ -4,15 +4,17 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { ArrowUp, Loader2 } from "lucide-react";
 import { Screen } from "@/components/Screen";
 import { Button, Problem } from "@/components/ui";
-import type { ChatTurn } from "@/components/useKarimChat";
+import { isChange, type ChatTurn } from "@/components/useKarimChat";
 import { screen } from "@/components/useNav";
 import { useCv } from "@/components/useWorkspace";
 import { tradeOf } from "@/lib/answers";
 import { jobsToChoose, MAX_MESSAGE, type Done } from "@/lib/cv-edits";
 import { hasText } from "@/lib/edit-resume";
+import { UI_LANGUAGES } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/context";
 import { tasksOf } from "@/lib/trade-tasks";
 import { cn, plain } from "@/lib/utils";
+import { otherLanguage, type WholeKind } from "@/lib/whole-cv";
 import { TickList } from "./AskSteps";
 import { PrivacyLink } from "./StartStep";
 
@@ -52,7 +54,9 @@ export function KarimChat() {
   const [text, setText] = useState("");
   const texts = t.guided.chat;
   const { turns } = cv.chat;
-  const reading = cv.busy === "edit";
+  const working = cv.busy === "improve";
+  const reading = cv.busy === "edit" || working;
+  const other = otherLanguage(cv.doc.language);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -66,6 +70,10 @@ export function KarimChat() {
     // On a phone the keyboard would hide what Karim says.
     if (!cv.isDesktop) field.current?.blur();
     window.scrollTo(0, 0);
+  };
+  /** These say all there is to say, so a tap is enough. */
+  const change = async (kind: WholeKind, said: string) => {
+    if (await cv.chat.whole(kind, kind === "translate" ? other : undefined, said)) window.scrollTo(0, 0);
   };
   const start = (words: string) => {
     const isStarter = texts.starters.some((x) => x === text.trim());
@@ -116,18 +124,33 @@ export function KarimChat() {
           {reading ? (
             <p className="mt-3 flex min-h-11 items-center gap-2.5 px-1 text-[16px]">
               <Loader2 className="h-5 w-5 shrink-0 animate-spin text-tint" aria-hidden="true" />
-              <span role="status" className="flex-1">{texts.reading}</span>
+              <span role="status" className="flex-1">{working ? texts.working : texts.reading}</span>
               <button type="button" onClick={cv.cancel} className="min-h-11 px-2 font-medium text-tint">
                 {t.common.cancel}
               </button>
             </p>
           ) : (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {texts.starters.map((words) => (
-                <button key={words} type="button" disabled={cv.busy !== null} onClick={() => start(words)} className={CHIP}>
-                  {words}…
-                </button>
-              ))}
+            <div className="mt-3 space-y-2">
+              <div className="flex flex-wrap gap-2">
+                {texts.starters.map((words) => (
+                  <button key={words} type="button" disabled={cv.busy !== null} onClick={() => start(words)} className={CHIP}>
+                    {words}…
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {(
+                  [
+                    ["rewrite", texts.rewrite],
+                    ["shorter", texts.shorter],
+                    ["translate", texts.into[other]],
+                  ] as const
+                ).map(([kind, said]) => (
+                  <button key={kind} type="button" disabled={cv.busy !== null} onClick={() => void change(kind, said)} className={CHIP}>
+                    {said}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </form>
@@ -152,12 +175,18 @@ export function KarimChat() {
   );
 }
 
+/** More than this pushes the way back out of sight. */
+const FEW = 3;
+
 function Answer({ turn, isNewest }: { turn: ChatTurn; isNewest: boolean }) {
   const t = useT();
   const cv = useCv();
   const photo = useRef<HTMLInputElement | null>(null);
   const texts = t.guided.chat;
+  const [showAll, setShowAll] = useState(false);
   const canUndo = cv.chat.undoId === turn.id;
+  const shown = showAll || turn.done.length <= FEW + 1 ? turn.done : turn.done.slice(0, FEW);
+  const asksLanguage = isNewest && !turn.undone && turn.reply === "translate" && !isChange(turn);
   const asksWhich = isNewest && !turn.undone && turn.waiting.length > 0;
 
   const say = (): string => {
@@ -165,23 +194,43 @@ function Answer({ turn, isNewest }: { turn: ChatTurn; isNewest: boolean }) {
     switch (turn.reply) {
       case "changed": return texts.done;
       case "rewrite":
-      case "shorter":
-      case "translate": return texts.whole;
+      case "shorter": return texts.lines(turn.done.length);
+      case "translate": return isChange(turn) ? texts.nowIn[turn.after.language] : texts.language;
       default: return turn.waiting.length ? texts.which : texts[turn.reply];
     }
   };
 
   return (
     <div className="space-y-3 rounded-[18px] bg-surface px-4 py-3.5 text-[17px] leading-snug">
-      <p role={isNewest ? "status" : undefined} className={cn(turn.reply === "changed" && !turn.undone && "font-semibold")}>
+      <p role={isNewest ? "status" : undefined} className={cn(isChange(turn) && !turn.undone && "font-semibold")}>
         {say()}
       </p>
       {!turn.undone && turn.done.length > 0 && (
         <ul className="space-y-2">
-          {turn.done.map((done, i) => (
+          {shown.map((done, i) => (
             <Line key={i} done={done} />
           ))}
         </ul>
+      )}
+      {!turn.undone && shown.length < turn.done.length && (
+        <button type="button" onClick={() => setShowAll(true)} className="-my-1.5 block min-h-11 pe-4 text-start text-[16px] text-tint">
+          {t.job.showAll(turn.done.length)}
+        </button>
+      )}
+      {asksLanguage && (
+        <div role="group" aria-label={texts.language} className="flex flex-wrap gap-2">
+          {UI_LANGUAGES.filter((language) => language !== cv.doc.language).map((language) => (
+            <button
+              key={language}
+              type="button"
+              disabled={cv.busy !== null}
+              onClick={() => void cv.chat.whole("translate", language, texts.into[language])}
+              className={CHIP}
+            >
+              {texts.into[language]}
+            </button>
+          ))}
+        </div>
       )}
       {!turn.undone && turn.refused && turn.done.length > 0 && <p className="text-[15px] text-ink-2">{texts.partly}</p>}
       {asksWhich && (

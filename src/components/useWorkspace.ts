@@ -77,8 +77,9 @@ import { TEMPLATE_LAYOUTS } from "@/lib/templates";
 import { slugifyFilename } from "@/lib/utils";
 import { countStep } from "@/lib/visits";
 import { ownText } from "@/lib/versions";
+import { keepChecks, planWhole, withPerson, type WholeKind } from "@/lib/whole-cv";
 import { EDIT_BAR_ID, pathAtDepth, pathDepth, type SheetSelection } from "./resume/SheetEditor";
-import { useKarimChat } from "./useKarimChat";
+import { useKarimChat, type WholeCv } from "./useKarimChat";
 import { screen, useNav, type Nav, type Panel } from "./useNav";
 
 /** The uncropped upload plus the crop chosen for it, so a photo can be re-cropped later. */
@@ -835,6 +836,25 @@ export function useWorkspace(guided = false) {
     countStep("cv-written");
   };
 
+  /** What came of `before`, to go back to and to start the next version from. */
+  const improvementFrom = (
+    answer: CvAnswer,
+    { before, after, last, level, post }: { before: ResumeDocument; after: ResumeDocument; last: AutosaveState["improvement"]; level: ChangeLevel; post: string }
+  ): NonNullable<AutosaveState["improvement"]> => {
+    // The same job post always asks for the same things, so the score moves only when the CV does.
+    const known = last?.offer && last.post === post && last.after.language === after.language ? last.offer : null;
+    const offer = answer.offer?.asks.length ? answer.offer : null;
+    return {
+      before,
+      after,
+      missing: answer.missing,
+      level,
+      hidden: answer.hidden ?? [],
+      offer: known ? { ...(offer ?? known), title: known.title, asks: known.asks, fits: [...new Set([...known.fits, ...(offer?.fits ?? [])])] } : offer,
+      post,
+    };
+  };
+
   /** Always starts from the user's own text, so trying several versions never piles up changes. */
   const improve = async (wanted: ChangeLevel = level) => {
     commitActiveField();
@@ -856,20 +876,22 @@ export function useWorkspace(guided = false) {
     const after = { ...answer.document, basics: { ...answer.document.basics, photoDataUrl } };
     setLevel(wanted);
     setDoc(after);
-    // The same job post always asks for the same things, so the score moves only when the CV does.
-    const known = last?.offer && last.post === jobDescription && last.after.language === after.language ? last.offer : null;
-    const offer = answer.offer?.asks.length ? answer.offer : null;
-    setImprovement({
-      before,
-      after,
-      missing: answer.missing,
-      level: wanted,
-      hidden: answer.hidden ?? [],
-      offer: known ? { ...(offer ?? known), title: known.title, asks: known.asks, fits: [...new Set([...known.fits, ...(offer?.fits ?? [])])] } : offer,
-      post: jobDescription,
-    });
+    setImprovement(improvementFrom(answer, { before, after, last, level: wanted, post: jobDescription }));
     setUndo(null);
     window.scrollTo(0, 0);
+  };
+
+  /** Karim writes the whole CV again, makes it shorter or puts it in another language. */
+  const changeWhole = async (kind: WholeKind, to?: ResumeLanguage): Promise<WholeCv | null> => {
+    const { doc: now, improvement: last } = snapshotRef.current;
+    const plan = planWhole(kind, to, now, last);
+    if ("ready" in plan) return { doc: plan.ready, improvement: null };
+    const answer = await ask<CvAnswer>("improve", plan.body, { invalid: t.errors.failed });
+    if (!answer) return null;
+    const after = withPerson(answer.document, now);
+    // Fewer words are still the same version of the CV, with the same score.
+    if (kind === "shorter") return { doc: { ...after, aiChanges: keepChecks(after.aiChanges, now.aiChanges) }, improvement: last };
+    return { doc: after, improvement: improvementFrom(answer, { before: plan.base, after, last, level: plan.level, post: plan.post }) };
   };
 
   const chat = useKarimChat({
@@ -879,10 +901,15 @@ export function useWorkspace(guided = false) {
       commitActiveField();
       return snapshotRef.current.doc;
     },
-    setDoc: (next) => {
-      flushSync(() => setDoc(next));
+    setDoc: (next, version) => {
+      flushSync(() => {
+        setDoc(next);
+        if (version !== undefined) setImprovement(version);
+      });
       setUndo(null);
     },
+    improvement: () => snapshotRef.current.improvement,
+    change: changeWhole,
     ask: (body) =>
       ask<Extract<TailorResponse, { edit: unknown }>>("edit", body, {
         limit: t.guided.chat.limit,

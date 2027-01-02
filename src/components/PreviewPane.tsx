@@ -112,7 +112,7 @@ export function PreviewPane() {
   }, [marks, mode, shownDoc, template, vars, scale, sheetRef, paneRef]);
 
   // Karim's changes point at places on the CV, so it has to stand still while he reads.
-  const editable = mode === "side" && !isDraft && cv.busy !== "edit";
+  const editable = mode === "side" && !isDraft && cv.busy !== "edit" && cv.busy !== "improve";
   const isFinal = !cv.isBlank && (nav.step === "design" || nav.step === "done");
   const shownHeight = mode === "inline" ? A4_H : height;
 

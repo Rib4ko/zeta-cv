@@ -19,7 +19,7 @@ import { IMPORT_FILE_TYPES, MAX_IMPORT_PICTURES, MAX_IMPORT_TEXT, MIN_IMPORT_TEX
 import { readEdit, type EditAnswer } from "@/lib/llm/edit";
 import { askGemini } from "@/lib/llm/gemini";
 import { askGroq } from "@/lib/llm/groq";
-import { improveCv } from "@/lib/llm/improve";
+import { improveCv, shortenCv } from "@/lib/llm/improve";
 import { wordExperience, type WordedExperience } from "@/lib/llm/experience";
 import { readStory } from "@/lib/llm/story";
 import { normalizeLlmResume } from "@/lib/llm/normalize";
@@ -57,6 +57,8 @@ const RequestSchema = z.discriminatedUnion("task", [
     jobDescription: z.string().max(30_000).default(""),
     language: LanguageSchema,
     level: ChangeLevelSchema,
+    /** Only shortens and joins lines. The job post, language and level then play no part. */
+    shorter: z.boolean().default(false),
   }),
   /** Words an experience the user describes, for them to check and add. */
   z.object({
@@ -156,7 +158,7 @@ export async function POST(req: NextRequest) {
   const finish = (body: TailorResponse) => counted(body, COUNT_COOKIE, finished + 1);
 
   if (args.task === "improve") {
-    const result = await improveCv(args);
+    const result = args.shorter ? await shortenCv(args) : await improveCv(args);
     return "error" in result ? fail(result.error) : finish(result);
   }
   if (args.task === "experience") {

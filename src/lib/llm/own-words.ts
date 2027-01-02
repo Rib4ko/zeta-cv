@@ -65,8 +65,8 @@ function saidLength(length: string, clean: string, from: string, language: Resum
   const n = Number(numbers(clean)[0] ?? 0);
   return LASTS.test(from) && n > 0 && words.some((word) => SAID_NUMBER[n - 1]?.test(word));
 }
-/** "3 snin" is no French. Null when it is not a plain length of time. */
-function lengthIn(period: string, language: ResumeLanguage): string | null {
+/** "3 snin" is no French. Null when it is not a plain length of time, and empty when its unit is unknown. */
+export function lengthIn(period: string, language: ResumeLanguage): string | null {
   const word = ONE_WORD.find(([said]) => said.test(period));
   if (word) return LENGTH[language][word[2]](word[1]);
   const [, n, unit] = period.match(/^(\d{1,2}) ?(\p{L}+|\d\p{L}+)$/u) ?? [];

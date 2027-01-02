@@ -17,7 +17,9 @@ export function JobStep() {
   const cv = useCv();
   const [editing, setEditing] = useState(false);
   if (cv.nav.panel?.section === "new-job") return <AddExperience ask={cv.nav.panel.index} />;
-  if (cv.improvement && !editing) {
+  // On the guided page Karim can write the whole CV again, which is no answer to a job post.
+  const hasResult = cv.improvement !== null && (!cv.guided || hasText(cv.improvement.post));
+  if (hasResult && !editing) {
     return <ResultScreen key="result" onAgain={() => setEditing(true)} />;
   }
   return <Ask key="ask" onDone={() => setEditing(false)} />;

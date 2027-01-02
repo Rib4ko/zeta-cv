@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Told, ToldJob } from "../answers";
 import { problemsWith, styleProblems, type ClaimContext } from "../claim-check";
+import { oneSeller } from "../clean-cv";
 import { hasText } from "../edit-resume";
 import { inLanguage } from "../language";
 import type { ResumeLanguage } from "../schema";
@@ -113,7 +114,7 @@ export async function readStory(args: StoryArgs, askers?: Asker[]): Promise<Told
   const title = headline || args.wanted;
   /** The summary may also speak of what they ticked. */
   const facts = [source, tickedJob, ...ticked, ...earlier.flatMap((e) => [e.job, ...e.ticked])].filter(hasText).join("\n");
-  const summary = cleanPlainText(value.summary)
+  const summary = oneSeller(cleanPlainText(value.summary))
     .split(/(?<=[.!؟])\s+/)
     .filter((sentence) => {
       if (!hasText(sentence) || (QUALITY.test(sentence) && !QUALITY.test(facts))) return false;

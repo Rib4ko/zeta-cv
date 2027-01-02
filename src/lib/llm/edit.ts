@@ -4,7 +4,7 @@ import { readContact } from "../contact-words";
 import { cvWithNames, JOB_FIELDS, jobsToChoose, PROJECT_FIELDS, spotsOf, STUDY_FIELDS, textAt, type CvEdit, type Spot, type SpotField } from "../cv-edits";
 import { hasText } from "../edit-resume";
 import { inLanguage } from "../language";
-import type { ResumeDocument } from "../schema";
+import { LanguageSchema, type ResumeDocument, type ResumeLanguage } from "../schema";
 import { cleanPlainText, plain } from "../utils";
 import { asLine, isDarija, isIn, periodFrom, placeFrom, properName, QUALITY, saysNoMore, spoken } from "./own-words";
 import { editRequest } from "./prompts";
@@ -24,6 +24,8 @@ export interface EditArgs {
 
 export interface EditAnswer {
   kind: EditKind;
+  /** The language they want the whole CV in. */
+  to?: ResumeLanguage;
   edits: CvEdit[];
   /** The AI wanted to write something that the person did not say. */
   refused: boolean;
@@ -43,6 +45,7 @@ const ChangeSchema = z.object({
 type Change = z.infer<typeof ChangeSchema>;
 const EditSchema = z.object({
   kind: z.enum(EDIT_KINDS),
+  to: LanguageSchema.optional().catch(undefined),
   changes: z.array(z.unknown()).catch([]),
 });
 
@@ -87,7 +90,7 @@ export async function readEdit(args: EditArgs, askers?: Asker[]): Promise<EditAn
   const answer = await askLlm(
     editRequest({ message, before, cv: cvWithNames(doc), language }),
     (json) => {
-      const { kind, changes } = EditSchema.parse(json);
+      const { kind, to, changes } = EditSchema.parse(json);
       const usable = changes.flatMap((c): Change[] => {
         const parsed = ChangeSchema.safeParse(c);
         return parsed.success ? [parsed.data] : [];
@@ -95,13 +98,13 @@ export async function readEdit(args: EditArgs, askers?: Asker[]): Promise<EditAn
       if (changes.length && !usable.length) throw new Error("The answer has no change that can be read.");
       const written = usable.filter((c) => c.do !== "remove").map((c) => c.text);
       if (!written.filter(hasText).every((x) => inLanguage(x, language))) throw new Error("The answer is in the wrong language.");
-      return { kind, changes: usable.slice(0, MOST) };
+      return { kind, to, changes: usable.slice(0, MOST) };
     },
     askers
   );
   if (!answer.value) return { error: answer.error };
-  const { kind, changes } = answer.value;
-  if (kind !== "change" && !changes.length) return { kind, edits: [], refused: false };
+  const { kind, to, changes } = answer.value;
+  if (kind !== "change" && !changes.length) return { kind, edits: [], refused: false, ...(kind === "translate" && to ? { to } : {}) };
 
   const wasSaid = isIn(message);
   /** A place or a time may come from the message before, when this one goes on with it. */

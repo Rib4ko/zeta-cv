@@ -107,3 +107,9 @@ export function withoutHarm(doc: ResumeDocument): { doc: ResumeDocument; hidden:
   });
   return { doc: { ...doc, experience, projects }, hidden };
 }
+
+/**
+ * Google's models write "باعة", several sellers, where they mean "بائعة". Only where one person is meant.
+ */
+export const oneSeller = (summary: string) =>
+  summary.replace(/^باعة(?!\p{L})/u, "بائعة").replace(/(?<=(?:منصب|وظيفة|عمل) )ك?باعة(?!\p{L})/gu, "بائعة");

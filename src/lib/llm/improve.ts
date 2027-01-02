@@ -19,7 +19,7 @@ import {
   YEARS_OF_EXPERIENCE,
   type ClaimContext,
 } from "../claim-check";
-import { corrected, fixTypos, withoutFiller, withoutHarm } from "../clean-cv";
+import { corrected, fixTypos, oneSeller, withoutFiller, withoutHarm } from "../clean-cv";
 import { hasText, withoutBlanks } from "../edit-resume";
 import { detectLanguage, getDirection, inLanguage, isForeign } from "../language";
 import { formatPeriod, yearsOfWork } from "../periods";
@@ -41,12 +41,14 @@ import {
   labelsRequest,
   matchRequest,
   repairRequest,
+  shortenRequest,
   suspectsRequest,
   writeRequest,
   type Label,
   type Repair,
   type Suspect,
 } from "./prompts";
+import { lengthIn } from "./own-words";
 import { askLlm, type AiError } from "./provider";
 import type { Asker } from "./types";
 
@@ -166,7 +168,7 @@ export async function improveCv(args: ImproveArgs, askers?: Asker[]): Promise<Im
   const helpful = newField && uses.filter((u) => u.use === "high" || matches.some((m) => m.line === u.line)).map((u) => u.line);
 
   const written = await askLlm(
-    writeRequest({ cv, level, language, noJob, job: level === 5 && post ? { post, gaps, matches, helpful } : undefined }),
+    writeRequest({ cv, level, language, noJob, translating: translating !== null, job: level === 5 && post ? { post, gaps, matches, helpful } : undefined }),
     (j) => RewriteSchema.parse(j),
     askers
   );
@@ -237,6 +239,76 @@ export async function improveCv(args: ImproveArgs, askers?: Asker[]): Promise<Im
     ...leaveOutToo(document, [...harmful, ...hidden], raw, level === 0 ? [] : assumed(document.skills, post)),
     missing: missing.slice(0, 8),
     offer: found ? offerFrom(found, missing, post, doc, language) : undefined,
+  };
+}
+
+const ShortSchema = RewriteSchema.pick({ summary: true, lines: true });
+
+/** "وترتيب" and "للزبائن" are a small word and another one. */
+const apartInArabic = (text: string) => text.replace(/(?<!\p{L})لل(?=\p{L}{3})/gu, "ل ال").replace(/(?<!\p{L})و(?=\p{L}{3})/gu, "و ");
+/** "Accueil des clients et tenue de la caisse" names two tasks. */
+const tasksIn = (line: string) => apartInArabic(line).split(/[,;،]|\s(?:et|and|&|و)\s/u).map(stems).filter((words) => words.length);
+
+/** Every task of the old lines is still named in the new one, and nothing else is. */
+function saysTheSame(text: string, before: string[]): boolean {
+  const has = stems(apartInArabic(text));
+  return (
+    before.flatMap(tasksIn).every((words) => words.some((w) => has.includes(w))) &&
+    !wordsFromPost(apartInArabic(text), null, apartInArabic(before.join("\n"))).length
+  );
+}
+
+/**
+ * Makes a CV shorter in one request. A line gets shorter, or joins another one of the same job. What
+ * says something new, or loses a task or a figure, is thrown away, and the line stays as it was.
+ */
+export async function shortenCv({ doc: full }: Pick<ImproveArgs, "doc">, askers?: Asker[]): Promise<ImproveResult> {
+  const doc = withoutBlanks(full);
+  const { language } = doc;
+  const lines = linesOf(doc);
+  const source = resumeToText({ ...doc, basics: { ...doc.basics, phone: "", email: "", links: [] } });
+  const answer = await askLlm(shortenRequest(cvForAi(doc, lines, language), language), (j) => ShortSchema.parse(j), askers);
+  if (!answer.value) return { error: answer.error };
+  const context: ClaimContext = { source, gaps: [], named: [], skills: doc.skills.flatMap((s) => s.items), noJob: !doc.experience.length };
+  const isShorter = (text: string, before: string) => hasText(text) && text.length < before.length && inLanguage(text, language);
+
+  const changes: AiChange[] = [];
+  const note = (section: string, original: string, revised: string) =>
+    void changes.push({ section, target: "", original, revised, changeType: "rewritten", reason: "" });
+  const used = new Set<string>();
+  /** The new line stands where the first of its lines stood. */
+  const at = new Map<string, string>();
+  for (const { from, text } of answer.value.lines) {
+    const own = lines.filter((l) => from.includes(l.id));
+    const next = asLine(text);
+    const before = own.map((l) => l.text).join(" / ");
+    const sameEntry = own.length > 0 && own.every((l) => l.section === own[0].section && l.index === own[0].index && !used.has(l.id));
+    if (!sameEntry || !isShorter(next, before) || !saysTheSame(next, own.map((l) => l.text))) continue;
+    if (problemsWith(next, before, context).length || styleProblems(next, before).length) continue;
+    own.forEach((l) => used.add(l.id));
+    at.set(own[0].id, next);
+    note(own[0].section, before, next);
+  }
+  const textsOf = (section: Line["section"], index: number) =>
+    lines.filter((l) => l.section === section && l.index === index).flatMap((l) => at.get(l.id) ?? (used.has(l.id) ? [] : [l.text]));
+
+  const shorter = sentences(answer.value.summary);
+  const isFine =
+    isShorter(shorter, doc.summary) &&
+    !wordsFromPost(apartInArabic(shorter), null, apartInArabic(source)).length &&
+    !problemsWith(shorter, source, context, "summary").length;
+  if (isFine) note("summary", doc.summary, shorter);
+  return {
+    document: {
+      ...doc,
+      summary: isFine ? shorter : doc.summary,
+      experience: doc.experience.map((e, i) => ({ ...e, bullets: textsOf("experience", i) })),
+      projects: doc.projects.map((p, i) => ({ ...p, description: textsOf("projects", i).join(" ") })),
+      education: doc.education.map((e, i) => ({ ...e, details: textsOf("education", i).join(" ") })),
+      aiChanges: changes,
+    },
+    missing: [],
+    hidden: [],
   };
 }
 
@@ -640,7 +712,7 @@ const PAST_TENSE =
 
 /** The summary is the one text with full sentences. */
 const sentences = (text: string) => {
-  const clean = cleanPlainText(text);
+  const clean = oneSeller(cleanPlainText(text));
   return /[.!?؟]\s/.test(clean) && /[\p{L}\p{N})]$/u.test(clean) ? `${clean}.` : clean;
 };
 
@@ -826,6 +898,9 @@ function assemble(
     const sameNumbers = theirs.replace(/\D/g, "") === mine.replace(/\D/g, "");
     return hasText(theirs) && (sameNumbers || /[٠-٩]/.test(theirs)) ? theirs : capital(mine);
   };
+  /** "2 ans" is "سنتان", without a figure to compare, so the AI is not asked for it. */
+  const period = (id: string, mine: string) =>
+    (translated && lengthIn(mine, language)) || formatPeriod(label(id, mine), language);
   const changes: AiChange[] = [];
   const note = (section: string, target: string, before: string, after: string, problems: string[]) => {
     if (before === after || !hasText(after)) return;
@@ -842,7 +917,7 @@ function assemble(
 
   const headline =
     translated && level !== 5 && hasText(doc.basics.headline)
-      ? label("headline", doc.basics.headline)
+      ? oneSeller(label("headline", doc.basics.headline))
       : headlineFor(doc, draft.headline, level);
   note("basics", "", doc.basics.headline, headline, []);
   const summaryProblems = problemsWith(draft.summary, context.source, context, "summary");
@@ -869,10 +944,10 @@ function assemble(
 
   const experience = doc.experience.map((e, i) => ({
     ...e,
-    role: label(`job${i}.role`, e.role),
+    role: oneSeller(label(`job${i}.role`, e.role)),
     company: label(`job${i}.company`, e.company),
     location: label(`job${i}.location`, e.location),
-    period: formatPeriod(label(`job${i}.period`, e.period), language),
+    period: period(`job${i}.period`, e.period),
     bullets: linesFor("experience", i, e.role || e.company),
   }));
   const projects = doc.projects.map((p, i) => ({
@@ -886,7 +961,7 @@ function assemble(
     degree: label(`school${i}.degree`, e.degree),
     school: label(`school${i}.school`, e.school),
     location: label(`school${i}.location`, e.location),
-    period: formatPeriod(label(`school${i}.period`, e.period), language),
+    period: period(`school${i}.period`, e.period),
     details: linesFor("education", i, e.degree).join(" "),
   }));
 
