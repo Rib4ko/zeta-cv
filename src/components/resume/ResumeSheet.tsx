@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useLayoutEffect, useMemo, useRef } from "react";
 import type { ResumeDocument, TemplateId } from "@/lib/schema";
-import { FIELD_HINTS, renderBidiHtml, SECTION_LABELS } from "@/lib/language";
+import { FIELD_HINTS, isRtlList, renderBidiHtml, SECTION_LABELS } from "@/lib/language";
 import { A4_HEIGHT_PX, contactEm, layoutVarsToCssObject, type LayoutVars } from "@/lib/autofit";
 import {
   entryHasContent,
@@ -455,17 +455,18 @@ export function ResumeSheet({
         const group = text(sk.group, hints.group, (v) => patch({ group: v.replace(/:$/, "").trim() }));
         if (!layout.skillChips) {
           const items = sk.items.join(", ");
+          const rtlItems = isRtlList(items, isRtl);
           return (
             <div key={sIdx} {...entryProps("skills", sIdx, "zeta-skill-row")}>
               <span className={`zeta-skill-grp ${ghost(sk.group)}`}>
                 {group}
                 <span className={ghost(items)}>:</span>
               </span>{" "}
-              <span className={`zeta-skill-items ${ghost(items)}`} dir={items ? "ltr" : undefined}>
+              <span className={`zeta-skill-items ${ghost(items)}`} dir={!items ? undefined : rtlItems ? "rtl" : "ltr"}>
                 <Editable
                   value={items}
                   hint={hints.skills}
-                  isRtl={false}
+                  isRtl={rtlItems}
                   onCommit={(v) => patch({ items: splitList(v, ",") })}
                 />
               </span>

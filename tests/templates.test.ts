@@ -79,6 +79,26 @@ describe("long contacts in the side panel", () => {
   });
 });
 
+describe("skills on an Arabic CV", () => {
+  const skillsHtml = (items: string[], lang: ResumeLanguage = "ar") =>
+    renderStandaloneResumeHtml({
+      doc: { ...SAMPLE_RESUMES[lang], skills: [{ group: "", items }] },
+      template: "classic",
+      vars: varsAtScale(0.5, "classic"),
+      fontFaceCss: "",
+    }).match(/<span class="zeta-skill-items".*?<\/div>/)?.[0];
+
+  it("run from right to left as soon as one is in Arabic", () => {
+    const html = skillsHtml(["رخصة السياقة A (دراجة نارية)", "Google Maps"]);
+    expect(html).toContain('dir="rtl"');
+    expect(html).toContain('<span dir="ltr" class="bidi-iso">Google Maps</span>');
+  });
+  it("stay left to right when they are all names of tools", () => {
+    expect(skillsHtml(["Excel", "Word"])).toContain('dir="ltr">Excel, Word</span>');
+    expect(skillsHtml(["Excel", "Word"], "fr")).toContain('dir="ltr">Excel, Word</span>');
+  });
+});
+
 describe("links", () => {
   it.each([
     ["https://www.linkedin.com/in/salma-test/", "linkedin.com/in/salma-test"],

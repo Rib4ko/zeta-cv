@@ -1,5 +1,5 @@
 import type { ResumeDocument, TemplateId } from "./schema";
-import { SECTION_LABELS, escapeHtml, renderBidiHtml } from "./language";
+import { SECTION_LABELS, escapeHtml, isRtlList, renderBidiHtml } from "./language";
 import { hasText, linkHref, orderSections, schoolLine, shownLink, withoutBlanks } from "./edit-resume";
 import { contactEm, layoutVarsToInlineCss, type LayoutVars } from "./autofit";
 import {
@@ -383,11 +383,13 @@ export function renderStandaloneResumeHtml(args: {
         .join(""),
     skills: () =>
       doc.skills
-        .map((s) =>
-          layout.skillChips
+        .map((s) => {
+          const items = s.items.join(", ");
+          const rtlItems = isRtlList(items, isRtl);
+          return layout.skillChips
             ? `<div class="zeta-skill-row">${s.group.trim() ? `<div class="zeta-skill-grp">${t(s.group)}</div>` : ""}<div class="zeta-chips">${s.items.map((item) => `<span class="zeta-chip" dir="auto">${escapeHtml(item)}</span>`).join(" ")}</div></div>`
-            : `<div class="zeta-skill-row">${s.group.trim() ? `<span class="zeta-skill-grp">${t(s.group)}${s.items.length > 0 ? ":" : ""}</span> ` : ""}<span class="zeta-skill-items" dir="ltr">${escapeHtml(s.items.join(", "))}</span></div>`
-        )
+            : `<div class="zeta-skill-row">${s.group.trim() ? `<span class="zeta-skill-grp">${t(s.group)}${s.items.length > 0 ? ":" : ""}</span> ` : ""}<span class="zeta-skill-items" dir="${rtlItems ? "rtl" : "ltr"}">${renderBidiHtml(items, rtlItems)}</span></div>`;
+        })
         .join(""),
     certifications: () => lineList(doc.certifications),
     languages: () => lineList(doc.languages),

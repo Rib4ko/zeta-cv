@@ -258,6 +258,12 @@ export function renderBidiHtml(text: string, isRtl: boolean): string {
     .join("");
 }
 
+/**
+ * A list of tools ("Excel, Word") reads left to right, on an Arabic CV too. As soon as something in
+ * it is in Arabic, the list runs the way the CV does.
+ */
+export const isRtlList = (text: string, isRtl: boolean) => isRtl && /[\u0600-\u06FF]/.test(text);
+
 /** False when a text for a French or English CV is in Arabic, or the other way round. */
 export function inLanguage(text: string, language: ResumeLanguage): boolean {
   const letters = text.match(/\p{L}/gu)?.length ?? 0;
